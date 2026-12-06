@@ -127,6 +127,9 @@ document.addEventListener('drop', (event) => {
   }
   currentlyShown[whichDoc] = true
   updateCompareButton()
+  //The set of loaded versions changed, so any prior AI analysis (and its clause
+  //history) is stale — reset the panel to welcome (keeping it open/closed as-is).
+  resetAiPanel()
   //If this drop filled a newly-added slot, the re-compare button is now showing
   if(document.getElementById('re-compare-button').style.display !== 'none'){
     showToast('Version added — click Re-Compare to update')
@@ -316,6 +319,12 @@ document.getElementById('def-button').addEventListener('click', () => {
 //the "Analyze Single Doc" button calls it with true.
 //Read and render all non-hidden documents
 async function runComparison(singleMode = false){
+	//The mode is (re)set up front, before anything else, and any stale analysis is
+	//cleared — so a single-draft result never lingers into comparison mode, and a
+	//comparison result never lingers into single-doc mode. resetAiPanel() leaves the
+	//panel's open/closed state exactly as the user left it.
+	window.singleDocMode = singleMode
+	resetAiPanel()
 	let shownDocs = []
 	let shownSlots = []
 	//Find out which docs are hidden
@@ -354,8 +363,7 @@ async function runComparison(singleMode = false){
 			alert("Upload failed. If you moved the documents since last time you opened them, you'll have to start a new project.")
 		}
 	}
-	//Remember which mode we're in — the AI panel and analyzeClause branch on this
-	window.singleDocMode = singleMode
+	//(window.singleDocMode was set at the top of this function, before render)
 	//Hide every empty/unused doc-block and any leftover upload card, so a
 	//(re-)comparison never re-surfaces upload UI for already-populated documents.
 	//(Previously only the single last slot was hidden, which let upload cards
@@ -795,6 +803,9 @@ function fileAdded(){
 	}
 	currentlyShown[whichDoc] = true
 	updateCompareButton()
+	//The set of loaded versions changed, so any prior AI analysis (and its clause
+	//history) is stale — reset the panel to welcome (keeping it open/closed as-is).
+	resetAiPanel()
 	//If this upload filled a newly-added slot, the re-compare button is now
 	//showing — nudge the user to re-run the comparison
 	if(document.getElementById('re-compare-button').style.display !== 'none'){
@@ -1047,6 +1058,29 @@ document.getElementById('load-sample-btn')
       btn.disabled = false
     }
   })
+
+// Reset the AI panel to its welcome state WITHOUT changing whether it's open or
+// closed. Called on any mode change (single-doc <-> comparison), on loadSession, and
+// whenever the set of loaded versions changes — so a stale analysis (e.g. a single-
+// draft "Draft Review") never carries across into a context where it no longer applies.
+function resetAiPanel(){
+  let clauseText = document.getElementById('ai-clause-text')
+  if(clauseText) clauseText.innerText = ''
+  let analysis = document.getElementById('ai-analysis')
+  if(analysis) analysis.innerHTML = ''
+  let result = document.getElementById('ai-result-state')
+  if(result) result.style.display = 'none'
+  let loading = document.getElementById('ai-loading-state')
+  if(loading) loading.style.display = 'none'
+  let error = document.getElementById('ai-error-state')
+  if(error) error.style.display = 'none'
+  let welcome = document.getElementById('ai-welcome-state')
+  if(welcome) welcome.style.display = 'block'
+  // The only cached "last analyzed clause" marker is the ai-selected class; drop it
+  // so the next paragraph click re-runs analysis cleanly.
+  let prevSelected = document.querySelector('p.ai-selected')
+  if(prevSelected) prevSelected.classList.remove('ai-selected')
+}
 
 // ── Phase 2: clause analysis (calls the server /api/analyze-clause endpoint) ──
 async function analyzeClause(paragraphElement){
@@ -1419,6 +1453,10 @@ async function loadSession(file) {
     }
 
     showToast('Loading session...')
+
+    //Clear any analysis from the previous session immediately (runComparison() at the
+    //end also resets, but this avoids showing stale content during the load).
+    resetAiPanel()
 
     let needed = session.documents.length
 
