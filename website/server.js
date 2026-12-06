@@ -94,7 +94,7 @@ app.post('/contact', async (req, res) => {
     const resend = new Resend(process.env.RESEND_API_KEY)
 
     const result = await resend.emails.send({
-      from: 'ContractsCompare <info@contractscompare.com>',
+      from: 'ContractsCompare Website <noreply@contractscompare.com>',
       to: ['info@contractscompare.com'],
       replyTo: email,
       subject: 'New inquiry: ' + (interest || 'General'),
@@ -125,6 +125,11 @@ Time: ${new Date().toISOString()}
           'Please email info@contractscompare.com directly.'
       })
     }
+
+    // Log the Resend message id only on success — never the sender's email or
+    // the message text.
+    console.log('Contact email accepted by Resend:',
+      result.data && result.data.id)
 
     res.redirect('/?submitted=true')
 
