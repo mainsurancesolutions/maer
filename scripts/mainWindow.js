@@ -1156,6 +1156,13 @@ async function analyzeClause(paragraphElement, preferredTabLabel = null){
   let docsEl = document.getElementById('docs')
   if(docsEl) docsEl.scrollLeft = docsEl.scrollWidth
 
+  // Gate early for the obvious logged-out case so we don't flash a spinner or make a
+  // pointless request (the server still enforces access authoritatively).
+  if(!window.authUser){
+    showAiGate('login_required')
+    return
+  }
+
   document.getElementById('ai-welcome-state').style.display = 'none'
   document.getElementById('ai-loading-state').style.display = 'flex'
   document.getElementById('ai-result-state').style.display = 'none'
@@ -1207,6 +1214,7 @@ async function analyzeClause(paragraphElement, preferredTabLabel = null){
     let response = await fetch('/api/analyze-clause', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
+      credentials: 'same-origin',
       body: JSON.stringify({
         clauseText: clauseText,
         negotiationSide: requestSide,
@@ -1217,8 +1225,21 @@ async function analyzeClause(paragraphElement, preferredTabLabel = null){
     // A newer request (e.g. the side was toggled again) superseded this one — ignore
     // this result so it can't overwrite the newer analysis, and don't count usage.
     if(myRequestId !== aiRequestId) return
-    if(!response.ok) throw new Error(
-      'Server returned ' + response.status)
+    if(!response.ok){
+      // Map the account-gating responses to the matching welcome card instead of a
+      // generic error. The server is authoritative, so refresh /me afterwards.
+      let body = null
+      try { body = await response.json() } catch(e) {}
+      if(myRequestId !== aiRequestId) return
+      let code = body && body.error
+      if(['login_required','trial_expired','trial_cap_reached','monthly_cap']
+          .indexOf(code) !== -1){
+        showAiGate(code)
+        refreshAuth()
+        return
+      }
+      throw new Error('Server returned ' + response.status)
+    }
     let data = await response.json()
     if(myRequestId !== aiRequestId) return
     if(data.error) throw new Error(data.error)
@@ -1248,6 +1269,9 @@ async function analyzeClause(paragraphElement, preferredTabLabel = null){
     } catch(e) {
       // localStorage not available - ignore
     }
+
+    // Server charged the quota — refresh the account menu's usage/trial figures.
+    if(typeof refreshAuth === 'function') refreshAuth()
   } catch(err) {
     console.error('AI analysis error:', err)
     // Don't show a stale error for a request that was already superseded
@@ -1746,3 +1770,356 @@ updateAiUsageDisplay()
 
 // Anonymous page-load count (counts only; no identifiers)
 trackEvent('page_load')
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Accounts UI + AI gating (Phase 3b parts 2/3). The free comparison tool stays
+// public; only the AI panel reflects auth state. Server /api/analyze-clause is the
+// authoritative gate — these are presentation + the auth flows.
+// ──────────────────────────────────────────────────────────────────────────────
+window.authUser = null
+
+// The server count is the source of truth now — keep the old localStorage counter
+// out of the way.
+;(function hideLegacyUsageCounter(){
+  let c = document.getElementById('ai-usage-counter')
+  if(c) c.style.display = 'none'
+})()
+
+// Show the correct AI welcome / gate card. Pass a server error code to force a
+// specific card; otherwise it is derived from window.authUser.
+function updateAiWelcome(forceCode){
+  const map = {
+    def: 'ai-welcome-default',
+    signup: 'ai-welcome-signup',
+    expired: 'ai-welcome-expired',
+    cap: 'ai-welcome-cap'
+  }
+  let which = 'def'
+  if(forceCode === 'login_required') which = 'signup'
+  else if(forceCode === 'trial_expired') which = 'expired'
+  else if(forceCode === 'trial_cap_reached') which = 'cap'
+  else if(forceCode === 'monthly_cap') which = 'def' // handled via toast
+  else {
+    const u = window.authUser
+    if(!u) which = 'signup'
+    else if(u.plan === 'paid') which = 'def'
+    else if(u.plan === 'expired') which = 'expired'
+    else if(u.trial_ends_at &&
+            new Date(u.trial_ends_at).getTime() <= Date.now()) which = 'expired'
+    else if((u.ai_uses_total || 0) >= (u.ai_cap || 100)) which = 'cap'
+    else which = 'def'
+  }
+  for(const k in map){
+    const el = document.getElementById(map[k])
+    if(el) el.style.display = (k === which) ? 'block' : 'none'
+  }
+}
+
+// Reset the AI panel to the welcome/gate view (no spinner, no result).
+function showAiGate(forceCode){
+  let l = document.getElementById('ai-loading-state'); if(l) l.style.display = 'none'
+  let r = document.getElementById('ai-result-state'); if(r) r.style.display = 'none'
+  let e = document.getElementById('ai-error-state'); if(e) e.style.display = 'none'
+  let w = document.getElementById('ai-welcome-state'); if(w) w.style.display = 'block'
+  updateAiWelcome(forceCode)
+  if(forceCode === 'monthly_cap'){
+    showToast('Monthly limit reached — contact info@contractscompare.com')
+  }
+}
+
+// Reflect auth state in the top-bar Account button + dropdown menu.
+function updateAccountUI(){
+  const btn = document.getElementById('account-btn')
+  const menu = document.getElementById('account-menu')
+  const u = window.authUser
+  if(!btn) return
+  if(!u){
+    btn.innerText = 'Start free trial'
+    if(menu) menu.style.display = 'none'
+    return
+  }
+  btn.innerText = 'My Account'
+  const emailEl = document.getElementById('account-email')
+  const statusEl = document.getElementById('account-status')
+  const usesEl = document.getElementById('account-uses')
+  if(emailEl) emailEl.innerText = u.email || ''
+  if(statusEl){
+    if(u.plan === 'paid') statusEl.innerText = 'Plan: Paid'
+    else if(u.plan === 'expired' ||
+            (u.trial_ends_at && new Date(u.trial_ends_at).getTime() <= Date.now())){
+      statusEl.innerText = 'Trial: ended'
+    } else {
+      statusEl.innerText = 'Trial: ' + (u.days_left != null ? u.days_left : 0) +
+        ' days left'
+    }
+  }
+  if(usesEl){
+    if(u.plan === 'paid'){
+      usesEl.style.display = 'none'
+    } else {
+      usesEl.style.display = ''
+      usesEl.innerText = 'Analyses used: ' + (u.ai_uses_total || 0) +
+        ' of ' + (u.ai_cap || 100)
+    }
+  }
+}
+
+// GET /api/auth/me → set logged-in state. Never throws / never blocks the page.
+async function refreshAuth(){
+  try {
+    const res = await fetch('/api/auth/me', { credentials: 'same-origin' })
+    if(res.ok){ window.authUser = await res.json() }
+    else { window.authUser = null }
+  } catch(e) {
+    window.authUser = null
+  }
+  updateAccountUI()
+  // Only repaint the welcome card if the panel is on the welcome state.
+  let w = document.getElementById('ai-welcome-state')
+  if(w && w.style.display !== 'none') updateAiWelcome()
+}
+
+// ── Auth modal ──
+function openAuthModal(tab){
+  const m = document.getElementById('auth-modal')
+  if(!m) return
+  m.style.display = 'block'
+  switchAuthTab(tab || 'signup')
+  if((tab || 'signup') === 'signup') trackEvent('signup_modal_open')
+}
+function closeAuthModal(){
+  const m = document.getElementById('auth-modal')
+  if(m) m.style.display = 'none'
+  // clear transient messages/errors
+  document.querySelectorAll('#auth-modal .auth-error, #auth-modal .auth-msg')
+    .forEach(el => { el.classList.remove('show'); el.innerText = '' })
+}
+function switchAuthTab(tab){
+  document.querySelectorAll('.auth-tab').forEach(t =>
+    t.classList.toggle('active', t.getAttribute('data-tab') === tab))
+  const panes = { signup: 'auth-signup', login: 'auth-login',
+    forgot: 'auth-forgot', reset: 'auth-reset' }
+  for(const k in panes){
+    const el = document.getElementById(panes[k])
+    if(el) el.classList.toggle('active', k === tab)
+  }
+}
+function setAuthError(id, msg){
+  const el = document.getElementById(id)
+  if(el){ el.innerText = msg || ''; el.classList.toggle('show', !!msg) }
+}
+function setAuthMsg(id, msg){
+  const el = document.getElementById(id)
+  if(el){ el.innerText = msg || ''; el.classList.toggle('show', !!msg) }
+}
+
+// Wire everything once the DOM references exist (script is at end of body).
+;(function wireAccounts(){
+  const accountBtn = document.getElementById('account-btn')
+  const accountMenu = document.getElementById('account-menu')
+  if(accountBtn){
+    accountBtn.addEventListener('click', (e) => {
+      e.stopPropagation()
+      if(!window.authUser){ openAuthModal('signup') }
+      else if(accountMenu){
+        accountMenu.style.display =
+          accountMenu.style.display === 'none' ? 'block' : 'none'
+      }
+    })
+  }
+  // Click-away closes the account menu.
+  document.addEventListener('click', (e) => {
+    if(accountMenu && accountMenu.style.display === 'block'){
+      const wrap = document.getElementById('account-wrap')
+      if(wrap && !wrap.contains(e.target)) accountMenu.style.display = 'none'
+    }
+  })
+
+  const logoutBtn = document.getElementById('logout-btn')
+  if(logoutBtn){
+    logoutBtn.addEventListener('click', async () => {
+      try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }) }
+      catch(e) {}
+      window.authUser = null
+      if(accountMenu) accountMenu.style.display = 'none'
+      updateAccountUI()
+      showAiGate() // back to the signup welcome card
+      showToast('Logged out')
+    })
+  }
+
+  // Modal open/close
+  const closeBtn = document.getElementById('auth-modal-close')
+  if(closeBtn) closeBtn.addEventListener('click', closeAuthModal)
+  const overlay = document.getElementById('auth-modal-overlay')
+  if(overlay) overlay.addEventListener('click', closeAuthModal)
+  document.querySelectorAll('.auth-tab').forEach(t =>
+    t.addEventListener('click', () => switchAuthTab(t.getAttribute('data-tab'))))
+
+  // AI welcome signup button
+  const aiSignupBtn = document.getElementById('ai-signup-btn')
+  if(aiSignupBtn) aiSignupBtn.addEventListener('click', () => openAuthModal('signup'))
+
+  // ── Sign up ──
+  const signupForm = document.getElementById('auth-signup')
+  if(signupForm){
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      setAuthError('su-error', ''); setAuthMsg('su-msg', '')
+      const email = (document.getElementById('su-email').value || '').trim()
+      const password = document.getElementById('su-password').value || ''
+      const agree = document.getElementById('su-agree').checked
+      if(!email || email.indexOf('@') === -1){
+        return setAuthError('su-error', 'Enter a valid email address.')
+      }
+      if(password.length < 12){
+        return setAuthError('su-error', 'Password must be at least 12 characters.')
+      }
+      if(!agree){
+        return setAuthError('su-error',
+          'Please agree to the Terms of Service and Privacy Policy.')
+      }
+      try {
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ email, password })
+        })
+        const data = await res.json().catch(() => ({}))
+        if(res.ok && data.ok){
+          signupForm.reset()
+          setAuthMsg('su-msg', 'Check your email to verify your account.')
+        } else {
+          setAuthError('su-error', data.error || 'Could not sign up. Please try again.')
+        }
+      } catch(err) {
+        setAuthError('su-error', 'Network error. Please try again.')
+      }
+    })
+  }
+
+  // ── Log in ──
+  const loginForm = document.getElementById('auth-login')
+  if(loginForm){
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      setAuthError('li-error', '')
+      const email = (document.getElementById('li-email').value || '').trim()
+      const password = document.getElementById('li-password').value || ''
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ email, password })
+        })
+        const data = await res.json().catch(() => ({}))
+        if(res.ok && data.ok){
+          loginForm.reset()
+          closeAuthModal()
+          await refreshAuth()
+          showAiGate() // repaint welcome for the now logged-in user
+          showToast('Logged in')
+        } else {
+          setAuthError('li-error', data.error || 'Invalid email or password.')
+        }
+      } catch(err) {
+        setAuthError('li-error', 'Network error. Please try again.')
+      }
+    })
+  }
+
+  // ── Forgot password ──
+  const forgotForm = document.getElementById('auth-forgot')
+  if(forgotForm){
+    forgotForm.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      setAuthError('fg-error', ''); setAuthMsg('fg-msg', '')
+      const email = (document.getElementById('fg-email').value || '').trim()
+      try {
+        const res = await fetch('/api/auth/forgot', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ email })
+        })
+        const data = await res.json().catch(() => ({}))
+        setAuthMsg('fg-msg', data.message ||
+          'If that account exists, a reset link has been sent.')
+      } catch(err) {
+        setAuthError('fg-error', 'Network error. Please try again.')
+      }
+    })
+  }
+
+  // ── Reset password (opened via ?reset=TOKEN) ──
+  const resetForm = document.getElementById('auth-reset')
+  if(resetForm){
+    resetForm.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      setAuthError('rs-error', ''); setAuthMsg('rs-msg', '')
+      const password = document.getElementById('rs-password').value || ''
+      if(password.length < 12){
+        return setAuthError('rs-error', 'Password must be at least 12 characters.')
+      }
+      try {
+        const res = await fetch('/api/auth/reset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ token: window._resetToken || '', password })
+        })
+        const data = await res.json().catch(() => ({}))
+        if(res.ok && data.ok){
+          resetForm.reset()
+          setAuthMsg('rs-msg', 'Password updated. You can now log in.')
+          setTimeout(() => { closeAuthModal(); switchAuthTab('login') }, 1200)
+        } else {
+          setAuthError('rs-error', data.error || 'Invalid or expired link.')
+        }
+      } catch(err) {
+        setAuthError('rs-error', 'Network error. Please try again.')
+      }
+    })
+  }
+})()
+
+// On load: read ?verify / ?reset, then refresh auth state.
+;(async function initAccounts(){
+  const params = new URLSearchParams(window.location.search)
+
+  const verifyToken = params.get('verify')
+  if(verifyToken){
+    try {
+      const res = await fetch('/api/auth/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ token: verifyToken })
+      })
+      const data = await res.json().catch(() => ({}))
+      if(res.ok && data.ok){
+        showToast('Email verified. Your 30-day trial has started.')
+      } else {
+        showToast('That verification link is invalid or has expired.')
+      }
+    } catch(e) {}
+    params.delete('verify')
+    history.replaceState({}, '', window.location.pathname +
+      (params.toString() ? '?' + params.toString() : ''))
+  }
+
+  const resetToken = params.get('reset')
+  if(resetToken){
+    window._resetToken = resetToken
+    openAuthModal('reset')
+    switchAuthTab('reset')
+    params.delete('reset')
+    history.replaceState({}, '', window.location.pathname +
+      (params.toString() ? '?' + params.toString() : ''))
+  }
+
+  await refreshAuth()
+  updateAiWelcome()
+})()

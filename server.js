@@ -4,7 +4,16 @@ const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { initAuth, mountAuth } = require('./auth');
+const {
+  initAuth, mountAuth,
+  getAuthUser, evaluateAiAccess, consumeAiUse,
+  listUsers, adminUpdateUser
+} = require('./auth');
+
+// ── Trial / usage caps (single source of truth) ───────────────────────────────
+const TRIAL_DAYS = 30
+const TRIAL_AI_CAP = 100
+const PAID_MONTHLY_CAP = 1000
 
 const app = express();
 // Railway (and most PaaS hosts) inject the port via the PORT env var; fall back
@@ -283,10 +292,112 @@ app.get('/admin/stats', (req, res) => {
   return res.send(html)
 })
 
+// Shared token check for /admin/* pages (same model as /admin/stats). Returns
+// null when STATS_TOKEN is unset (→ 404), true/false otherwise.
+function adminTokenOk(provided){
+  const expected = process.env.STATS_TOKEN
+  if(!expected) return null
+  const a = Buffer.from(typeof provided === 'string' ? provided : '')
+  const b = Buffer.from(expected)
+  if(a.length !== b.length) return false
+  try { return crypto.timingSafeEqual(a, b) } catch(e) { return false }
+}
+function escHtml(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+}
+
+// GET /admin/users — manual billing view (before Stripe). noindex. 404 unless the
+// token matches STATS_TOKEN. Never shows password hashes or tokens.
+app.get('/admin/users', async (req, res) => {
+  res.setHeader('X-Robots-Tag', 'noindex')
+  const ok = adminTokenOk(req.query.token)
+  if(ok === null || !ok) return res.status(404).send('Not found')
+
+  let users = []
+  try { users = await listUsers() }
+  catch(e) { console.error('[admin] listUsers error:', e.message) }
+
+  const token = escHtml(req.query.token)
+  let rows = ''
+  for(const u of users){
+    const verified = u.email_verified_at ? 'yes' : 'no'
+    const trialEnds = u.trial_ends_at
+      ? new Date(u.trial_ends_at).toISOString().substring(0, 10) : '—'
+    const created = u.created_at
+      ? new Date(u.created_at).toISOString().substring(0, 10) : '—'
+    const mkForm = (action, label) =>
+      '<form method="POST" action="/admin/users/action" style="display:inline">' +
+      '<input type="hidden" name="token" value="' + token + '">' +
+      '<input type="hidden" name="user_id" value="' + escHtml(u.id) + '">' +
+      '<input type="hidden" name="action" value="' + action + '">' +
+      '<button type="submit" class="act">' + label + '</button></form>'
+    rows += '<tr>' +
+      '<td class="l">' + escHtml(u.email) + '</td>' +
+      '<td>' + verified + '</td>' +
+      '<td>' + escHtml(u.plan) + '</td>' +
+      '<td>' + trialEnds + '</td>' +
+      '<td>' + (u.ai_uses_total || 0) + '</td>' +
+      '<td>' + created + '</td>' +
+      '<td class="l">' + mkForm('mark_paid', 'Mark paid') + ' ' +
+        mkForm('extend_trial', 'Extend 30d') + ' ' +
+        mkForm('expire_now', 'Expire now') + '</td>' +
+      '</tr>'
+  }
+  if(!rows) rows = '<tr><td colspan="7" class="l">No users yet.</td></tr>'
+
+  const html = '<!DOCTYPE html><html lang="en"><head>' +
+    '<meta charset="utf-8">' +
+    '<meta name="robots" content="noindex,nofollow">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<title>Users</title><style>' +
+    'body{margin:0;background:#0f1d33;color:#e8edf5;' +
+      'font-family:Arial,Helvetica,sans-serif;padding:32px}' +
+    'h1{color:#c9a84c;font-size:20px;margin:0 0 4px}' +
+    'p.sub{color:#9fb0c9;font-size:12px;margin:0 0 20px}' +
+    'table{border-collapse:collapse;width:100%;font-size:12px}' +
+    'th,td{border:1px solid #2a3c5a;padding:6px 10px;text-align:right}' +
+    'td.l,th.l{text-align:left}' +
+    'th{color:#c9a84c;font-weight:600;background:#16294a}' +
+    'button.act{background:#c9a84c;color:#0f1d33;border:none;border-radius:4px;' +
+      'font-size:11px;font-weight:600;padding:4px 8px;cursor:pointer;margin:0 2px}' +
+    '</style></head><body>' +
+    '<h1>ContractsCompare &mdash; Users</h1>' +
+    '<p class="sub">Manual billing. Counts only; no password hashes or tokens shown.</p>' +
+    '<table><thead><tr>' +
+    '<th class="l">Email</th><th>Verified</th><th>Plan</th>' +
+    '<th>Trial ends</th><th>Analyses</th><th>Created</th><th class="l">Actions</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table></body></html>'
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8')
+  return res.send(html)
+})
+
+// POST /admin/users/action — apply one manual billing action, then redirect back.
+// Token travels in a hidden field (same trust model as the /admin/stats query token).
+app.post('/admin/users/action',
+  express.urlencoded({ extended: false, limit: '10kb' }),
+  async (req, res) => {
+    res.setHeader('X-Robots-Tag', 'noindex')
+    const token = req.body && req.body.token
+    const ok = adminTokenOk(token)
+    if(ok === null || !ok) return res.status(404).send('Not found')
+    await adminUpdateUser(req.body && req.body.action, req.body && req.body.user_id)
+    return res.redirect('/admin/users?token=' + encodeURIComponent(token))
+  })
+
 // Accounts backend (Phase 3b). Mounted BEFORE the global 50kb JSON parser so the
 // auth router's own 10KB parser governs /api/auth bodies. Auth events feed the same
 // anonymous counter (counts only — no emails or IDs).
-mountAuth(app, { recordEvent })
+mountAuth(app, {
+  recordEvent,
+  caps: {
+    trialDays: TRIAL_DAYS,
+    trialAiCap: TRIAL_AI_CAP,
+    paidMonthlyCap: PAID_MONTHLY_CAP
+  }
+})
 
 app.use(express.json({ limit: '50kb' }))
 
@@ -297,6 +408,16 @@ app.use(express.json({ limit: '50kb' }))
 // max_tokens + system + messages; response text at data.content[0].text).
 app.post('/api/analyze-clause', async (req, res) => {
   try {
+    // ── AI gating: require a valid session + an active trial/paid plan ──
+    // (The free comparison tool is unaffected — only this endpoint is gated.)
+    const authUser = await getAuthUser(req)
+    const gate = evaluateAiAccess(authUser, {
+      trialCap: TRIAL_AI_CAP, monthlyCap: PAID_MONTHLY_CAP
+    })
+    if(!gate.ok){
+      return res.status(gate.status).json({ error: gate.error })
+    }
+
     let { clauseText, negotiationSide,
             clauseHistory, totalVersions } = req.body
 
@@ -482,6 +603,9 @@ Analyze from my ${sideLabel} perspective.${singleDraftNote}`
 
     const data = await response.json()
     const analysisText = data.content[0].text
+
+    // Charge the user's quota ONLY after a successful AI response (atomic per-row).
+    await consumeAiUse(authUser)
 
     // Count the analysis server-side so the number is accurate even if the client's
     // /api/event call is blocked (ad blocker, keepalive dropped, etc.).

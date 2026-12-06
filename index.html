@@ -48,6 +48,15 @@
         style="display:none">
         Re-Compare
       </button>
+      <div id="account-wrap">
+        <button id="account-btn" class="nav-btn">Start free trial</button>
+        <div id="account-menu" style="display:none">
+          <div id="account-email" class="account-row account-email"></div>
+          <div id="account-status" class="account-row"></div>
+          <div id="account-uses" class="account-row account-muted"></div>
+          <button id="logout-btn" class="nav-btn">Log out</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -133,13 +142,41 @@
             </div>
             <div id="ai-panel-body">
               <div id="ai-welcome-state">
-                <div id="ai-welcome-icon">⚡</div>
-                <h3>AI Analysis Ready</h3>
-                <p>Click any paragraph in any document version to get
-                AI-powered analysis and suggested language for your
-                negotiating position.</p>
-                <div id="ai-mode-display">
-                  <span id="ai-mode-badge">Buy-Side Mode</span>
+                <!-- Logged in with an active trial / paid plan -->
+                <div id="ai-welcome-default">
+                  <div id="ai-welcome-icon">⚡</div>
+                  <h3>AI Analysis Ready</h3>
+                  <p>Click any paragraph in any document version to get
+                  AI-powered analysis and suggested language for your
+                  negotiating position.</p>
+                  <div id="ai-mode-display">
+                    <span id="ai-mode-badge">Buy-Side Mode</span>
+                  </div>
+                </div>
+                <!-- Logged out -->
+                <div id="ai-welcome-signup" class="ai-gate-card" style="display:none">
+                  <div class="ai-gate-icon">⚡</div>
+                  <h3>Try AI analysis</h3>
+                  <p>Create a free account to try AI analysis free for
+                  30 days.</p>
+                  <button id="ai-signup-btn" class="ai-gate-btn">
+                    Start free trial</button>
+                </div>
+                <!-- Trial ended -->
+                <div id="ai-welcome-expired" class="ai-gate-card" style="display:none">
+                  <div class="ai-gate-icon">⏳</div>
+                  <h3>Your free trial has ended</h3>
+                  <p>Contact
+                  <a href="mailto:info@contractscompare.com">info@contractscompare.com</a>
+                  to continue.</p>
+                </div>
+                <!-- Trial analysis cap reached -->
+                <div id="ai-welcome-cap" class="ai-gate-card" style="display:none">
+                  <div class="ai-gate-icon">⏳</div>
+                  <h3>Trial limit reached</h3>
+                  <p>You have used your 100 trial analyses. Contact
+                  <a href="mailto:info@contractscompare.com">info@contractscompare.com</a>
+                  to continue.</p>
                 </div>
               </div>
               <div id="ai-loading-state" style="display:none">
@@ -202,6 +239,82 @@
         </div><!-- /#upload-main-layout -->
       </div>
 
+    </div>
+  </div>
+
+  <!-- Account / auth modal -->
+  <div id="auth-modal" style="display:none">
+    <div id="auth-modal-overlay"></div>
+    <div id="auth-modal-card">
+      <button id="auth-modal-close" aria-label="Close">✕</button>
+
+      <div id="auth-tabs">
+        <button class="auth-tab active" data-tab="signup">Sign up</button>
+        <button class="auth-tab" data-tab="login">Log in</button>
+        <button class="auth-tab" data-tab="forgot">Forgot password</button>
+      </div>
+
+      <!-- Sign up -->
+      <form id="auth-signup" class="auth-pane active" autocomplete="on">
+        <h3>Start your 30-day free trial</h3>
+        <label class="auth-label">Email
+          <input type="email" id="su-email" autocomplete="email" required>
+        </label>
+        <label class="auth-label">Password
+          <input type="password" id="su-password"
+            autocomplete="new-password" required>
+        </label>
+        <p class="auth-hint">Minimum 12 characters.</p>
+        <label class="auth-check">
+          <input type="checkbox" id="su-agree">
+          <span>I agree to the
+            <a href="https://www.contractscompare.com/tos.html"
+              target="_blank" rel="noopener">Terms of Service</a> and
+            <a href="https://www.contractscompare.com/privacy.html"
+              target="_blank" rel="noopener">Privacy Policy</a>.</span>
+        </label>
+        <div class="auth-error" id="su-error"></div>
+        <div class="auth-msg" id="su-msg"></div>
+        <button type="submit" class="auth-submit">Start my 30-day free trial</button>
+      </form>
+
+      <!-- Log in -->
+      <form id="auth-login" class="auth-pane" autocomplete="on">
+        <h3>Log in</h3>
+        <label class="auth-label">Email
+          <input type="email" id="li-email" autocomplete="email" required>
+        </label>
+        <label class="auth-label">Password
+          <input type="password" id="li-password"
+            autocomplete="current-password" required>
+        </label>
+        <div class="auth-error" id="li-error"></div>
+        <button type="submit" class="auth-submit">Log in</button>
+      </form>
+
+      <!-- Forgot password -->
+      <form id="auth-forgot" class="auth-pane" autocomplete="on">
+        <h3>Forgot password</h3>
+        <label class="auth-label">Email
+          <input type="email" id="fg-email" autocomplete="email" required>
+        </label>
+        <div class="auth-error" id="fg-error"></div>
+        <div class="auth-msg" id="fg-msg"></div>
+        <button type="submit" class="auth-submit">Send reset link</button>
+      </form>
+
+      <!-- Choose a new password (shown via ?reset=TOKEN) -->
+      <form id="auth-reset" class="auth-pane" autocomplete="on">
+        <h3>Choose a new password</h3>
+        <label class="auth-label">New password
+          <input type="password" id="rs-password"
+            autocomplete="new-password" required>
+        </label>
+        <p class="auth-hint">Minimum 12 characters.</p>
+        <div class="auth-error" id="rs-error"></div>
+        <div class="auth-msg" id="rs-msg"></div>
+        <button type="submit" class="auth-submit">Set new password</button>
+      </form>
     </div>
   </div>
 

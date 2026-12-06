@@ -18,6 +18,8 @@ const { Pool } = require('pg')
 let pool = null
 let dbReady = false
 let recordEvent = () => {} // wired from server.js in mountAuth()
+// Caps/trial length, supplied by server.js (which owns the constants) via mountAuth().
+let CFG = { trialDays: 30, trialAiCap: 100, paidMonthlyCap: 1000 }
 
 // ── Tunables ────────────────────────────────────────────────────────────────
 const COOKIE = 'cc_session'
@@ -64,6 +66,8 @@ CREATE TABLE IF NOT EXISTS email_tokens (
   expires_at timestamptz,
   used_at timestamptz
 );
+ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_uses_month int DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_month_start timestamptz;
 `
 
 // ── Crypto helpers ───────────────────────────────────────────────────────────
@@ -292,9 +296,9 @@ async function verifyHandler(req, res){
     if(!row) return bad()
     await pool.query('UPDATE email_tokens SET used_at = now() WHERE token_hash = $1', [th])
     await pool.query(
-      "UPDATE users SET email_verified_at = now(), " +
-      "trial_ends_at = now() + interval '30 days' WHERE id = $1",
-      [row.user_id])
+      'UPDATE users SET email_verified_at = now(), ' +
+      'trial_ends_at = now() + make_interval(days => $2) WHERE id = $1',
+      [row.user_id, CFG.trialDays])
     await createSession(row.user_id, res)
     recordEvent('email_verified')
     return res.json({ ok: true })
@@ -358,7 +362,10 @@ async function meHandler(req, res){
       plan: user.plan,
       trial_ends_at: user.trial_ends_at,
       days_left: daysLeft,
-      ai_uses_total: user.ai_uses_total
+      ai_uses_total: user.ai_uses_total,
+      ai_cap: CFG.trialAiCap,
+      monthly_cap: CFG.paidMonthlyCap,
+      ai_uses_month: paidMonthUsage(user)
     })
   } catch(e) {
     console.error('[auth] me error:', e.message)
@@ -425,6 +432,105 @@ async function resetHandler(req, res){
   }
 }
 
+// ── AI gating (used by server.js /api/analyze-clause) ──────────────────────────
+// The paid monthly counter resets on the first use of each calendar month. This
+// derives the *effective* current-month usage from the stored row (treating a
+// stale ai_month_start as zero) so a read is correct even before the reset write.
+function paidMonthUsage(user){
+  const start = user && user.ai_month_start ? new Date(user.ai_month_start) : null
+  const now = new Date()
+  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
+  if(!start || start.getTime() < monthStart.getTime()) return 0
+  return user.ai_uses_month || 0
+}
+
+// Resolve the session user (or null). Returns null when the DB is unavailable, so
+// a missing DB simply reads as "not logged in" (→ login_required at the gate).
+async function getAuthUser(req){
+  if(!dbReady || !pool) return null
+  try { return await currentUser(req) } catch(e){ return null }
+}
+
+// Pure decision: is this user allowed to run an AI analysis right now?
+// caps = { trialCap, monthlyCap }. Returns { ok } or { ok:false, status, error }.
+function evaluateAiAccess(user, caps){
+  caps = caps || {}
+  if(!user) return { ok: false, status: 401, error: 'login_required' }
+  if(user.plan === 'paid'){
+    if(paidMonthUsage(user) >= (caps.monthlyCap || CFG.paidMonthlyCap)){
+      return { ok: false, status: 429, error: 'monthly_cap' }
+    }
+    return { ok: true }
+  }
+  if(user.plan === 'expired') return { ok: false, status: 402, error: 'trial_expired' }
+  // trial (default)
+  if(!user.trial_ends_at || new Date(user.trial_ends_at).getTime() <= Date.now()){
+    return { ok: false, status: 402, error: 'trial_expired' }
+  }
+  if((user.ai_uses_total || 0) >= (caps.trialCap || CFG.trialAiCap)){
+    return { ok: false, status: 402, error: 'trial_cap_reached' }
+  }
+  return { ok: true }
+}
+
+// Increment usage ONLY after a successful AI response. Atomic per-row UPDATE; the
+// paid branch rolls the monthly counter over at the start of a new calendar month.
+async function consumeAiUse(user){
+  if(!dbReady || !pool || !user) return
+  try {
+    if(user.plan === 'paid'){
+      await pool.query(
+        "UPDATE users SET ai_uses_total = ai_uses_total + 1, " +
+        "ai_uses_month = CASE WHEN ai_month_start IS NULL OR " +
+        "  ai_month_start < date_trunc('month', now()) THEN 1 ELSE ai_uses_month + 1 END, " +
+        "ai_month_start = CASE WHEN ai_month_start IS NULL OR " +
+        "  ai_month_start < date_trunc('month', now()) THEN date_trunc('month', now()) " +
+        "  ELSE ai_month_start END " +
+        "WHERE id = $1", [user.id])
+    } else {
+      await pool.query('UPDATE users SET ai_uses_total = ai_uses_total + 1 WHERE id = $1',
+        [user.id])
+    }
+  } catch(e) {
+    console.error('[auth] consumeAiUse error:', e.message)
+  }
+}
+
+// ── Manual admin (billing by hand before Stripe) ──────────────────────────────
+// Never selects password_hash or any token.
+async function listUsers(){
+  if(!dbReady || !pool) return []
+  const r = await pool.query(
+    'SELECT id, email, email_verified_at, plan, trial_ends_at, ' +
+    'ai_uses_total, ai_uses_month, created_at FROM users ORDER BY created_at DESC LIMIT 1000')
+  return r.rows
+}
+// action: mark_paid | extend_trial | expire_now. Parameterized; action whitelisted.
+async function adminUpdateUser(action, userId){
+  if(!dbReady || !pool) return false
+  if(!userId) return false
+  try {
+    if(action === 'mark_paid'){
+      await pool.query('UPDATE users SET plan = $1 WHERE id = $2', ['paid', userId])
+    } else if(action === 'extend_trial'){
+      await pool.query(
+        'UPDATE users SET plan = $1, ' +
+        'trial_ends_at = GREATEST(COALESCE(trial_ends_at, now()), now()) + ' +
+        'make_interval(days => $2) WHERE id = $3',
+        ['trial', CFG.trialDays, userId])
+    } else if(action === 'expire_now'){
+      await pool.query('UPDATE users SET plan = $1, trial_ends_at = now() WHERE id = $2',
+        ['expired', userId])
+    } else {
+      return false
+    }
+    return true
+  } catch(e) {
+    console.error('[auth] adminUpdateUser error:', e.message)
+    return false
+  }
+}
+
 // ── Wiring ───────────────────────────────────────────────────────────────────
 async function initAuth(){
   const url = process.env.DATABASE_URL
@@ -458,6 +564,11 @@ async function initAuth(){
 function mountAuth(app, opts){
   opts = opts || {}
   if(typeof opts.recordEvent === 'function') recordEvent = opts.recordEvent
+  if(opts.caps){
+    if(opts.caps.trialDays) CFG.trialDays = opts.caps.trialDays
+    if(opts.caps.trialAiCap) CFG.trialAiCap = opts.caps.trialAiCap
+    if(opts.caps.paidMonthlyCap) CFG.paidMonthlyCap = opts.caps.paidMonthlyCap
+  }
 
   const express = require('express')
   const rateLimit = require('express-rate-limit')
@@ -513,4 +624,8 @@ function mountAuth(app, opts){
   app.use('/api/auth', router)
 }
 
-module.exports = { initAuth, mountAuth }
+module.exports = {
+  initAuth, mountAuth,
+  getAuthUser, evaluateAiAccess, consumeAiUse,
+  listUsers, adminUpdateUser
+}
