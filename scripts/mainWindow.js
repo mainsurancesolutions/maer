@@ -1343,7 +1343,18 @@ function displayAnalysis(analysisText, clauseText, sideUsed, preferredTabLabel =
   // sideUsed (the side the request ran with), so it always matches the result shown.
   let sideUsedLabel = sideUsed === 'sellside' ? 'Sell-Side' : 'Buy-Side'
   let analysisHtml = '<div class="ai-side-label">Analysis for: ' +
-    sideUsedLabel + '</div>'
+    sideUsedLabel +
+    '<button id="print-analysis-btn" class="print-analysis-btn" type="button">' +
+    'Print analysis</button>' +
+    '</div>'
+
+  // Remember the full clause + mode so "Print analysis" can build a complete,
+  // print-only document (the on-screen clause quote is truncated to 200 chars).
+  window._lastAnalysis = {
+    clauseText: clauseText,
+    sideLabel: sideUsedLabel,
+    mode: window.singleDocMode ? 'Draft Review (single document)' : 'Negotiation'
+  }
 
   // Keep the previously-viewed tab active if it still exists; otherwise first tab
   let activeIndex = 0
@@ -1391,6 +1402,10 @@ function displayAnalysis(analysisText, clauseText, sideUsed, preferredTabLabel =
     let cleanDiv = document.querySelector('#ai-analysis .suggested-clean')
     if(cleanDiv) cleanDiv.innerText = cleanSuggestedLanguage(suggestedContent)
   }
+
+  // Wire the "Print analysis" button (only exists while a result is rendered)
+  let printAnalysisBtn = document.getElementById('print-analysis-btn')
+  if(printAnalysisBtn) printAnalysisBtn.addEventListener('click', printAnalysis)
 
   // Wire up tab switching with event listeners (not inline onclick)
   let tabBtns = document.querySelectorAll('#ai-analysis .ai-tab')
@@ -2201,19 +2216,219 @@ function removePrintHeader(){
   if(h) h.remove()
 }
 
-// Keep the header correct whether print is triggered by the button or Ctrl+P.
-window.addEventListener('beforeprint', buildPrintHeader)
-window.addEventListener('afterprint', removePrintHeader)
+// Shown versions (filled, not collapsed, not hidden) as {index, name}.
+function shownVersions(){
+  const list = []
+  for(let i = 0; i < docBlocks.length; i++){
+    if(!docs[i]) continue
+    const block = docBlocks[i]
+    if(block.classList.contains('panel-collapsed')) continue
+    if(block.style.display === 'none') continue
+    list.push({ index: i, name: docNicknames[i] || 'Version ' + (i + 1) })
+  }
+  return list
+}
 
-;(function wirePrintButton(){
+// ── Print options: hide unticked versions and apply the content mode for the
+// print only. Everything changed here is snapshotted and restored on afterprint. ──
+let _printRestore = null
+function applyPrintOptions(selected, mode){
+  const snap = []
+  const sel = new Set(selected)
+  // Snapshot every doc-block's display, then hide any not selected.
+  for(let i = 0; i < docBlocks.length; i++){
+    snap.push({ el: docBlocks[i], val: docBlocks[i].style.display })
+  }
+  for(let i = 0; i < docBlocks.length; i++){
+    if(docs[i] && !sel.has(i)){ docBlocks[i].style.display = 'none' }
+  }
+  // Apply the content mode to each selected version's descendants.
+  for(const i of selected){
+    const slot = docSlots[i]
+    if(!slot) continue
+    const els = slot.querySelectorAll('*')
+    els.forEach(el => snap.push({ el, val: el.style.display }))
+    if(mode === 'full'){
+      els.forEach(el => { el.style.display = '' }) // reveal everything
+    } else {
+      // 'changes': collapse unchanged body paragraphs, keep headers + changed text
+      els.forEach(el => {
+        const tag = el.tagName
+        if(tag === 'H1' || tag === 'H2'){ el.style.display = ''; return }
+        if(el.classList && el.classList.contains('changed-paragraph')){ el.style.display = ''; return }
+        if(el.querySelector && el.querySelector('ins, del')){ el.style.display = ''; return }
+        if(tag === 'P'){ el.style.display = 'none' }
+      })
+    }
+  }
+  _printRestore = snap
+}
+function restorePrintOptions(){
+  if(!_printRestore) return
+  _printRestore.forEach(s => { s.el.style.display = s.val })
+  _printRestore = null
+}
+
+// ── Print a clause analysis: build a standalone, print-only document with all
+// four sections, then isolate it with the printing-analysis body class. ──
+function buildAnalysisPrint(){
+  const analysisEl = document.getElementById('ai-analysis')
+  const last = window._lastAnalysis
+  if(!analysisEl || !last) return false
+  const existing = document.getElementById('analysis-print')
+  if(existing) existing.remove()
+
+  const container = document.createElement('div')
+  container.id = 'analysis-print'
+
+  let dateStr
+  try {
+    dateStr = new Date().toLocaleDateString(undefined,
+      { year: 'numeric', month: 'long', day: 'numeric' })
+  } catch(e) { dateStr = new Date().toISOString().substring(0, 10) }
+
+  const title = document.createElement('div')
+  title.className = 'ap-title'; title.textContent = 'Clause analysis'
+  const date = document.createElement('div')
+  date.className = 'ap-date'; date.textContent = 'Printed: ' + dateStr
+  const meta = document.createElement('div')
+  meta.className = 'ap-meta'
+  meta.textContent = 'Analysis for: ' + last.sideLabel + '  ·  ' + last.mode
+  const clauseBox = document.createElement('div')
+  clauseBox.className = 'ap-clause'; clauseBox.textContent = last.clauseText
+  container.append(title, date, meta, clauseBox)
+
+  // All sections (every pane), labelled by its tab button text — not just the
+  // active tab. textContent for headings; innerHTML for bodies keeps the redline.
+  const panes = analysisEl.querySelectorAll('.ai-tab-pane')
+  const tabBtns = analysisEl.querySelectorAll('.ai-tab')
+  if(panes.length){
+    panes.forEach((pane, idx) => {
+      const sec = document.createElement('div'); sec.className = 'ap-section'
+      const h = document.createElement('h2'); h.className = 'ap-heading'
+      h.textContent = tabBtns[idx] ? tabBtns[idx].textContent.trim() : ('Section ' + (idx + 1))
+      const body = document.createElement('div'); body.className = 'ap-body'
+      body.innerHTML = pane.innerHTML
+      body.querySelectorAll('.copy-btn, .suggested-clean').forEach(el => el.remove())
+      sec.append(h, body)
+      container.appendChild(sec)
+    })
+  } else {
+    const body = document.createElement('div'); body.className = 'ap-body'
+    body.innerHTML = analysisEl.innerHTML
+    body.querySelectorAll('#ai-tabs, .ai-side-label, .copy-btn, .suggested-clean, ' +
+      '.print-analysis-btn, .ai-free-left').forEach(el => el.remove())
+    container.appendChild(body)
+  }
+
+  const foot = document.createElement('div')
+  foot.className = 'ap-foot'
+  foot.textContent = 'AI-generated analysis for review by a qualified lawyer; ' +
+    'not legal advice.'
+  container.appendChild(foot)
+
+  document.body.appendChild(container)
+  return true
+}
+function cleanupAnalysisPrint(){
+  const c = document.getElementById('analysis-print')
+  if(c) c.remove()
+  document.body.classList.remove('printing-analysis')
+}
+function printAnalysis(){
+  const result = document.getElementById('ai-result-state')
+  if(!result || result.style.display === 'none') return // no analysis showing
+  if(!buildAnalysisPrint()) return
+  trackEvent('print_analysis')
+  document.body.classList.add('printing-analysis')
+  window.print()
+}
+
+// ── Consolidated cleanup so closing the print dialog always restores the screen. ──
+function afterPrintCleanup(){
+  removePrintHeader()
+  restorePrintOptions()
+  cleanupAnalysisPrint()
+}
+window.addEventListener('beforeprint', buildPrintHeader)
+window.addEventListener('afterprint', afterPrintCleanup)
+// Backup for browsers that don't fire afterprint reliably.
+if(window.matchMedia){
+  const mq = window.matchMedia('print')
+  const onChange = (e) => { if(!e.matches) afterPrintCleanup() }
+  if(mq.addEventListener) mq.addEventListener('change', onChange)
+  else if(mq.addListener) mq.addListener(onChange)
+}
+
+// ── Print options modal ──
+function openPrintOptions(shown){
+  const modal = document.getElementById('print-options-modal')
+  const list = document.getElementById('print-versions-list')
+  if(!modal || !list) return
+  list.innerHTML = ''
+  shown.forEach(v => {
+    const row = document.createElement('label')
+    row.className = 'print-opt-check'
+    const cb = document.createElement('input')
+    cb.type = 'checkbox'; cb.checked = true
+    cb.setAttribute('data-idx', String(v.index))
+    const span = document.createElement('span')
+    span.textContent = v.name
+    row.append(cb, span)
+    list.appendChild(row)
+  })
+  // Default content radio reflects the current on-screen state so printing without
+  // touching it changes nothing: if unchanged paragraphs are currently collapsed,
+  // default to "Changes only"; otherwise "Full text".
+  const anyHidden = !!document.querySelector('#docs .doc p[style*="display: none"]')
+  const def = anyHidden ? 'changes' : 'full'
+  modal.querySelectorAll('input[name="print-mode"]').forEach(r => {
+    r.checked = (r.value === def)
+  })
+  modal.style.display = 'block'
+}
+function closePrintOptions(){
+  const modal = document.getElementById('print-options-modal')
+  if(modal) modal.style.display = 'none'
+}
+
+;(function wirePrint(){
   const btn = document.getElementById('print-button')
   if(btn){
     btn.addEventListener('click', () => {
       if(btn.disabled) return
-      trackEvent('print_click')
-      buildPrintHeader() // ensure header exists even if beforeprint doesn't fire
-      window.print()
+      const shown = shownVersions()
+      if(shown.length <= 1){
+        // One version (or none left shown) → print directly, current state.
+        trackEvent('print_click')
+        buildPrintHeader()
+        window.print()
+      } else {
+        openPrintOptions(shown)
+      }
     })
   }
+  const modal = document.getElementById('print-options-modal')
+  const closeBtn = document.getElementById('print-options-close')
+  const cancelBtn = document.getElementById('print-options-cancel')
+  const overlay = document.getElementById('print-options-overlay')
+  const goBtn = document.getElementById('print-options-go')
+  if(closeBtn) closeBtn.addEventListener('click', closePrintOptions)
+  if(cancelBtn) cancelBtn.addEventListener('click', closePrintOptions)
+  if(overlay) overlay.addEventListener('click', closePrintOptions)
+  if(goBtn) goBtn.addEventListener('click', () => {
+    if(!modal) return
+    const checks = modal.querySelectorAll('#print-versions-list input[type="checkbox"]')
+    const selected = []
+    checks.forEach(c => { if(c.checked) selected.push(parseInt(c.getAttribute('data-idx'), 10)) })
+    if(!selected.length) return // nothing ticked — keep the modal open
+    const modeEl = modal.querySelector('input[name="print-mode"]:checked')
+    const mode = modeEl ? modeEl.value : 'full'
+    closePrintOptions()
+    trackEvent('print_click')
+    applyPrintOptions(selected, mode)
+    buildPrintHeader()
+    window.print()
+  })
   updatePrintButton()
 })()

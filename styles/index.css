@@ -1738,3 +1738,126 @@ p.ai-selected {
     padding-top: 4pt;
   }
 }
+
+/* ── "Print analysis" button in the AI side label ── */
+.print-analysis-btn {
+  float: right;
+  margin-left: 10px;
+  font-size: 11px;
+  font-family: Arial, sans-serif;
+  background: none;
+  border: 1px solid var(--gray-light);
+  color: var(--navy);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.print-analysis-btn:hover { border-color: var(--gold); }
+
+/* ── Print options modal (Corporate Navy, like the auth modal) ── */
+#print-options-modal { position: fixed; inset: 0; z-index: 2100; }
+#print-options-overlay { position: absolute; inset: 0; background: rgba(10,22,40,0.6); }
+#print-options-card {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 92%; max-width: 360px;
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+  padding: 24px;
+  font-family: Arial, sans-serif;
+}
+#print-options-close {
+  position: absolute; top: 12px; right: 14px;
+  background: none; border: none; font-size: 18px;
+  color: var(--gray-mid); cursor: pointer; line-height: 1;
+}
+#print-options-close:hover { color: var(--navy); }
+#print-options-card h3 { color: var(--navy); font-size: 18px; margin-bottom: 16px; }
+.print-opt-group { margin-bottom: 18px; }
+.print-opt-label {
+  font-size: 12px; font-weight: 700; color: var(--navy);
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;
+}
+.print-opt-check, .print-opt-radio {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; color: var(--text-dark); margin-bottom: 7px;
+  cursor: pointer;
+}
+.print-opt-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+#print-options-card .nav-btn {
+  color: var(--navy);
+  border: 1px solid var(--gray-light);
+  background: var(--white);
+}
+#print-options-card .nav-btn:hover { border-color: var(--gold); }
+#print-options-card .nav-btn.primary {
+  background: var(--gold); color: var(--navy); border-color: var(--gold); font-weight: 600;
+}
+
+/* ── Clause-analysis print container: hidden on screen ── */
+#analysis-print { display: none; }
+
+/* ── Printing a clause analysis: isolate #analysis-print ── */
+@media print {
+  /* Hide the app chrome with ID-level specificity so it beats the comparison
+     container-reset rules above (which also use IDs). */
+  body.printing-analysis #top-bar,
+  body.printing-analysis #main-layout,
+  body.printing-analysis #sidebar,
+  body.printing-analysis #auth-modal,
+  body.printing-analysis #print-options-modal,
+  body.printing-analysis #print-header,
+  body.printing-analysis #print-footer,
+  body.printing-analysis #legal-disclaimer,
+  body.printing-analysis #def-modal,
+  body.printing-analysis #def-modal-overlay,
+  body.printing-analysis #toast,
+  body.printing-analysis > *:not(#analysis-print) {
+    display: none !important;
+  }
+  body.printing-analysis #analysis-print { display: block !important; }
+
+  #analysis-print {
+    color: #000;
+    font-family: Georgia, "Times New Roman", serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #analysis-print .ap-title {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 18pt; font-weight: 700; color: #000;
+  }
+  #analysis-print .ap-date {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9pt; color: #555; margin-top: 2pt;
+  }
+  #analysis-print .ap-meta {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10pt; color: #000;
+    margin: 6pt 0 12pt; padding-bottom: 8pt; border-bottom: 2px solid #000;
+  }
+  #analysis-print .ap-clause {
+    border: 1px solid #000; padding: 10pt 12pt; margin: 0 0 16pt;
+    font-size: 11pt; line-height: 1.5; font-style: italic; color: #000;
+  }
+  #analysis-print .ap-section { margin-bottom: 14pt; break-inside: avoid; }
+  #analysis-print .ap-heading {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12pt; font-weight: 700; color: #000;
+    margin: 0 0 6pt; break-after: avoid;
+  }
+  #analysis-print .ap-body, #analysis-print .ap-body p {
+    font-size: 11pt; line-height: 1.5; color: #000;
+  }
+  #analysis-print .suggested-language,
+  #analysis-print .suggested-diff {
+    background: transparent !important; border: 1px solid #999; padding: 8pt;
+  }
+  #analysis-print .copy-btn { display: none !important; }
+  #analysis-print .ap-foot {
+    margin-top: 18pt; padding-top: 8pt; border-top: 1px solid #000;
+    font-family: Arial, Helvetica, sans-serif; font-size: 9pt; color: #444;
+  }
+}
