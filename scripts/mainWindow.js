@@ -1201,10 +1201,8 @@ async function analyzeClause(paragraphElement, preferredTabLabel = null){
     totalVersions = docs.filter(d => d !== null).length
   }
 
-  // Anonymous usage count for the analysis request (the server also counts on success
-  // so the number survives an ad blocker; see /api/analyze-clause).
-  trackEvent('ai_analysis')
-
+  // ai_analysis is counted server-side in /api/analyze-clause (single source of truth),
+  // so there is deliberately no client-side trackEvent here.
   try {
     let response = await fetch('/api/analyze-clause', {
       method: 'POST',

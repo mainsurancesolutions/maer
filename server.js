@@ -177,6 +177,18 @@ app.post('/api/event', express.json({ limit: '1kb' }), (req, res) => {
     // Never let a stats failure surface to the client as an error
     return res.status(204).end()
   }
+}, (err, req, res, next) => {
+  // Route-scoped error handler for the JSON body parser. An oversized body (>1KB)
+  // returns 413, any other parse error returns 400 — both cleanly, with no stack
+  // trace logged (we handle the error here instead of falling through to Express's
+  // default handler, which would print a stack).
+  if(err && (err.type === 'entity.too.large' || err.status === 413 || err.statusCode === 413)){
+    return res.status(413).end()
+  }
+  if(err){
+    return res.status(400).end()
+  }
+  return next()
 })
 
 // GET /admin/stats — tiny private dashboard. Requires ?token=<STATS_TOKEN>. If
@@ -195,7 +207,8 @@ app.get('/admin/stats', (req, res) => {
   if(a.length === b.length){
     try { ok = crypto.timingSafeEqual(a, b) } catch(e) { ok = false }
   }
-  if(!ok) return res.status(403).send('Forbidden')
+  // Wrong/missing token looks identical to "endpoint doesn't exist" — never reveal it.
+  if(!ok) return res.status(404).send('Not found')
 
   // JSON download of the full counts (counts only — no PII of any kind).
   if(req.query.format === 'json'){
