@@ -109,6 +109,7 @@ const EVENT_NAMES = [
   'page_load', 'sample_click', 'compare_run', 'ai_analysis',
   'ai_analysis_free',
   'session_save', 'session_load', 'single_doc_load', 'contact_click',
+  'print_click',
   'signup', 'email_verified', 'login'
 ]
 const ALLOWED_EVENTS = new Set(EVENT_NAMES)

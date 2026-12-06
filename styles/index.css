@@ -1558,3 +1558,183 @@ p.ai-selected {
 }
 .ai-free-left a { color: var(--gold); font-weight: 600; text-decoration: none; }
 .ai-free-left a:hover { text-decoration: underline; }
+
+/* ── Print-only header/footer: hidden on screen ── */
+#print-header, #print-footer { display: none; }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   PRINT POLISH (@media print): produce a clean, professional document.
+   ────────────────────────────────────────────────────────────────────────── */
+@page {
+  margin: 0.75in;
+  /* Page number via @page margin box — supported in some engines (e.g. Firefox);
+     Chrome ignores it, in which case the fixed #print-footer is the fallback. */
+  @bottom-right {
+    content: "Page " counter(page);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9pt;
+    color: #555;
+  }
+}
+
+@media print {
+  /* Black on white, keep intentional colors (redlines) when printing in color. */
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    height: auto !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 0 0.4in 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* 1. Hide everything that is not the document. */
+  #top-bar,
+  #sidebar,
+  #ai-panel,
+  #legal-disclaimer,
+  #auth-modal,
+  #account-menu,
+  #account-wrap,
+  #def-modal,
+  #def-modal-overlay,
+  #toast,
+  #upload-instructions,
+  #upload-right,
+  #upload-or-divider,
+  #sample-area,
+  #load-session-area,
+  #ai-usage-counter,
+  .upload-card,
+  .doc-version-header,
+  .hide-button,
+  .expand,
+  .reveal-text,
+  .hide-article,
+  .hide-paragraphs,
+  .hide-section,
+  .print-version-btn {
+    display: none !important;
+  }
+
+  /* 2. Let the document columns flow full width, stacked. */
+  #main-layout,
+  #docs-area,
+  #docs-area.comparing,
+  #upload-zone,
+  #upload-main-layout,
+  #upload-left,
+  #docs,
+  #docs-area.comparing #docs {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    flex: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #docs .doc-block {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    flex: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    margin: 0 0 12pt 0 !important;
+    padding: 0 !important;
+    break-before: page;
+  }
+  /* First shown version starts on the first page (after the print header). */
+  #docs .doc-block:first-of-type { break-before: auto; }
+  /* Never print empty slots or versions the user collapsed/hid. */
+  #docs .doc-block.panel-collapsed,
+  #docs .doc-block[style*="display: none"],
+  #docs .doc-block[style*="display:none"] { display: none !important; }
+
+  .doc {
+    display: block !important;
+    width: auto !important;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 11pt;
+    line-height: 1.5;
+    color: #000 !important;
+  }
+  .doc p { font-size: 11pt; color: #000 !important; margin-bottom: 6pt; }
+  .doc h1 {
+    font-size: 13pt; color: #000 !important;
+    border-bottom: 1px solid #000; background: none !important;
+  }
+  .doc h2 {
+    font-size: 12pt; color: #000 !important;
+    border-bottom: 1px solid #999; background: none !important;
+  }
+
+  /* 3. Black-and-white readable redlines: decoration first, light color kept. */
+  ins {
+    text-decoration: underline !important;
+    color: #0a6b2f !important;
+    background: transparent !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  del {
+    text-decoration: line-through !important;
+    color: #8a1f1c !important;
+    background: transparent !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* 4. Page rules: keep headings with their content, no orphan lines. */
+  h1, h2, h3, .doc h1, .doc h2 {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+  p, li { widows: 3; orphans: 3; }
+  table, tr { break-inside: avoid; }
+
+  /* 5. Table of contents is not printed (already hidden via #sidebar). */
+
+  /* Print-only header (injected on beforeprint) at the top of the first page. */
+  #print-header {
+    display: block !important;
+    margin: 0 0 16pt 0;
+    padding-bottom: 8pt;
+    border-bottom: 2px solid #000;
+  }
+  #print-header .print-title {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16pt; font-weight: 700; color: #000;
+  }
+  #print-header .print-versions {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10pt; color: #000; margin-top: 4pt;
+  }
+  #print-header .print-date {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9pt; color: #555; margin-top: 2pt;
+  }
+
+  /* Footer fallback for engines without @page margin boxes: a fixed element
+     repeats on every printed page. */
+  #print-footer {
+    display: block !important;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9pt;
+    color: #444;
+    padding-top: 4pt;
+  }
+}

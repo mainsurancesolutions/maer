@@ -450,49 +450,8 @@ async function runComparison(singleMode = false){
 				versionName.className = 'version-name'
 				versionName.innerText = docNicknames[i] || 'Version ' + (i+1)
 				header.appendChild(versionName)
-				//Print button in the ribbon — opens a clean, print-formatted copy of
-				//just this version (redlines preserved) in a new tab + print dialog
-				let printBtn = document.createElement('button')
-				printBtn.className = 'print-version-btn'
-				printBtn.innerHTML = '⎙ Print'
-				printBtn.title = 'Print this version'
-				printBtn.addEventListener('click', (e) => {
-					e.stopPropagation()
-					let docClone = docBlocks[i].querySelector('.doc').cloneNode(true)
-					//Remove every injected control. comparison.js only adds inline <input class="hide-*">
-					//+ <button class="reveal-text">; source contracts have no native form controls, so
-					//stripping all input/button is safe and catches anything the class list might miss.
-					docClone.querySelectorAll('input, button, .hide-article, .hide-paragraphs, .hide-section, .reveal-text').forEach(el => el.remove())
-					//The ONLY hiding mechanism comparison.js uses is inline style.display="none" (both the
-					//diff unchanged-paragraph hide AND the collapse handlers). Clear it on EVERY descendant
-					//unconditionally so the full document prints.
-					docClone.querySelectorAll('*').forEach(el => { el.style.display = '' })
-					let docContent = docClone.innerHTML
-					let docName = docNicknames[i] || 'Version ' + (i+1)
-					let printWindow = window.open('', '_blank')
-					printWindow.document.write(`
-						<html>
-							<head>
-								<title>${docName}</title>
-								<style>
-									body { font-family: Georgia, serif; padding: 40px; }
-									h1 { font-size: 14px; text-transform: uppercase; }
-									h2 { font-size: 13px; }
-									p { font-size: 12px; line-height: 1.6; }
-									ins { background: #c8e9d1; color: #0d5c2e; text-decoration: none; }
-									del { background: #fce8e6; color: #c5221f; text-decoration: line-through; }
-								</style>
-							</head>
-							<body>
-								<h1>${docName}</h1>
-								${docContent}
-							</body>
-						</html>
-					`)
-					printWindow.document.close()
-					printWindow.print()
-				})
-				header.appendChild(printBtn)
+				//(Printing is handled by the top-bar Print button / Ctrl+P, which uses
+				//the @media print stylesheet to render all shown versions cleanly.)
 				//Move the Hide button out of the scrolling doc-block and into the
 				//sticky header so it stays visible no matter how far the panel scrolls.
 				//The click listener is attached to the element itself (see the hide
@@ -516,6 +475,9 @@ async function runComparison(singleMode = false){
 	updateCompareButton()
 	//Implement the ability to click on a section and have all docs scroll to it
 	setUpScrollFunction()
+	//A document is now on screen — the Print button can be enabled.
+	window.hasRendered = true
+	updatePrintButton()
 	//Anonymous usage count: a single-doc render vs a full comparison
 	trackEvent(singleMode ? 'single_doc_load' : 'compare_run')
 }
@@ -2174,4 +2136,84 @@ function setAuthMsg(id, msg){
 
   await refreshAuth()
   updateAiWelcome()
+})()
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Print polish. The Print button (and Ctrl+P) use the browser's print path, which
+// the @media print stylesheet renders as a clean document. A print-only header
+// (title, version names, date) is injected on beforeprint and removed on afterprint.
+// ──────────────────────────────────────────────────────────────────────────────
+window.hasRendered = window.hasRendered || false
+
+function updatePrintButton(){
+  const btn = document.getElementById('print-button')
+  if(!btn) return
+  if(window.hasRendered){
+    btn.disabled = false
+    btn.title = 'Print this comparison'
+  } else {
+    btn.disabled = true
+    btn.title = 'Load a document first'
+  }
+}
+
+// Names of the versions currently displayed (filled, not collapsed, not hidden).
+function shownVersionNames(){
+  const names = []
+  for(let i = 0; i < docBlocks.length; i++){
+    if(!docs[i]) continue
+    const block = docBlocks[i]
+    if(block.classList.contains('panel-collapsed')) continue
+    if(block.style.display === 'none') continue
+    names.push(docNicknames[i] || 'Version ' + (i + 1))
+  }
+  return names
+}
+
+// Build the print-only header at the top of the first page. Uses textContent only
+// (version names are user-supplied filenames), so there is no HTML injection.
+function buildPrintHeader(){
+  let header = document.getElementById('print-header')
+  if(!header){
+    header = document.createElement('div')
+    header.id = 'print-header'
+    document.body.insertBefore(header, document.body.firstChild)
+  }
+  const names = shownVersionNames()
+  let dateStr
+  try {
+    dateStr = new Date().toLocaleDateString(undefined,
+      { year: 'numeric', month: 'long', day: 'numeric' })
+  } catch(e) { dateStr = new Date().toISOString().substring(0, 10) }
+
+  header.innerHTML = ''
+  const t = document.createElement('div')
+  t.className = 'print-title'; t.textContent = 'ContractsCompare comparison'
+  const v = document.createElement('div')
+  v.className = 'print-versions'
+  v.textContent = 'Versions: ' + (names.length ? names.join('  ·  ') : '—')
+  const d = document.createElement('div')
+  d.className = 'print-date'; d.textContent = 'Printed: ' + dateStr
+  header.append(t, v, d)
+}
+function removePrintHeader(){
+  const h = document.getElementById('print-header')
+  if(h) h.remove()
+}
+
+// Keep the header correct whether print is triggered by the button or Ctrl+P.
+window.addEventListener('beforeprint', buildPrintHeader)
+window.addEventListener('afterprint', removePrintHeader)
+
+;(function wirePrintButton(){
+  const btn = document.getElementById('print-button')
+  if(btn){
+    btn.addEventListener('click', () => {
+      if(btn.disabled) return
+      trackEvent('print_click')
+      buildPrintHeader() // ensure header exists even if beforeprint doesn't fire
+      window.print()
+    })
+  }
+  updatePrintButton()
 })()
