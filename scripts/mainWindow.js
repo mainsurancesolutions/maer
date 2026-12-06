@@ -1135,48 +1135,75 @@ function displayAnalysis(analysisText, clauseText){
   document.getElementById('ai-clause-text').innerText =
     '"' + displayText + '"'
 
-  // Parse the four sections from Claude's response
-  let analysisHtml = ''
+  // Parse the sections from Claude's response into tabs
   let suggestedContent = null // raw SUGGESTED LANGUAGE text; cleaned into the copy node below
+
+  // Short tab labels keyed by the bold header Claude emits. Unknown headers
+  // fall back to their raw text so new sections still get a tab.
+  let tabLabels = {
+    'WHAT THIS CLAUSE MEANS': 'Meaning',
+    'NEGOTIATION ANALYSIS': 'Negotiation',
+    'MARKET CONTEXT': 'Market',
+    'RECOMMENDED NEXT POSITION': 'Next Position',
+    'SUGGESTED LANGUAGE': 'Next Position'
+  }
 
   // Split by the bold headers Claude uses
   let sections = analysisText.split(/\*\*([^*]+)\*\*/)
 
   // sections will be: ['', 'HEADER1', 'content1',
   //   'HEADER2', 'content2', ...]
+  let tabs = [] // { label, html } one entry per section found
   for(let i = 1; i < sections.length; i += 2){
     let header = sections[i].trim()
     let content = sections[i+1] ? sections[i+1].trim() : ''
+    let label = tabLabels[header] || header
+    let paneHtml = ''
 
     if(header === 'SUGGESTED LANGUAGE' ||
        header === 'RECOMMENDED NEXT POSITION'){
-      analysisHtml += '<h4>' + header + '</h4>'
       // Generate a visual redline diff between the original clause and the suggestion
       let diffed = htmldiff(
         '<span>' + clauseText + '</span>',
         '<span>' + content + '</span>'
       )
-      analysisHtml += '<div class="suggested-language suggested-diff">' +
+      paneHtml += '<div class="suggested-language suggested-diff">' +
         diffed + '</div>'
       // Hidden clean copy of the suggested language so the Copy button grabs the
       // final text only — not the struck-through deletions in the diff, and not
       // any preamble/quotes/asterisks (set as innerText after render, below).
       suggestedContent = content
-      analysisHtml += '<div class="suggested-clean" style="display:none"></div>'
-      analysisHtml += '<button class="copy-btn" onclick="' +
+      paneHtml += '<div class="suggested-clean" style="display:none"></div>'
+      paneHtml += '<button class="copy-btn" onclick="' +
         'navigator.clipboard.writeText(' +
         'this.previousElementSibling.innerText)' +
         '.then(()=>{ this.innerText=\'Copied!\'; ' +
         'setTimeout(()=>this.innerText=\'Copy language\',2000)})"' +
         '>Copy language</button>'
     } else {
-      analysisHtml += '<h4>' + header + '</h4>'
-      analysisHtml += '<p>' + content + '</p>'
+      paneHtml += '<p>' + content + '</p>'
     }
+    tabs.push({ label: label, html: paneHtml })
   }
 
-  if(!analysisHtml){
-    // Fallback if parsing fails - show raw text
+  let analysisHtml = ''
+  if(tabs.length){
+    // Tab bar — one button per section found; first tab active by default
+    analysisHtml += '<div id="ai-tabs">'
+    for(let t = 0; t < tabs.length; t++){
+      analysisHtml += '<button class="ai-tab' +
+        (t === 0 ? ' active' : '') + '" data-tab="' + t + '">' +
+        tabs[t].label + '</button>'
+    }
+    analysisHtml += '</div>'
+    // One content pane per section
+    for(let t = 0; t < tabs.length; t++){
+      analysisHtml += '<div class="ai-tab-pane' +
+        (t === 0 ? ' active' : '') + '" data-pane="' + t + '">' +
+        tabs[t].html + '</div>'
+    }
+  } else {
+    // Fallback if parsing fails - show raw text in a single untabbed pane
     analysisHtml = '<p>' + analysisText.replace(
       /\n/g, '</p><p>') + '</p>'
   }
@@ -1198,6 +1225,25 @@ function displayAnalysis(analysisText, clauseText){
     let cleanDiv = document.querySelector('#ai-analysis .suggested-clean')
     if(cleanDiv) cleanDiv.innerText = cleanSuggestedLanguage(suggestedContent)
   }
+
+  // Wire up tab switching with event listeners (not inline onclick)
+  let tabBtns = document.querySelectorAll('#ai-analysis .ai-tab')
+  let panes = document.querySelectorAll('#ai-analysis .ai-tab-pane')
+  let panelBody = document.getElementById('ai-panel-body')
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      let idx = btn.getAttribute('data-tab')
+      tabBtns.forEach(b => b.classList.toggle(
+        'active', b.getAttribute('data-tab') === idx))
+      panes.forEach(p => p.classList.toggle(
+        'active', p.getAttribute('data-pane') === idx))
+      // Scroll the panel to the top when switching tabs
+      if(panelBody) panelBody.scrollTop = 0
+    })
+  })
+
+  // New analysis loaded: scroll the panel back to the top
+  if(panelBody) panelBody.scrollTop = 0
 }
 
 // Wire up the retry button
