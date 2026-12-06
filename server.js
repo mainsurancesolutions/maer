@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const app = express();
 // Railway (and most PaaS hosts) inject the port via the PORT env var; fall back
@@ -69,6 +70,82 @@ const generalLimiter = rateLimit({
 app.use('/api/analyze-clause', aiLimiter)
 app.use('/api/', generalLimiter)
 
+// ──────────────────────────────────────────────────────────────────────────────
+// Anonymous usage counters — COUNTS ONLY. We never store or log IP addresses, user
+// agents, cookies, document text, file names, or clause text; only a per-day tally
+// of whitelisted event names. Any file I/O failure is swallowed so a stats problem
+// can never take the app down.
+// ──────────────────────────────────────────────────────────────────────────────
+const STATS_DIR = process.env.DATA_DIR || './data'
+const STATS_FILE = path.join(STATS_DIR, 'stats.json')
+// The ONLY event names we will ever record. Anything else is rejected.
+const EVENT_NAMES = [
+  'page_load', 'sample_click', 'compare_run', 'ai_analysis',
+  'session_save', 'session_load', 'single_doc_load', 'contact_click'
+]
+const ALLOWED_EVENTS = new Set(EVENT_NAMES)
+
+// stats shape: { "YYYY-MM-DD": { "page_load": n, "compare_run": n, ... } }
+let stats = {}
+try {
+  fs.mkdirSync(STATS_DIR, { recursive: true })
+} catch(e) {
+  console.error('[stats] could not create data dir:', e.message)
+}
+try {
+  if(fs.existsSync(STATS_FILE)){
+    stats = JSON.parse(fs.readFileSync(STATS_FILE, 'utf8')) || {}
+  }
+} catch(e) {
+  console.error('[stats] could not load stats file:', e.message)
+  stats = {}
+}
+
+// Debounced disk write — flush to disk at most once every 10 seconds.
+let statsWriteTimer = null
+function writeStatsNow(){
+  try {
+    fs.mkdirSync(STATS_DIR, { recursive: true })
+    fs.writeFileSync(STATS_FILE, JSON.stringify(stats))
+  } catch(e) {
+    console.error('[stats] could not write stats file:', e.message)
+  }
+}
+function scheduleStatsWrite(){
+  if(statsWriteTimer) return
+  statsWriteTimer = setTimeout(() => {
+    statsWriteTimer = null
+    writeStatsNow()
+  }, 10 * 1000)
+  // Don't let the debounce timer keep the process alive on shutdown
+  if(statsWriteTimer.unref) statsWriteTimer.unref()
+}
+
+// Record one whitelisted event: bump its per-day counter, log a line (so Railway
+// logs keep a record even if the file resets on redeploy), and schedule a write.
+// Returns false for unknown events. Never throws.
+function recordEvent(name){
+  try {
+    if(!ALLOWED_EVENTS.has(name)) return false
+    const day = new Date().toISOString().substring(0, 10)
+    if(!stats[day]) stats[day] = {}
+    stats[day][name] = (stats[day][name] || 0) + 1
+    console.log('[stat] ' + day + ' ' + name)
+    scheduleStatsWrite()
+    return true
+  } catch(e) {
+    console.error('[stats] record error:', e.message)
+    return false
+  }
+}
+
+// Flush any pending counts on shutdown so the last <10s aren't lost.
+process.on('SIGTERM', () => {
+  if(statsWriteTimer){ clearTimeout(statsWriteTimer); statsWriteTimer = null }
+  writeStatsNow()
+  process.exit(0)
+})
+
 // Serve index.html and all static assets from the project root
 app.use(express.static(__dirname));
 
@@ -84,6 +161,112 @@ app.get('/api/sample-files', (req, res) => {
     .sort();
   res.json({ files: files.map(f => '/samples/' + f) });
 });
+
+// POST /api/event — record one anonymous usage event. Body {name}. Only whitelisted
+// names are accepted; anything else is 400. Bodies over 1KB are rejected by the
+// route-local JSON parser (defined BEFORE the global 50kb parser so the limit applies).
+// We never log the body beyond the whitelisted event name. Responds 204.
+app.post('/api/event', express.json({ limit: '1kb' }), (req, res) => {
+  try {
+    const name = req.body && req.body.name
+    if(!recordEvent(name)){
+      return res.status(400).json({ error: 'Unknown event' })
+    }
+    return res.status(204).end()
+  } catch(e) {
+    // Never let a stats failure surface to the client as an error
+    return res.status(204).end()
+  }
+})
+
+// GET /admin/stats — tiny private dashboard. Requires ?token=<STATS_TOKEN>. If
+// STATS_TOKEN is unset the endpoint does not exist (404). noindex everywhere.
+app.get('/admin/stats', (req, res) => {
+  res.setHeader('X-Robots-Tag', 'noindex')
+  const expected = process.env.STATS_TOKEN
+  // No token configured → endpoint is effectively disabled.
+  if(!expected) return res.status(404).send('Not found')
+
+  // Constant-time compare of the provided token against STATS_TOKEN.
+  const provided = typeof req.query.token === 'string' ? req.query.token : ''
+  let ok = false
+  const a = Buffer.from(provided)
+  const b = Buffer.from(expected)
+  if(a.length === b.length){
+    try { ok = crypto.timingSafeEqual(a, b) } catch(e) { ok = false }
+  }
+  if(!ok) return res.status(403).send('Forbidden')
+
+  // JSON download of the full counts (counts only — no PII of any kind).
+  if(req.query.format === 'json'){
+    res.setHeader('Content-Type', 'application/json')
+    return res.send(JSON.stringify(stats, null, 2))
+  }
+
+  // Last 30 days, newest first
+  const days = []
+  const now = Date.now()
+  for(let i = 0; i < 30; i++){
+    days.push(new Date(now - i * 86400000).toISOString().substring(0, 10))
+  }
+
+  // Column totals across the 30 days shown
+  const totals = {}
+  for(const ev of EVENT_NAMES) totals[ev] = 0
+
+  let rows = ''
+  for(const day of days){
+    const dayStats = stats[day] || {}
+    let cells = ''
+    for(const ev of EVENT_NAMES){
+      const v = dayStats[ev] || 0
+      totals[ev] += v
+      cells += '<td>' + v + '</td>'
+    }
+    rows += '<tr><th scope="row">' + day + '</th>' + cells + '</tr>'
+  }
+  let totalCells = ''
+  for(const ev of EVENT_NAMES) totalCells += '<td>' + totals[ev] + '</td>'
+
+  let headCells = ''
+  for(const ev of EVENT_NAMES) headCells += '<th>' + ev + '</th>'
+
+  const jsonHref = '/admin/stats?token=' +
+    encodeURIComponent(provided) + '&format=json'
+
+  const html = '<!DOCTYPE html>' +
+    '<html lang="en"><head>' +
+    '<meta charset="utf-8">' +
+    '<meta name="robots" content="noindex,nofollow">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<title>Usage Stats</title>' +
+    '<style>' +
+    'body{margin:0;background:#0f1d33;color:#e8edf5;' +
+      'font-family:Arial,Helvetica,sans-serif;padding:32px}' +
+    'h1{color:#c9a84c;font-size:20px;margin:0 0 4px}' +
+    'p.sub{color:#9fb0c9;font-size:12px;margin:0 0 20px}' +
+    'a.dl{display:inline-block;margin-bottom:20px;background:#c9a84c;' +
+      'color:#0f1d33;text-decoration:none;font-weight:600;font-size:13px;' +
+      'padding:8px 16px;border-radius:6px}' +
+    'table{border-collapse:collapse;width:100%;font-size:12px}' +
+    'th,td{border:1px solid #2a3c5a;padding:6px 10px;text-align:right}' +
+    'th{color:#c9a84c;font-weight:600}' +
+    'th[scope=row]{text-align:left;color:#e8edf5;font-weight:400}' +
+    'thead th{position:sticky;top:0;background:#16294a}' +
+    'tr.totals td,tr.totals th{background:#16294a;font-weight:700;' +
+      'color:#e8edf5;border-top:2px solid #c9a84c}' +
+    '</style></head><body>' +
+    '<h1>ContractsCompare &mdash; Usage</h1>' +
+    '<p class="sub">Anonymous aggregate counts only. Last 30 days.</p>' +
+    '<a class="dl" href="' + jsonHref + '">Download JSON</a>' +
+    '<table><thead><tr><th scope="col">Date</th>' + headCells +
+    '</tr></thead><tbody>' + rows +
+    '<tr class="totals"><th scope="row">Total</th>' + totalCells + '</tr>' +
+    '</tbody></table></body></html>'
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8')
+  return res.send(html)
+})
 
 app.use(express.json({ limit: '50kb' }))
 
@@ -279,6 +462,10 @@ Analyze from my ${sideLabel} perspective.${singleDraftNote}`
 
     const data = await response.json()
     const analysisText = data.content[0].text
+
+    // Count the analysis server-side so the number is accurate even if the client's
+    // /api/event call is blocked (ad blocker, keepalive dropped, etc.).
+    recordEvent('ai_analysis')
 
     res.json({
       analysis: analysisText,

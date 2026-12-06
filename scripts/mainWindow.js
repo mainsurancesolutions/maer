@@ -1,6 +1,20 @@
 let globalMaxW = 45
 let globalMinW = 22
 
+//Anonymous usage counter. Sends only the event NAME (counts only — no identifiers,
+//cookies, or content). Fails silently and never blocks the UI; keepalive lets the
+//request survive page unload.
+function trackEvent(name){
+	try {
+		fetch('/api/event', {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json'},
+			body: JSON.stringify({name}),
+			keepalive: true
+		}).catch(() => {})
+	} catch(e) { /* never let tracking break anything */ }
+}
+
 //Position of the window relative to the screen as a whole
 let position = [0, 0]
 
@@ -502,6 +516,8 @@ async function runComparison(singleMode = false){
 	updateCompareButton()
 	//Implement the ability to click on a section and have all docs scroll to it
 	setUpScrollFunction()
+	//Anonymous usage count: a single-doc render vs a full comparison
+	trackEvent(singleMode ? 'single_doc_load' : 'compare_run')
 }
 
 document.getElementById('compare-button')
@@ -1013,6 +1029,7 @@ function arraysEqual(arr1, arr2) {
 //uploading their own confidential documents.
 document.getElementById('load-sample-btn')
   .addEventListener('click', async () => {
+    trackEvent('sample_click')
     try {
       let btn = document.getElementById('load-sample-btn')
       btn.innerText = 'Loading sample...'
@@ -1183,6 +1200,10 @@ async function analyzeClause(paragraphElement, preferredTabLabel = null){
 
     totalVersions = docs.filter(d => d !== null).length
   }
+
+  // Anonymous usage count for the analysis request (the server also counts on success
+  // so the number survives an ad blocker; see /api/analyze-clause).
+  trackEvent('ai_analysis')
 
   try {
     let response = await fetch('/api/analyze-clause', {
@@ -1414,6 +1435,7 @@ document.getElementById('ai-retry-btn')
 
 // SAVE SESSION
 async function saveSession() {
+  trackEvent('session_save')
   try {
     // Build session object
     let sessionDocs = []
@@ -1512,6 +1534,8 @@ async function loadSession(file) {
     }
 
     showToast('Loading session...')
+    //Anonymous usage count: a valid session is being loaded
+    trackEvent('session_load')
 
     //Clear any analysis from the previous session immediately (runComparison() at the
     //end also resets, but this avoids showing stale content during the load).
@@ -1721,3 +1745,6 @@ window.ccUsageStats = getUsageStats
 
 // Show usage count on page load
 updateAiUsageDisplay()
+
+// Anonymous page-load count (counts only; no identifiers)
+trackEvent('page_load')
