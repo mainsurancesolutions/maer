@@ -113,18 +113,30 @@ Time: ${new Date().toISOString()}
       `
     })
 
+    // The Resend SDK returns { data, error } rather than throwing. Only treat the
+    // send as successful when error is empty. Log just the error name/message —
+    // never the full provider response, the sender's email, or the message text.
     if(result.error) {
-      console.error('Resend error:', result.error)
-      return res.redirect('/?error=true')
+      console.error('Resend error:',
+        result.error.name || '', result.error.message || '')
+      return res.status(500).json({
+        ok: false,
+        error: 'We could not send your message. ' +
+          'Please email info@contractscompare.com directly.'
+      })
     }
 
     res.redirect('/?submitted=true')
 
   } catch(err) {
+    // Normal error logging only — never log secrets, env values, the request body,
+    // the sender's email, or the message text.
     console.error('Contact form error:', err.message)
-    console.error('Error code:', err.code)
-    console.error('Error response:', err.response)
-    res.redirect('/?error=true')
+    res.status(500).json({
+      ok: false,
+      error: 'We could not send your message. ' +
+        'Please email info@contractscompare.com directly.'
+    })
   }
 })
 

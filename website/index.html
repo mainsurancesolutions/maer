@@ -1028,17 +1028,17 @@
           </div>
           <button type="submit" class="btn btn-gold" style="width:100%;">Send message</button>
         </form>
-        <p style="font-size:10px;color:rgba(255,255,255,0.3);
+        <p style="font-size:12px;color:rgba(255,255,255,0.5);
           text-align:center;margin-top:8px;
           font-family:Arial,sans-serif">
           This site is protected by reCAPTCHA and the Google
           <a href="https://policies.google.com/privacy"
-            target="_blank"
-            style="color:rgba(255,255,255,0.4)">
+            target="_blank" rel="noopener"
+            style="color:rgba(255,255,255,0.65)">
             Privacy Policy</a> and
           <a href="https://policies.google.com/terms"
-            target="_blank"
-            style="color:rgba(255,255,255,0.4)">
+            target="_blank" rel="noopener"
+            style="color:rgba(255,255,255,0.65)">
             Terms of Service</a> apply.
         </p>
 
@@ -1055,7 +1055,8 @@
 
         <div id="form-error" style="display:none;
           text-align:center;padding:40px 20px">
-          <p style="color:#ff6b6b;font-family:Arial,sans-serif">
+          <p id="form-error-msg"
+            style="color:#ff6b6b;font-family:Arial,sans-serif">
             Something went wrong. Please email us directly at
             <a href="mailto:info@contractscompare.com"
               style="color:var(--gold)">
@@ -1165,10 +1166,55 @@
         .then(function(token) {
           document.getElementById(
             'g-recaptcha-response').value = token
-          form.submit()
+          submitContact(form)
         })
       })
     })
+
+  // Submit via fetch so we can surface the server's error message (e.g. the
+  // "could not send your message" response) instead of a generic failure.
+  // Body is url-encoded to match the server's express.urlencoded parser.
+  function submitContact(form){
+    var body = new URLSearchParams(new FormData(form))
+    fetch('/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body
+    })
+    .then(function(res){
+      if(!res.ok){
+        // Error responses (e.g. the Resend-failure path) return JSON {ok,error}
+        return res.json().then(function(data){
+          showContactError(data && data.error)
+        }).catch(function(){ showContactError(null) })
+      }
+      // 2xx: a gated redirect (rate limit / validation) may have been followed —
+      // the final URL carries ?error=... in that case; otherwise it's a success.
+      var isError = false
+      try { isError = !!new URL(res.url).searchParams.get('error') } catch(e){}
+      if(isError){ showContactError(null) }
+      else { showContactSuccess() }
+    })
+    .catch(function(){ showContactError(null) })
+  }
+
+  function showContactSuccess(){
+    var f = document.querySelector('#contact form')
+    var s = document.getElementById('form-success')
+    var er = document.getElementById('form-error')
+    if(er) er.style.display = 'none'
+    if(f) f.style.display = 'none'
+    if(s) s.style.display = 'block'
+  }
+
+  // msg: the server-supplied error text, or null to keep the default generic
+  // message (which includes the mailto link). Uses textContent to be safe.
+  function showContactError(msg){
+    var er = document.getElementById('form-error')
+    var p = document.getElementById('form-error-msg')
+    if(p && msg) p.textContent = msg
+    if(er) er.style.display = 'block'
+  }
   </script>
 </body>
 </html>
