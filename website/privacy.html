@@ -1,3 +1,4 @@
+<!-- Draft: have counsel review before paid launch. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,6 +16,7 @@
     h2 { color: #0a1628; font-size: 18px;
       margin-top: 32px; }
     a { color: #c9a84c; }
+    ul { margin: 0 0 12px 24px; line-height: 2; }
     .nav { background: #0a1628; padding: 16px 40px;
       margin: -60px -40px 60px; }
     .nav a { color: white; text-decoration: none;
@@ -28,17 +30,22 @@
   </div>
 
   <h1>Data Handling Policy</h1>
-  <p><em>Last updated: July 2025</em></p>
+  <p><em>Last updated: December 2026</em></p>
 
   <h2>What we collect</h2>
   <p>ContractsCompare is designed to minimize data
-  collection. We do not require accounts, logins,
-  or personal information to use the free tier.
-  We keep anonymous, aggregate usage counts (for
-  example, how many comparisons were run). We do not
-  record your documents, IP address, or identity.</p>
+  collection.</p>
+  <p><strong>Free comparison tool:</strong> nothing. You do
+  not need an account, and your documents are processed
+  entirely in your browser (see below).</p>
+  <p><strong>Accounts (for AI analysis):</strong> if you
+  create an account, we store your email address, a salted
+  hash of your password (we never store the password
+  itself), your trial and plan status, the number of AI
+  analyses you have used, and the date your account was
+  created.</p>
 
-  <h2>Your documents (Free tier)</h2>
+  <h2>Your documents (free comparison tool)</h2>
   <p>When you upload agreement files for comparison,
   those files are processed entirely within your
   browser using client-side JavaScript. Your documents
@@ -47,30 +54,59 @@
   your device. The comparison engine runs locally on
   your computer.</p>
 
-  <h2>AI analysis (Pro tier)</h2>
-  <p>When you click a clause for AI analysis, the
-  text of that specific clause is sent to Anthropic's
-  API for processing. We send only the clause text
-  you click — not your entire document. Anthropic
-  does not use commercial API data to train its
-  models. We are pursuing a Zero Data Retention
-  arrangement with Anthropic for enterprise customers.</p>
+  <h2>AI analysis</h2>
+  <p>When you click a clause for AI analysis, we send only
+  the text of that clause — along with matching clause text
+  from earlier versions of the same deal and your Buy-Side
+  or Sell-Side selection — to our AI provider, Anthropic,
+  to generate the analysis. Your full document is not sent.
+  Clause text is sent to Anthropic's API to generate the
+  analysis and is handled under our agreement with
+  Anthropic.</p>
+
+  <h2>Cookies</h2>
+  <p>We use two first-party cookies, and no advertising or
+  third-party tracking cookies:</p>
+  <ul>
+    <li>A session cookie that keeps you logged in. It is
+      marked httpOnly and expires after 30 days.</li>
+    <li>A small cookie that counts free AI analyses for
+      visitors who do not have an account.</li>
+  </ul>
+  <p>The contact form uses reCAPTCHA, which is provided by
+  Google and is subject to Google's
+  <a href="https://policies.google.com/privacy"
+    target="_blank" rel="noopener">Privacy Policy</a> and
+  <a href="https://policies.google.com/terms"
+    target="_blank" rel="noopener">Terms of Service</a>.</p>
+
+  <h2>Anonymous usage counts and IP addresses</h2>
+  <p>We keep anonymous, aggregate usage counts (for example,
+  how many comparisons or analyses were run). These counts
+  do not include your documents, IP address, or identity.
+  IP addresses are used only transiently in server memory
+  to prevent abuse and are not stored.</p>
+
+  <h2>Emails</h2>
+  <p>We use email addresses to verify accounts, reset
+  passwords, and reply to inquiries. We do not sell or
+  share email addresses for marketing.</p>
+
+  <h2>Data deletion</h2>
+  <p>You can delete your account and associated data at any
+  time by emailing
+  <a href="mailto:info@contractscompare.com">info@contractscompare.com</a>.
+  We handle deletion requests within 30 days.</p>
 
   <h2>Session files (.maer)</h2>
   <p>When you save a session, the file is saved
   directly to your device. We do not have access
   to your saved session files.</p>
 
-  <h2>Server logs</h2>
-  <p>Our hosting provider (Railway) maintains
-  standard server logs including IP addresses and
-  request timestamps for security and debugging
-  purposes. These logs are retained for 30 days.</p>
-
-  <h2>No tracking</h2>
-  <p>We do not use cookies, analytics trackers,
-  advertising pixels, or any third-party tracking
-  technology.</p>
+  <h2>Hosting and server logs</h2>
+  <p>Our hosting provider maintains standard operational
+  logs for security and reliability. As described above,
+  our application does not store your IP address.</p>
 
   <h2>Contact</h2>
   <p>Questions about data handling:
@@ -84,7 +120,7 @@
 
   <p style="margin-top:48px;font-size:12px;
     color:#9aa0a6">
-    © 2025 EasyReader Technology LLC
+    © 2026 EasyReader Technology LLC
     (d/b/a ContractsCompare).
     Patent No. US-11227107-B2.
   </p>
