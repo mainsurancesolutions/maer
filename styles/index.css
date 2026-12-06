@@ -1546,3 +1546,15 @@ p.ai-selected {
 }
 .auth-submit:hover { background: var(--gold-light); }
 .auth-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* "N free analysis left" line under the tabs (anonymous visitors) */
+.ai-free-left {
+  font-size: 12px;
+  color: var(--gray-dark);
+  font-family: Arial, sans-serif;
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--gray-light);
+}
+.ai-free-left a { color: var(--gold); font-weight: 600; text-decoration: none; }
+.ai-free-left a:hover { text-decoration: underline; }

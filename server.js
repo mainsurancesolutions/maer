@@ -15,6 +15,15 @@ const TRIAL_DAYS = 30
 const TRIAL_AI_CAP = 100
 const PAID_MONTHLY_CAP = 1000
 
+// ── Anonymous "free taste" of AI analysis (before signup) ──────────────────────
+const FREE_TASTE_PER_VISITOR = 2        // signed cc_free cookie
+const FREE_TASTE_PER_IP_PER_DAY = 6     // in-memory, per hashed IP, resets daily
+const FREE_TASTE_GLOBAL_PER_DAY = 150   // in-memory, resets daily
+
+const isProd = process.env.NODE_ENV === 'production' ||
+  !!process.env.RAILWAY_ENVIRONMENT_NAME ||
+  !!process.env.RAILWAY_ENVIRONMENT
+
 const app = express();
 // Railway (and most PaaS hosts) inject the port via the PORT env var; fall back
 // to 3000 for local development.
@@ -91,6 +100,7 @@ const STATS_FILE = path.join(STATS_DIR, 'stats.json')
 // The ONLY event names we will ever record. Anything else is rejected.
 const EVENT_NAMES = [
   'page_load', 'sample_click', 'compare_run', 'ai_analysis',
+  'ai_analysis_free',
   'session_save', 'session_load', 'single_doc_load', 'contact_click',
   'signup', 'email_verified', 'login'
 ]
@@ -401,6 +411,97 @@ mountAuth(app, {
 
 app.use(express.json({ limit: '50kb' }))
 
+// ──────────────────────────────────────────────────────────────────────────────
+// Anonymous free-taste limiter. Lets a logged-out visitor run a couple of AI
+// analyses before signing up, with three independent caps. The per-IP and global
+// counters live ONLY in memory (reset daily) — IPs are never written to disk, a
+// database, or logs (only a salted hash is used as an in-memory map key).
+// ──────────────────────────────────────────────────────────────────────────────
+let freeIpMap = new Map()      // ipHash -> count for the current day
+let freeGlobalCount = 0        // total anonymous analyses today
+let freeDayKey = new Date().toISOString().substring(0, 10)
+const FREE_IP_SALT = crypto.randomBytes(16).toString('hex') // per-process, never logged
+let warnedNoSecret = false
+
+function rollFreeDayIfNeeded(){
+  const d = new Date().toISOString().substring(0, 10)
+  if(d !== freeDayKey){ freeDayKey = d; freeIpMap = new Map(); freeGlobalCount = 0 }
+}
+function freeIpKey(req){
+  // Same IP source the rate limiter uses (req.ip, with trust proxy set above).
+  return crypto.createHash('sha256')
+    .update(FREE_IP_SALT + '|' + (req.ip || '')).digest('hex')
+}
+function readFreeCookie(req){
+  const secret = process.env.SESSION_SECRET
+  if(!secret) return 0
+  const h = req.headers.cookie
+  if(!h) return 0
+  let raw = null
+  for(const part of h.split(';')){
+    const i = part.indexOf('=')
+    if(i !== -1 && part.slice(0, i).trim() === 'cc_free'){
+      raw = decodeURIComponent(part.slice(i + 1).trim()); break
+    }
+  }
+  if(!raw) return 0
+  const dot = raw.lastIndexOf('.')
+  if(dot === -1) return 0
+  const countStr = raw.slice(0, dot)
+  const sig = raw.slice(dot + 1)
+  const expected = crypto.createHmac('sha256', secret).update(countStr).digest('hex')
+  const a = Buffer.from(sig), b = Buffer.from(expected)
+  // Invalid or missing signature counts as zero uses.
+  if(a.length !== b.length) return 0
+  try { if(!crypto.timingSafeEqual(a, b)) return 0 } catch(e) { return 0 }
+  const n = parseInt(countStr, 10)
+  return (Number.isFinite(n) && n >= 0) ? n : 0
+}
+function setFreeCookie(res, count){
+  const secret = process.env.SESSION_SECRET
+  if(!secret) return
+  const sig = crypto.createHmac('sha256', secret).update(String(count)).digest('hex')
+  res.cookie('cc_free', count + '.' + sig, {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 365 * 24 * 3600 * 1000
+  })
+}
+// Returns { allowed:true, count, ipKey } or { allowed:false, status, error }.
+function checkFreeTaste(req){
+  rollFreeDayIfNeeded()
+  if(!process.env.SESSION_SECRET){
+    if(!warnedNoSecret){
+      console.warn('[free-taste] SESSION_SECRET not set — anonymous free taste disabled')
+      warnedNoSecret = true
+    }
+    return { allowed: false, status: 401, error: 'free_taste_used' }
+  }
+  if(freeGlobalCount >= FREE_TASTE_GLOBAL_PER_DAY){
+    return { allowed: false, status: 503, error: 'free_taste_unavailable' }
+  }
+  const count = readFreeCookie(req)
+  if(count >= FREE_TASTE_PER_VISITOR){
+    return { allowed: false, status: 401, error: 'free_taste_used' }
+  }
+  const ipKey = freeIpKey(req)
+  if((freeIpMap.get(ipKey) || 0) >= FREE_TASTE_PER_IP_PER_DAY){
+    return { allowed: false, status: 401, error: 'free_taste_used' }
+  }
+  return { allowed: true, count, ipKey }
+}
+// Charge one anonymous use after a successful response; returns the new count.
+function consumeFreeTaste(res, state){
+  rollFreeDayIfNeeded()
+  const newCount = state.count + 1
+  setFreeCookie(res, newCount)
+  freeIpMap.set(state.ipKey, (freeIpMap.get(state.ipKey) || 0) + 1)
+  freeGlobalCount += 1
+  return newCount
+}
+
 // POST /api/analyze-clause — Phase 2: strategic AI analysis of a single clause.
 // The Anthropic API key stays server-side (process.env.ANTHROPIC_API_KEY); the
 // browser never sees it. Uses the Messages API (verified against the Claude API
@@ -408,14 +509,23 @@ app.use(express.json({ limit: '50kb' }))
 // max_tokens + system + messages; response text at data.content[0].text).
 app.post('/api/analyze-clause', async (req, res) => {
   try {
-    // ── AI gating: require a valid session + an active trial/paid plan ──
-    // (The free comparison tool is unaffected — only this endpoint is gated.)
+    // ── AI gating ──
+    // Logged-in users follow trial/paid rules. Logged-out users get a small
+    // anonymous "free taste" before signup. (The free comparison tool is never gated.)
     const authUser = await getAuthUser(req)
-    const gate = evaluateAiAccess(authUser, {
-      trialCap: TRIAL_AI_CAP, monthlyCap: PAID_MONTHLY_CAP
-    })
-    if(!gate.ok){
-      return res.status(gate.status).json({ error: gate.error })
+    let anonFree = null
+    if(authUser){
+      const gate = evaluateAiAccess(authUser, {
+        trialCap: TRIAL_AI_CAP, monthlyCap: PAID_MONTHLY_CAP
+      })
+      if(!gate.ok){
+        return res.status(gate.status).json({ error: gate.error })
+      }
+    } else {
+      anonFree = checkFreeTaste(req)
+      if(!anonFree.allowed){
+        return res.status(anonFree.status).json({ error: anonFree.error })
+      }
     }
 
     let { clauseText, negotiationSide,
@@ -604,19 +714,24 @@ Analyze from my ${sideLabel} perspective.${singleDraftNote}`
     const data = await response.json()
     const analysisText = data.content[0].text
 
-    // Charge the user's quota ONLY after a successful AI response (atomic per-row).
-    await consumeAiUse(authUser)
-
-    // Count the analysis server-side so the number is accurate even if the client's
-    // /api/event call is blocked (ad blocker, keepalive dropped, etc.).
-    recordEvent('ai_analysis')
-
-    res.json({
+    // Charge quota ONLY after a successful AI response.
+    const out = {
       analysis: analysisText,
       side: sideLabel,
-      versionsAnalyzed: clauseHistory ?
-        clauseHistory.length : 1
-    })
+      versionsAnalyzed: clauseHistory ? clauseHistory.length : 1
+    }
+    if(authUser){
+      await consumeAiUse(authUser) // atomic per-row
+      recordEvent('ai_analysis')
+    } else {
+      // Anonymous: bump cookie + in-memory counters, set the updated cookie, and
+      // tell the client how many free analyses remain.
+      const newCount = consumeFreeTaste(res, anonFree)
+      recordEvent('ai_analysis_free')
+      out.freeLeft = Math.max(0, FREE_TASTE_PER_VISITOR - newCount)
+    }
+
+    res.json(out)
 
   } catch(err) {
     console.error('Analyze clause error:', err)

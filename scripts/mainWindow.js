@@ -1156,12 +1156,8 @@ async function analyzeClause(paragraphElement, preferredTabLabel = null){
   let docsEl = document.getElementById('docs')
   if(docsEl) docsEl.scrollLeft = docsEl.scrollWidth
 
-  // Gate early for the obvious logged-out case so we don't flash a spinner or make a
-  // pointless request (the server still enforces access authoritatively).
-  if(!window.authUser){
-    showAiGate('login_required')
-    return
-  }
+  // Logged-out visitors are NOT blocked here — they get an anonymous free taste
+  // (the server enforces the free-taste caps and returns free_taste_* when used up).
 
   document.getElementById('ai-welcome-state').style.display = 'none'
   document.getElementById('ai-loading-state').style.display = 'flex'
@@ -1232,10 +1228,14 @@ async function analyzeClause(paragraphElement, preferredTabLabel = null){
       try { body = await response.json() } catch(e) {}
       if(myRequestId !== aiRequestId) return
       let code = body && body.error
-      if(['login_required','trial_expired','trial_cap_reached','monthly_cap']
-          .indexOf(code) !== -1){
+      const gateCodes = ['login_required', 'trial_expired', 'trial_cap_reached',
+        'monthly_cap', 'free_taste_used', 'free_taste_unavailable']
+      if(gateCodes.indexOf(code) !== -1){
         showAiGate(code)
-        refreshAuth()
+        // Only re-sync /me for logged-in gating outcomes; anonymous codes have no account.
+        if(['trial_expired','trial_cap_reached','monthly_cap'].indexOf(code) !== -1){
+          refreshAuth()
+        }
         return
       }
       throw new Error('Server returned ' + response.status)
@@ -1244,6 +1244,8 @@ async function analyzeClause(paragraphElement, preferredTabLabel = null){
     if(myRequestId !== aiRequestId) return
     if(data.error) throw new Error(data.error)
     displayAnalysis(data.analysis, clauseText, requestSide, preferredTabLabel)
+    // Anonymous responses include freeLeft — show the remaining-free line under the tabs.
+    if(typeof data.freeLeft === 'number') showFreeLeft(data.freeLeft)
     if(data.versionsAnalyzed > 1){
       let side = requestSide === 'sellside' ?
         'Sell-Side' : 'Buy-Side'
@@ -1795,13 +1797,27 @@ function updateAiWelcome(forceCode){
     cap: 'ai-welcome-cap'
   }
   let which = 'def'
-  if(forceCode === 'login_required') which = 'signup'
+  if(forceCode === 'login_required'){
+    which = 'signup'
+    setSignupCard('Try AI analysis', 'Try AI analysis on 2 clauses, no signup needed.')
+  } else if(forceCode === 'free_taste_used'){
+    which = 'signup'
+    setSignupCard('You have used your free analyses',
+      'Create a free account for 30 days of full access.')
+  } else if(forceCode === 'free_taste_unavailable'){
+    which = 'signup'
+    setSignupCard('Free previews are paused for today',
+      'Create a free account to continue.')
+  }
   else if(forceCode === 'trial_expired') which = 'expired'
   else if(forceCode === 'trial_cap_reached') which = 'cap'
   else if(forceCode === 'monthly_cap') which = 'def' // handled via toast
   else {
     const u = window.authUser
-    if(!u) which = 'signup'
+    if(!u){
+      which = 'signup'
+      setSignupCard('Try AI analysis', 'Try AI analysis on 2 clauses, no signup needed.')
+    }
     else if(u.plan === 'paid') which = 'def'
     else if(u.plan === 'expired') which = 'expired'
     else if(u.trial_ends_at &&
@@ -1813,6 +1829,35 @@ function updateAiWelcome(forceCode){
     const el = document.getElementById(map[k])
     if(el) el.style.display = (k === which) ? 'block' : 'none'
   }
+}
+
+// Set the heading/body of the (reused) logged-out signup card.
+function setSignupCard(title, text){
+  const t = document.getElementById('ai-signup-title')
+  const p = document.getElementById('ai-signup-text')
+  if(t) t.innerText = title
+  if(p) p.innerText = text
+}
+
+// Small "N free analysis left" line under the tabs for anonymous visitors, with a
+// link that opens the Sign up tab.
+function showFreeLeft(n){
+  const host = document.getElementById('ai-analysis')
+  if(!host) return
+  const existing = host.querySelector('.ai-free-left')
+  if(existing) existing.remove()
+  const line = document.createElement('div')
+  line.className = 'ai-free-left'
+  const word = (n === 1) ? 'analysis' : 'analyses'
+  line.innerHTML = n + ' free ' + word + ' left · ' +
+    '<a href="#" class="ai-free-signup">Create free account</a>'
+  const tabs = host.querySelector('#ai-tabs')
+  if(tabs) host.insertBefore(line, tabs.nextSibling)
+  else host.insertBefore(line, host.firstChild)
+  const link = line.querySelector('.ai-free-signup')
+  if(link) link.addEventListener('click', (e) => {
+    e.preventDefault(); openAuthModal('signup')
+  })
 }
 
 // Reset the AI panel to the welcome/gate view (no spinner, no result).
