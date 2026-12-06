@@ -1983,8 +1983,15 @@ function setAuthMsg(id, msg){
   const logoutBtn = document.getElementById('logout-btn')
   if(logoutBtn){
     logoutBtn.addEventListener('click', async () => {
-      try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }) }
-      catch(e) {}
+      // Content-Type must be application/json — the auth router requires it on POSTs.
+      try {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: '{}'
+        })
+      } catch(e) {}
       window.authUser = null
       if(accountMenu) accountMenu.style.display = 'none'
       updateAccountUI()

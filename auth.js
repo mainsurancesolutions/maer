@@ -36,10 +36,14 @@ const EMAIL_FROM = 'ContractsCompare <noreply@contractscompare.com>'
 const isProd = process.env.NODE_ENV === 'production' ||
   !!process.env.RAILWAY_ENVIRONMENT_NAME ||
   !!process.env.RAILWAY_ENVIRONMENT
-// Test-only: when explicitly enabled OUTSIDE production, signup/forgot responses
-// include the raw token so scripts/test-auth.js can exercise verify/reset without
-// reading email. Never active in production.
-const TEST_MODE = process.env.AUTH_TEST_MODE === '1' && !isProd
+// Test-only: when explicitly enabled in a dev/test environment, signup/forgot
+// responses include the raw token so scripts/test-auth.js can exercise verify/reset
+// without reading email. Fail-safe: this requires NODE_ENV to be explicitly
+// 'development' or 'test' AND no Railway env present, so it is IMPOSSIBLE in
+// production — including when NODE_ENV is unset (which is treated as production).
+const TEST_MODE = process.env.AUTH_TEST_MODE === '1' &&
+  (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') &&
+  !process.env.RAILWAY_ENVIRONMENT && !process.env.RAILWAY_ENVIRONMENT_NAME
 
 const MIGRATION_SQL = `
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -117,6 +121,59 @@ function validEmail(e){
 }
 function validPassword(p){
   return typeof p === 'string' && p.length >= MIN_PW && p.length <= MAX_PW
+}
+// A practical curated subset of common/weak passwords that are still >= 12 chars
+// (shorter classics like "password" are already blocked by MIN_PW). Lowercased.
+const COMMON_PASSWORDS = new Set([
+  '123456789012', '1234567890123', '12345678901234', '123456789012345',
+  'password1234', 'password12345', 'passwordpassword', 'passw0rd1234',
+  'qwertyuiop12', 'qwertyuiop123', 'qwerty123456', 'qwerty1234567',
+  '1q2w3e4r5t6y', '1qaz2wsx3edc', 'qazwsxedcrfv', 'zxcvbnm12345',
+  'abcdefghijkl', 'abcd1234abcd', '111111111111', '000000000000',
+  'aaaaaaaaaaaa', '123123123123', 'iloveyou1234', 'letmein12345',
+  'welcome12345', 'welcome123456', 'monkey123456', 'dragon123456',
+  'football1234', 'baseball1234', 'superman1234', 'batman123456',
+  'trustno11234', 'sunshine1234', 'princess1234', 'changeme1234',
+  'changeme123456', 'secret123456', 'admin1234567', 'administrator',
+  'contractscompare', 'password1234!', 'p@ssw0rd1234', 'qwertyuiopas'
+])
+// Returns an error string if the password is unacceptable, else null.
+function passwordProblem(password, email){
+  if(typeof password !== 'string' || password.length < MIN_PW || password.length > MAX_PW){
+    return 'Password must be 12 to 128 characters.'
+  }
+  const lower = password.toLowerCase()
+  if(email && lower === String(email).toLowerCase()){
+    return 'Password must not be the same as your email.'
+  }
+  if(COMMON_PASSWORDS.has(lower)){
+    return 'That password is too common. Please choose a stronger one.'
+  }
+  return null
+}
+
+// Per-account login throttle (in memory). Slows — never hard-locks — repeated
+// failures for a single account so brute force is throttled WITHOUT letting an
+// attacker lock a victim out (a correct password still succeeds immediately and
+// clears the counter). Keyed by a salted hash; emails are never stored or logged.
+let loginFails = new Map() // emailHash -> { count, resetAt }
+const FAIL_SALT = crypto.randomBytes(16).toString('hex')
+function failKey(email){
+  return crypto.createHash('sha256').update(FAIL_SALT + '|' + (email || '')).digest('hex')
+}
+function sleep(ms){ return new Promise((r) => setTimeout(r, ms)) }
+function noteLoginFail(key){
+  const now = Date.now()
+  let rec = loginFails.get(key)
+  if(!rec || now > rec.resetAt) rec = { count: 0, resetAt: now + 3600000 }
+  rec.count += 1
+  loginFails.set(key, rec)
+  if(loginFails.size > 50000) loginFails.clear() // memory DoS backstop
+}
+function loginFailDelay(key){
+  const rec = loginFails.get(key)
+  if(!rec || Date.now() > rec.resetAt || rec.count <= 10) return 0
+  return Math.min((rec.count - 10) * 500, 4000) // escalating, capped at 4s
 }
 function cleanToken(v){
   return typeof v === 'string' ? v.trim().slice(0, MAX_TOKEN) : ''
@@ -241,15 +298,19 @@ async function signupHandler(req, res){
     }
     return out
   }
-  if(!validEmail(email) || !validPassword(password)){
-    return res.status(400).json({
-      ok: false,
-      error: 'Enter a valid email and a password of 12-128 characters.'
-    })
+  if(!validEmail(email)){
+    return res.status(400).json({ ok: false, error: 'Enter a valid email address.' })
+  }
+  const pwErr = passwordProblem(password, email)
+  if(pwErr){
+    return res.status(400).json({ ok: false, error: pwErr })
   }
   try {
     const existing = await pool.query('SELECT id FROM users WHERE email = $1', [email])
     if(existing.rows.length){
+      // Equalize timing with the create path (which runs scrypt) so an existing
+      // account can't be distinguished by how long the response takes.
+      await verifyPassword(password, DUMMY_HASH)
       recordEvent('signup')
       return res.json(generic())
     }
@@ -271,7 +332,9 @@ async function signupHandler(req, res){
       'VALUES($1,$2,$3,$4)',
       [sha256hex(token), userId, 'verify',
        new Date(Date.now() + VERIFY_HOURS * 3600000)])
-    await sendVerifyEmail(email, token)
+    // Fire-and-forget the email so response timing doesn't depend on mail latency
+    // (another enumeration signal). Errors are logged inside sendEmail.
+    sendVerifyEmail(email, token).catch(() => {})
     recordEvent('signup')
     const out = generic()
     if(TEST_MODE) out._token = token
@@ -288,18 +351,19 @@ async function verifyHandler(req, res){
   if(!token) return bad()
   try {
     const th = sha256hex(token)
-    const r = await pool.query(
-      'SELECT * FROM email_tokens WHERE token_hash = $1 AND purpose = $2 ' +
-      'AND used_at IS NULL AND expires_at > now()',
+    // Atomic single-use: only the first caller to flip used_at (while unused and
+    // unexpired) proceeds — this makes verify un-replayable even under a race.
+    const con = await pool.query(
+      'UPDATE email_tokens SET used_at = now() WHERE token_hash = $1 AND purpose = $2 ' +
+      'AND used_at IS NULL AND expires_at > now() RETURNING user_id',
       [th, 'verify'])
-    const row = r.rows[0]
-    if(!row) return bad()
-    await pool.query('UPDATE email_tokens SET used_at = now() WHERE token_hash = $1', [th])
+    if(!con.rows.length) return bad()
+    const userId = con.rows[0].user_id
     await pool.query(
       'UPDATE users SET email_verified_at = now(), ' +
       'trial_ends_at = now() + make_interval(days => $2) WHERE id = $1',
-      [row.user_id, CFG.trialDays])
-    await createSession(row.user_id, res)
+      [userId, CFG.trialDays])
+    await createSession(userId, res)
     recordEvent('email_verified')
     return res.json({ ok: true })
   } catch(e) {
@@ -312,8 +376,21 @@ async function loginHandler(req, res){
   const email = cleanEmail(req.body && req.body.email)
   const password = (req.body && typeof req.body.password === 'string')
     ? req.body.password : ''
-  const fail = () => res.status(401).json({ ok: false, error: 'Invalid email or password.' })
+  // Keyed on the attempted email (known or not) so throttling never reveals existence.
+  const key = failKey(email)
+  // Generic failure, with an escalating per-account delay once past the threshold.
+  const fail = async () => {
+    noteLoginFail(key)
+    const d = loginFailDelay(key)
+    if(d) await sleep(d)
+    return res.status(401).json({ ok: false, error: 'Invalid email or password.' })
+  }
   try {
+    // Pre-throttle: if this account is already over the failure threshold, pay the
+    // delay up front too, so sustained brute force stays slow.
+    const pre = loginFailDelay(key)
+    if(pre) await sleep(pre)
+
     if(!email || !password){
       await verifyPassword(password || '', DUMMY_HASH) // equalize timing
       return fail()
@@ -327,6 +404,7 @@ async function loginHandler(req, res){
     const okPw = await verifyPassword(password, user.password_hash)
     if(!okPw) return fail()
     if(!user.email_verified_at) return fail() // only verified users can log in
+    loginFails.delete(key) // success clears the throttle (no lockout)
     await createSession(user.id, res) // rotate: issue a fresh session token
     recordEvent('login')
     return res.json({ ok: true })
@@ -392,7 +470,8 @@ async function forgotHandler(req, res){
         'VALUES($1,$2,$3,$4)',
         [sha256hex(token), user.id, 'reset',
          new Date(Date.now() + RESET_HOURS * 3600000)])
-      await sendResetEmail(email, token)
+      // Fire-and-forget so the response time doesn't depend on mail latency.
+      sendResetEmail(email, token).catch(() => {})
       if(TEST_MODE) out._token = token
     }
     return res.json(out)
@@ -406,23 +485,36 @@ async function resetHandler(req, res){
   const token = cleanToken(req.body && req.body.token)
   const password = (req.body && typeof req.body.password === 'string')
     ? req.body.password : ''
-  if(!token || !validPassword(password)){
-    return res.status(400).json({
-      ok: false,
-      error: 'Invalid link or password (12-128 characters).'
-    })
+  if(!token){
+    return res.status(400).json({ ok: false, error: 'Invalid or expired link.' })
   }
+  // Length / common-password check up front, so a weak password doesn't burn the token.
+  const pwErr0 = passwordProblem(password, null)
+  if(pwErr0) return res.status(400).json({ ok: false, error: pwErr0 })
   try {
     const th = sha256hex(token)
-    const r = await pool.query(
-      'SELECT * FROM email_tokens WHERE token_hash = $1 AND purpose = $2 ' +
-      'AND used_at IS NULL AND expires_at > now()',
+    // Look up the token + the owner's email (to reject password == email) WITHOUT
+    // consuming it yet.
+    const sel = await pool.query(
+      'SELECT et.user_id, u.email FROM email_tokens et JOIN users u ON u.id = et.user_id ' +
+      'WHERE et.token_hash = $1 AND et.purpose = $2 AND et.used_at IS NULL ' +
+      'AND et.expires_at > now()',
       [th, 'reset'])
-    const row = r.rows[0]
+    const row = sel.rows[0]
     if(!row) return res.status(400).json({ ok: false, error: 'Invalid or expired link.' })
+    if(password.toLowerCase() === String(row.email || '').toLowerCase()){
+      return res.status(400).json({
+        ok: false, error: 'Password must not be the same as your email.'
+      })
+    }
     const ph = await hashPassword(password)
+    // Atomic single-use consume — only the first caller proceeds.
+    const con = await pool.query(
+      'UPDATE email_tokens SET used_at = now() WHERE token_hash = $1 AND used_at IS NULL ' +
+      'RETURNING user_id',
+      [th])
+    if(!con.rows.length) return res.status(400).json({ ok: false, error: 'Invalid or expired link.' })
     await pool.query('UPDATE users SET password_hash = $1 WHERE id = $2', [ph, row.user_id])
-    await pool.query('UPDATE email_tokens SET used_at = now() WHERE token_hash = $1', [th])
     // Invalidate every existing session for this user.
     await pool.query('DELETE FROM sessions WHERE user_id = $1', [row.user_id])
     return res.json({ ok: true })
@@ -531,6 +623,18 @@ async function adminUpdateUser(action, userId){
   }
 }
 
+// Delete expired sessions and spent/expired email tokens. Best-effort; never throws.
+async function cleanupExpired(){
+  if(!dbReady || !pool) return
+  try {
+    await pool.query('DELETE FROM sessions WHERE expires_at < now()')
+    await pool.query(
+      'DELETE FROM email_tokens WHERE expires_at < now() OR used_at IS NOT NULL')
+  } catch(e) {
+    console.error('[auth] cleanup error:', e.message)
+  }
+}
+
 // ── Wiring ───────────────────────────────────────────────────────────────────
 async function initAuth(){
   const url = process.env.DATABASE_URL
@@ -553,6 +657,11 @@ async function initAuth(){
     await pool.query(MIGRATION_SQL)
     dbReady = true
     console.log('[auth] database ready; auth endpoints live')
+    // Clean up expired sessions and spent/expired email tokens: once now, then
+    // every 6 hours. Keeps dead rows from accumulating. Never blocks startup.
+    cleanupExpired()
+    const sweep = setInterval(cleanupExpired, 6 * 3600 * 1000)
+    if(sweep.unref) sweep.unref()
     return true
   } catch(e) {
     console.error('[auth] db init failed — auth disabled; free tool unaffected:', e.message)

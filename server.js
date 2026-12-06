@@ -14,6 +14,10 @@ const {
 const TRIAL_DAYS = 30
 const TRIAL_AI_CAP = 100
 const PAID_MONTHLY_CAP = 1000
+// Cost backstop: hard cap on TOTAL AI calls per day across ALL users (logged in,
+// trial, paid, and anonymous). A bug or a leaked account cannot run up the bill
+// beyond this. Returns 503 { error: 'ai_paused' } once reached.
+const AI_GLOBAL_DAILY_CAP = 2000
 
 // ── Anonymous "free taste" of AI analysis (before signup) ──────────────────────
 const FREE_TASTE_PER_VISITOR = 2        // signed cc_free cookie
@@ -40,6 +44,9 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('X-Frame-Options', 'DENY')
   res.setHeader('X-XSS-Protection', '1; mode=block')
+  // HSTS — browsers ignore it over plain HTTP, so it's safe to always send.
+  res.setHeader('Strict-Transport-Security',
+    'max-age=63072000; includeSubDomains')
   res.setHeader('Referrer-Policy',
     'strict-origin-when-cross-origin')
   res.setHeader('Permissions-Policy',
@@ -215,21 +222,11 @@ app.post('/api/event', express.json({ limit: '1kb' }), (req, res) => {
 // GET /admin/stats — tiny private dashboard. Requires ?token=<STATS_TOKEN>. If
 // STATS_TOKEN is unset the endpoint does not exist (404). noindex everywhere.
 app.get('/admin/stats', (req, res) => {
-  res.setHeader('X-Robots-Tag', 'noindex')
-  const expected = process.env.STATS_TOKEN
-  // No token configured → endpoint is effectively disabled.
-  if(!expected) return res.status(404).send('Not found')
-
-  // Constant-time compare of the provided token against STATS_TOKEN.
+  setAdminHeaders(res)
+  const ok = adminTokenOk(req.query.token)
+  // Unset token, or wrong/missing token, both look like "endpoint doesn't exist".
+  if(ok === null || !ok) return res.status(404).send('Not found')
   const provided = typeof req.query.token === 'string' ? req.query.token : ''
-  let ok = false
-  const a = Buffer.from(provided)
-  const b = Buffer.from(expected)
-  if(a.length === b.length){
-    try { ok = crypto.timingSafeEqual(a, b) } catch(e) { ok = false }
-  }
-  // Wrong/missing token looks identical to "endpoint doesn't exist" — never reveal it.
-  if(!ok) return res.status(404).send('Not found')
 
   // JSON download of the full counts (counts only — no PII of any kind).
   if(req.query.format === 'json'){
@@ -302,15 +299,46 @@ app.get('/admin/stats', (req, res) => {
   return res.send(html)
 })
 
-// Shared token check for /admin/* pages (same model as /admin/stats). Returns
-// null when STATS_TOKEN is unset (→ 404), true/false otherwise.
+// Shared token check for /admin/* pages. Returns null when STATS_TOKEN is unset
+// (→ 404), true/false otherwise. Hashes both sides to a fixed 32 bytes before the
+// constant-time compare, so neither the match nor the token length leaks via timing.
 function adminTokenOk(provided){
   const expected = process.env.STATS_TOKEN
   if(!expected) return null
-  const a = Buffer.from(typeof provided === 'string' ? provided : '')
-  const b = Buffer.from(expected)
-  if(a.length !== b.length) return false
+  const a = crypto.createHash('sha256')
+    .update(typeof provided === 'string' ? provided : '').digest()
+  const b = crypto.createHash('sha256').update(expected).digest()
   try { return crypto.timingSafeEqual(a, b) } catch(e) { return false }
+}
+// Per-render CSRF token for admin POST forms: HMAC(STATS_TOKEN, timestamp), valid
+// for 2 hours. An attacker can't forge it without STATS_TOKEN, and it is distinct
+// from the static URL token (defence beyond "knows the token in the URL").
+function makeCsrf(){
+  const secret = process.env.STATS_TOKEN || ''
+  const ts = Date.now().toString()
+  const sig = crypto.createHmac('sha256', secret).update(ts).digest('hex')
+  return ts + '.' + sig
+}
+function checkCsrf(v){
+  const secret = process.env.STATS_TOKEN || ''
+  if(typeof v !== 'string') return false
+  const dot = v.indexOf('.')
+  if(dot === -1) return false
+  const ts = v.slice(0, dot), sig = v.slice(dot + 1)
+  const expected = crypto.createHmac('sha256', secret).update(ts).digest('hex')
+  const a = Buffer.from(sig), b = Buffer.from(expected)
+  if(a.length !== b.length) return false
+  try { if(!crypto.timingSafeEqual(a, b)) return false } catch(e) { return false }
+  const t = parseInt(ts, 10)
+  if(!Number.isFinite(t) || Date.now() - t > 2 * 3600 * 1000) return false
+  return true
+}
+// Headers for every admin page/response: no caching, and no Referer leaving the
+// page (so the ?token=... query can't leak to third parties via Referer).
+function setAdminHeaders(res){
+  res.setHeader('X-Robots-Tag', 'noindex')
+  res.setHeader('Referrer-Policy', 'no-referrer')
+  res.setHeader('Cache-Control', 'no-store')
 }
 function escHtml(s){
   return String(s == null ? '' : s)
@@ -321,7 +349,7 @@ function escHtml(s){
 // GET /admin/users — manual billing view (before Stripe). noindex. 404 unless the
 // token matches STATS_TOKEN. Never shows password hashes or tokens.
 app.get('/admin/users', async (req, res) => {
-  res.setHeader('X-Robots-Tag', 'noindex')
+  setAdminHeaders(res)
   const ok = adminTokenOk(req.query.token)
   if(ok === null || !ok) return res.status(404).send('Not found')
 
@@ -330,6 +358,7 @@ app.get('/admin/users', async (req, res) => {
   catch(e) { console.error('[admin] listUsers error:', e.message) }
 
   const token = escHtml(req.query.token)
+  const csrf = escHtml(makeCsrf()) // per-render CSRF nonce for the action forms
   let rows = ''
   for(const u of users){
     const verified = u.email_verified_at ? 'yes' : 'no'
@@ -340,6 +369,7 @@ app.get('/admin/users', async (req, res) => {
     const mkForm = (action, label) =>
       '<form method="POST" action="/admin/users/action" style="display:inline">' +
       '<input type="hidden" name="token" value="' + token + '">' +
+      '<input type="hidden" name="csrf" value="' + csrf + '">' +
       '<input type="hidden" name="user_id" value="' + escHtml(u.id) + '">' +
       '<input type="hidden" name="action" value="' + action + '">' +
       '<button type="submit" class="act">' + label + '</button></form>'
@@ -389,10 +419,13 @@ app.get('/admin/users', async (req, res) => {
 app.post('/admin/users/action',
   express.urlencoded({ extended: false, limit: '10kb' }),
   async (req, res) => {
-    res.setHeader('X-Robots-Tag', 'noindex')
+    setAdminHeaders(res)
     const token = req.body && req.body.token
     const ok = adminTokenOk(token)
     if(ok === null || !ok) return res.status(404).send('Not found')
+    // Per-request CSRF check IN ADDITION to the secret token — a forged cross-site
+    // POST can't supply a valid, unexpired HMAC nonce.
+    if(!checkCsrf(req.body && req.body.csrf)) return res.status(404).send('Not found')
     await adminUpdateUser(req.body && req.body.action, req.body && req.body.user_id)
     return res.redirect('/admin/users?token=' + encodeURIComponent(token))
   })
@@ -422,6 +455,21 @@ let freeGlobalCount = 0        // total anonymous analyses today
 let freeDayKey = new Date().toISOString().substring(0, 10)
 const FREE_IP_SALT = crypto.randomBytes(16).toString('hex') // per-process, never logged
 let warnedNoSecret = false
+
+// Global AI cost backstop (ALL users, resets daily, in memory).
+let aiGlobalCount = 0
+let aiGlobalDayKey = new Date().toISOString().substring(0, 10)
+let aiPausedLogged = false
+function aiGlobalHasRoom(){
+  const d = new Date().toISOString().substring(0, 10)
+  if(d !== aiGlobalDayKey){ aiGlobalDayKey = d; aiGlobalCount = 0; aiPausedLogged = false }
+  return aiGlobalCount < AI_GLOBAL_DAILY_CAP
+}
+function bumpAiGlobal(){
+  const d = new Date().toISOString().substring(0, 10)
+  if(d !== aiGlobalDayKey){ aiGlobalDayKey = d; aiGlobalCount = 0; aiPausedLogged = false }
+  aiGlobalCount += 1
+}
 
 function rollFreeDayIfNeeded(){
   const d = new Date().toISOString().substring(0, 10)
@@ -526,6 +574,17 @@ app.post('/api/analyze-clause', async (req, res) => {
       if(!anonFree.allowed){
         return res.status(anonFree.status).json({ error: anonFree.error })
       }
+    }
+
+    // Global cost backstop for EVERYONE — a bug or leaked account cannot run up the
+    // Anthropic bill beyond AI_GLOBAL_DAILY_CAP/day.
+    if(!aiGlobalHasRoom()){
+      if(!aiPausedLogged){
+        console.warn('[ai] global daily cap reached (' + AI_GLOBAL_DAILY_CAP +
+          ') — AI paused for the rest of the day')
+        aiPausedLogged = true
+      }
+      return res.status(503).json({ error: 'ai_paused' })
     }
 
     let { clauseText, negotiationSide,
@@ -715,6 +774,7 @@ Analyze from my ${sideLabel} perspective.${singleDraftNote}`
     const analysisText = data.content[0].text
 
     // Charge quota ONLY after a successful AI response.
+    bumpAiGlobal() // count every successful call toward the global daily backstop
     const out = {
       analysis: analysisText,
       side: sideLabel,
@@ -734,7 +794,7 @@ Analyze from my ${sideLabel} perspective.${singleDraftNote}`
     res.json(out)
 
   } catch(err) {
-    console.error('Analyze clause error:', err)
+    console.error('Analyze clause error:', err.message)
     res.status(500).json({
       error: 'Something went wrong. Please try again.'
     })

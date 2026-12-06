@@ -5,9 +5,9 @@
 // login, forgot, reset, and re-login with the new password.
 //
 // Tokens are emailed and only their hashes are stored, so this test needs the
-// server started with AUTH_TEST_MODE=1 (non-production only), which makes the
-// signup/forgot responses echo the raw token for the harness. Example:
-//   DATABASE_URL=postgres://... AUTH_TEST_MODE=1 node server.js
+// server started with AUTH_TEST_MODE=1 AND NODE_ENV=development (the token echo is
+// hard-disabled in production and whenever NODE_ENV is unset). Example:
+//   DATABASE_URL=postgres://... NODE_ENV=development AUTH_TEST_MODE=1 node server.js
 //   node scripts/test-auth.js
 //
 // If Postgres is unavailable the auth endpoints return 503; this script detects
