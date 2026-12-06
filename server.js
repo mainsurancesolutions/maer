@@ -4,6 +4,7 @@ const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { initAuth, mountAuth } = require('./auth');
 
 const app = express();
 // Railway (and most PaaS hosts) inject the port via the PORT env var; fall back
@@ -81,7 +82,8 @@ const STATS_FILE = path.join(STATS_DIR, 'stats.json')
 // The ONLY event names we will ever record. Anything else is rejected.
 const EVENT_NAMES = [
   'page_load', 'sample_click', 'compare_run', 'ai_analysis',
-  'session_save', 'session_load', 'single_doc_load', 'contact_click'
+  'session_save', 'session_load', 'single_doc_load', 'contact_click',
+  'signup', 'email_verified', 'login'
 ]
 const ALLOWED_EVENTS = new Set(EVENT_NAMES)
 
@@ -280,6 +282,11 @@ app.get('/admin/stats', (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
   return res.send(html)
 })
+
+// Accounts backend (Phase 3b). Mounted BEFORE the global 50kb JSON parser so the
+// auth router's own 10KB parser governs /api/auth bodies. Auth events feed the same
+// anonymous counter (counts only — no emails or IDs).
+mountAuth(app, { recordEvent })
 
 app.use(express.json({ limit: '50kb' }))
 
@@ -596,3 +603,7 @@ app.post('/api/search-precedents', (req, res) => {
 app.listen(PORT, () => {
   console.log('ContractsCompare server running on port ' + PORT);
 });
+
+// Kick off the DB migration + pool in the background. If it fails, the app keeps
+// serving the free tool and auth endpoints return 503 (handled in auth.js).
+initAuth().catch((e) => console.error('[auth] init error:', e.message));

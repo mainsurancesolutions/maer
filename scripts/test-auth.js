@@ -1,0 +1,176 @@
+// Integration smoke test for the accounts backend (Phase 3b).
+//
+// Runs against a locally running server (default http://localhost:3000; override
+// with TEST_BASE_URL). Exercises: signup, duplicate signup, verify, me, logout,
+// login, forgot, reset, and re-login with the new password.
+//
+// Tokens are emailed and only their hashes are stored, so this test needs the
+// server started with AUTH_TEST_MODE=1 (non-production only), which makes the
+// signup/forgot responses echo the raw token for the harness. Example:
+//   DATABASE_URL=postgres://... AUTH_TEST_MODE=1 node server.js
+//   node scripts/test-auth.js
+//
+// If Postgres is unavailable the auth endpoints return 503; this script detects
+// that, reports it clearly, and exits 0 (the free tool is unaffected by design).
+
+const BASE = (process.env.TEST_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '')
+
+let passed = 0, failed = 0
+function ok(name){ passed++; console.log('  PASS ' + name) }
+function bad(name, detail){ failed++; console.log('  FAIL ' + name + (detail ? ' — ' + detail : '')) }
+
+// Minimal cookie jar: capture Set-Cookie, resend as Cookie.
+let cookie = null
+function captureCookie(res){
+  const sc = res.headers.get('set-cookie')
+  if(sc){
+    const m = /cc_session=([^;]*)/.exec(sc)
+    if(m){ cookie = m[1] === '' ? null : ('cc_session=' + m[1]) }
+    // A cleared cookie (logout) sets an empty value / past expiry.
+    if(/cc_session=;|cc_session=deleted/i.test(sc)) cookie = null
+  }
+}
+async function call(method, path, body, withCookie){
+  const headers = {}
+  if(body !== undefined) headers['Content-Type'] = 'application/json'
+  if(withCookie && cookie) headers['Cookie'] = cookie
+  const res = await fetch(BASE + path, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    redirect: 'manual'
+  })
+  captureCookie(res)
+  let json = null
+  try { json = await res.json() } catch(e) { json = null }
+  return { status: res.status, json }
+}
+
+async function main(){
+  console.log('Auth backend test against ' + BASE)
+
+  // Unique email per run (local part only is enough; never printed in full elsewhere).
+  const stamp = Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
+  const email = 'cc_test_' + stamp + '@example.com'
+  const password = 'Sufficiently-Long-Pw-1'
+  const newPassword = 'Another-Long-Password-2'
+
+  // Reachability + DB availability probe.
+  let probe
+  try {
+    probe = await call('POST', '/api/auth/signup', { email, password })
+  } catch(e) {
+    console.log('\nCould not reach the server at ' + BASE + ' (' + e.message + ').')
+    console.log('Start it first:  DATABASE_URL=... AUTH_TEST_MODE=1 node server.js')
+    return 2
+  }
+
+  if(probe.status === 503){
+    console.log('\nPostgres is not available locally — auth endpoints returned 503.')
+    console.log('This is the designed fallback: the free tool still runs; auth is disabled.')
+    console.log('Verified: server reachable, /api/auth/* wired, 503 returned without DB.')
+    console.log('To run the full flow, start the server with a reachable DATABASE_URL and')
+    console.log('AUTH_TEST_MODE=1, then re-run this script.')
+    return 0
+  }
+
+  // ── Full flow (DB present) ──
+  if(probe.status === 200 && probe.json && probe.json.ok){ ok('signup -> 200 generic') }
+  else { bad('signup', 'status ' + probe.status + ' ' + JSON.stringify(probe.json)) }
+
+  const verifyToken = probe.json && probe.json._token
+  if(!verifyToken){
+    console.log('\nSignup succeeded but no _token was returned.')
+    console.log('Start the server with AUTH_TEST_MODE=1 (non-production) so the harness')
+    console.log('can read verify/reset tokens. Stopping after the no-enumeration checks.')
+  }
+
+  // Duplicate signup → same generic 200, no enumeration.
+  const dup = await call('POST', '/api/auth/signup', { email, password })
+  if(dup.status === 200 && dup.json && dup.json.ok) ok('duplicate signup -> 200 generic')
+  else bad('duplicate signup', 'status ' + dup.status)
+
+  // login before verify should fail (only verified users can log in).
+  const preLogin = await call('POST', '/api/auth/login', { email, password })
+  if(preLogin.status === 401) ok('login before verify -> 401')
+  else bad('login before verify', 'status ' + preLogin.status)
+
+  if(!verifyToken){ return summary() }
+
+  // verify → sets session cookie.
+  const ver = await call('POST', '/api/auth/verify', { token: verifyToken }, true)
+  if(ver.status === 200 && ver.json && ver.json.ok && cookie) ok('verify -> 200 + session cookie')
+  else bad('verify', 'status ' + ver.status + ' cookie=' + !!cookie)
+
+  // me (authenticated) → trial plan, ~30 days left.
+  const me1 = await call('GET', '/api/auth/me', undefined, true)
+  if(me1.status === 200 && me1.json && me1.json.email === email &&
+     me1.json.plan === 'trial' && me1.json.days_left >= 29 && me1.json.days_left <= 30){
+    ok('me -> trial, days_left=' + me1.json.days_left)
+  } else {
+    bad('me', 'status ' + me1.status + ' ' + JSON.stringify(me1.json))
+  }
+
+  // verify token is single-use.
+  const verAgain = await call('POST', '/api/auth/verify', { token: verifyToken })
+  if(verAgain.status === 400) ok('verify token single-use -> 400 on reuse')
+  else bad('verify reuse', 'status ' + verAgain.status)
+
+  // logout → clears cookie; me now 401.
+  const out = await call('POST', '/api/auth/logout', {}, true)
+  const meAfter = await call('GET', '/api/auth/me', undefined, true)
+  if(out.status === 200 && meAfter.status === 401) ok('logout -> me 401')
+  else bad('logout', 'logout ' + out.status + ' me ' + meAfter.status)
+
+  // login with correct password (now verified) → ok + cookie.
+  const login = await call('POST', '/api/auth/login', { email, password }, true)
+  if(login.status === 200 && login.json && login.json.ok && cookie) ok('login -> 200 + cookie')
+  else bad('login', 'status ' + login.status)
+
+  // wrong password → generic 401.
+  const wrong = await call('POST', '/api/auth/login', { email, password: 'wrong-but-long-enough' })
+  if(wrong.status === 401) ok('login wrong password -> 401')
+  else bad('login wrong password', 'status ' + wrong.status)
+
+  // forgot → always 200; grab reset token (test mode).
+  const forgot = await call('POST', '/api/auth/forgot', { email })
+  if(forgot.status === 200 && forgot.json && forgot.json.ok) ok('forgot -> 200 generic')
+  else bad('forgot', 'status ' + forgot.status)
+  const resetToken = forgot.json && forgot.json._token
+
+  // forgot for unknown account → still 200 (no enumeration).
+  const forgotUnknown = await call('POST', '/api/auth/forgot', { email: 'cc_nope_' + stamp + '@example.com' })
+  if(forgotUnknown.status === 200) ok('forgot unknown -> 200 generic')
+  else bad('forgot unknown', 'status ' + forgotUnknown.status)
+
+  if(resetToken){
+    const reset = await call('POST', '/api/auth/reset', { token: resetToken, password: newPassword })
+    if(reset.status === 200 && reset.json && reset.json.ok) ok('reset -> 200')
+    else bad('reset', 'status ' + reset.status)
+
+    // Old password should now fail, new password should work.
+    const oldPwLogin = await call('POST', '/api/auth/login', { email, password })
+    if(oldPwLogin.status === 401) ok('old password rejected after reset')
+    else bad('old password after reset', 'status ' + oldPwLogin.status)
+
+    const newPwLogin = await call('POST', '/api/auth/login', { email, password: newPassword }, true)
+    if(newPwLogin.status === 200 && newPwLogin.json && newPwLogin.json.ok) ok('login with new password -> 200')
+    else bad('login new password', 'status ' + newPwLogin.status)
+  } else {
+    console.log('  (no reset _token returned — skipping reset checks)')
+  }
+
+  return summary()
+}
+
+function summary(){
+  console.log('\n' + passed + ' passed, ' + failed + ' failed')
+  return failed ? 1 : 0
+}
+
+// Set exitCode and let the event loop drain (fetch keep-alive sockets close on their
+// own idle timeout). Avoids a forced process.exit() racing socket teardown, which can
+// trip a libuv assertion on Windows.
+main()
+  .then((code) => { process.exitCode = code })
+  .catch((e) => { console.error('Test run error:', e.message); process.exitCode = 2 })
