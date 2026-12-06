@@ -948,30 +948,53 @@ function showToast(message){
 	setTimeout(() => { toast.remove() }, 2200)
 }
 
-//Buy-side / sell-side toggle in the top bar
-document.getElementById('buyside-btn').addEventListener('click', () => {
-	document.getElementById('buyside-btn').classList.add('active')
-	document.getElementById('sellside-btn').classList.remove('active')
-	window.negotiationSide = 'buyside'
-	showToast('Buy-Side mode active')
+//Buy-side / sell-side toggle in the top bar. Both buttons route through selectSide()
+//so a real change can re-run the on-screen analysis for the new side.
+function selectSide(newSide){
+	let changed = newSide !== window.negotiationSide
+	window.negotiationSide = newSide
+	let sideLabel = newSide === 'sellside' ? 'Sell-Side' : 'Buy-Side'
+	document.getElementById('buyside-btn').classList.toggle('active', newSide === 'buyside')
+	document.getElementById('sellside-btn').classList.toggle('active', newSide === 'sellside')
+	showToast(sideLabel + ' mode active')
 	//Phase 2: reflect the active side in the AI panel
-	document.getElementById('ai-mode-indicator').innerText = '⚡ Buy-Side AI'
-	document.getElementById('ai-mode-badge').innerText = 'Buy-Side Mode'
-})
+	document.getElementById('ai-mode-indicator').innerText = '⚡ ' + sideLabel + ' AI'
+	document.getElementById('ai-mode-badge').innerText = sideLabel + ' Mode'
+	if(changed) onSideChanged()
+}
 
-document.getElementById('sellside-btn').addEventListener('click', () => {
-	document.getElementById('sellside-btn').classList.add('active')
-	document.getElementById('buyside-btn').classList.remove('active')
-	window.negotiationSide = 'sellside'
-	showToast('Sell-Side mode active')
-	//Phase 2: reflect the active side in the AI panel
-	document.getElementById('ai-mode-indicator').innerText = '⚡ Sell-Side AI'
-	document.getElementById('ai-mode-badge').innerText = 'Sell-Side Mode'
-})
+//When the side actually changes while a result is on screen, re-run the analysis for
+//the SAME clause under the new side so what's shown always matches the toggle.
+//Does nothing (beyond storing the side, already done) if the panel is closed or still
+//on its welcome state — i.e. nothing has been analyzed yet.
+function onSideChanged(){
+	let aiPanel = document.getElementById('ai-panel')
+	let panelOpen = aiPanel && aiPanel.style.display !== 'none' && aiPanel.style.display !== ''
+	let welcome = document.getElementById('ai-welcome-state')
+	let onWelcome = !welcome || welcome.style.display !== 'none'
+	//No clause analyzed, panel not open, or still on welcome → just keep the new side
+	if(!lastAnalyzedClause || !panelOpen || onWelcome) return
+	//Keep the user on the same tab if that tab exists in the new result
+	let activeTab = document.querySelector('#ai-analysis .ai-tab.active')
+	let preferredTabLabel = activeTab ? activeTab.textContent : null
+	//Re-run as a normal analysis (counts toward usage / rate limit). The request-id
+	//guard inside analyzeClause invalidates any in-flight request for the old side.
+	analyzeClause(lastAnalyzedClause, preferredTabLabel)
+}
+
+document.getElementById('buyside-btn').addEventListener('click', () => selectSide('buyside'))
+document.getElementById('sellside-btn').addEventListener('click', () => selectSide('sellside'))
 
 window.negotiationSide = 'buyside'
 //Tracks whether the last render was single-document (no comparison) mode
 window.singleDocMode = false
+//The clause element last sent for AI analysis, so a Buy/Sell side change can re-run it
+//for the new side. Cleared by resetAiPanel().
+let lastAnalyzedClause = null
+//Monotonic id for AI requests. A response whose id is no longer the latest is ignored,
+//so a late result for the old side (or a superseded clause) can never overwrite a
+//newer request.
+let aiRequestId = 0
 
 //Checks the equivalence of two arrays
 function arraysEqual(arr1, arr2) {
@@ -1080,16 +1103,30 @@ function resetAiPanel(){
   // so the next paragraph click re-runs analysis cleanly.
   let prevSelected = document.querySelector('p.ai-selected')
   if(prevSelected) prevSelected.classList.remove('ai-selected')
+  // Forget the last analyzed clause so a side toggle won't re-run a now-stale clause,
+  // and invalidate any in-flight request so its late result can't repopulate the panel.
+  lastAnalyzedClause = null
+  aiRequestId++
 }
 
 // ── Phase 2: clause analysis (calls the server /api/analyze-clause endpoint) ──
-async function analyzeClause(paragraphElement){
+// preferredTabLabel: when re-running after a side change, the tab to keep active if it
+// still exists in the new result (otherwise the first tab is active).
+async function analyzeClause(paragraphElement, preferredTabLabel = null){
   let clone = paragraphElement.cloneNode(true)
   clone.querySelectorAll('del').forEach(el => el.remove())
   clone.querySelectorAll('input, button, .hide-article, .hide-paragraphs, .hide-section, .reveal-text').forEach(el => el.remove())
   let clauseText = (clone.innerText || clone.textContent || '').trim()
   clauseText = clauseText.replace(/^(ARTICLE\s+\d+\s+|[\d]+\.[\d]+\s+)/, '')
   if(clauseText.length < 20) return
+
+  // Remember this clause so a Buy/Sell side change can re-run it, and claim a fresh
+  // request id so any earlier in-flight request's result is ignored on arrival.
+  lastAnalyzedClause = paragraphElement
+  let myRequestId = ++aiRequestId
+  // Side captured at request time — passed to displayAnalysis so the "Analysis for:"
+  // label always matches the analysis that was actually run.
+  let requestSide = window.negotiationSide || 'buyside'
 
   let prevSelected = document.querySelector('p.ai-selected')
   if(prevSelected) prevSelected.classList.remove('ai-selected')
@@ -1153,18 +1190,22 @@ async function analyzeClause(paragraphElement){
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
         clauseText: clauseText,
-        negotiationSide: window.negotiationSide || 'buyside',
+        negotiationSide: requestSide,
         clauseHistory: clauseHistory,
         totalVersions: totalVersions
       })
     })
+    // A newer request (e.g. the side was toggled again) superseded this one — ignore
+    // this result so it can't overwrite the newer analysis, and don't count usage.
+    if(myRequestId !== aiRequestId) return
     if(!response.ok) throw new Error(
       'Server returned ' + response.status)
     let data = await response.json()
+    if(myRequestId !== aiRequestId) return
     if(data.error) throw new Error(data.error)
-    displayAnalysis(data.analysis, clauseText)
+    displayAnalysis(data.analysis, clauseText, requestSide, preferredTabLabel)
     if(data.versionsAnalyzed > 1){
-      let side = window.negotiationSide === 'sellside' ?
+      let side = requestSide === 'sellside' ?
         'Sell-Side' : 'Buy-Side'
       document.getElementById('ai-mode-indicator')
         .innerText = '⚡ ' + side + ' AI · ' +
@@ -1190,6 +1231,8 @@ async function analyzeClause(paragraphElement){
     }
   } catch(err) {
     console.error('AI analysis error:', err)
+    // Don't show a stale error for a request that was already superseded
+    if(myRequestId !== aiRequestId) return
     document.getElementById('ai-loading-state')
       .style.display = 'none'
     document.getElementById('ai-error-state')
@@ -1219,7 +1262,10 @@ function cleanSuggestedLanguage(text){
   return text.trim()
 }
 
-function displayAnalysis(analysisText, clauseText){
+// sideUsed: the negotiation side the analysis was actually run for ('buyside'/'sellside')
+//   — rendered as the "Analysis for:" label so it can never disagree with the toggle.
+// preferredTabLabel: if set and present in the new tabs, that tab starts active.
+function displayAnalysis(analysisText, clauseText, sideUsed, preferredTabLabel = null){
   // Hide loading, show result
   document.getElementById('ai-loading-state').style.display
     = 'none'
@@ -1286,25 +1332,38 @@ function displayAnalysis(analysisText, clauseText){
     tabs.push({ label: label, html: paneHtml })
   }
 
-  let analysisHtml = ''
+  // Small label above the tabs stating which side this analysis is for. Built from
+  // sideUsed (the side the request ran with), so it always matches the result shown.
+  let sideUsedLabel = sideUsed === 'sellside' ? 'Sell-Side' : 'Buy-Side'
+  let analysisHtml = '<div class="ai-side-label">Analysis for: ' +
+    sideUsedLabel + '</div>'
+
+  // Keep the previously-viewed tab active if it still exists; otherwise first tab
+  let activeIndex = 0
+  if(preferredTabLabel){
+    for(let t = 0; t < tabs.length; t++){
+      if(tabs[t].label === preferredTabLabel){ activeIndex = t; break }
+    }
+  }
+
   if(tabs.length){
-    // Tab bar — one button per section found; first tab active by default
+    // Tab bar — one button per section found
     analysisHtml += '<div id="ai-tabs">'
     for(let t = 0; t < tabs.length; t++){
       analysisHtml += '<button class="ai-tab' +
-        (t === 0 ? ' active' : '') + '" data-tab="' + t + '">' +
+        (t === activeIndex ? ' active' : '') + '" data-tab="' + t + '">' +
         tabs[t].label + '</button>'
     }
     analysisHtml += '</div>'
     // One content pane per section
     for(let t = 0; t < tabs.length; t++){
       analysisHtml += '<div class="ai-tab-pane' +
-        (t === 0 ? ' active' : '') + '" data-pane="' + t + '">' +
+        (t === activeIndex ? ' active' : '') + '" data-pane="' + t + '">' +
         tabs[t].html + '</div>'
     }
   } else {
     // Fallback if parsing fails - show raw text in a single untabbed pane
-    analysisHtml = '<p>' + analysisText.replace(
+    analysisHtml += '<p>' + analysisText.replace(
       /\n/g, '</p><p>') + '</p>'
   }
 
