@@ -58,7 +58,13 @@ app.post('/contact', async (req, res) => {
     // Rate limit: max 3 submissions per IP per hour
     let ip = req.ip || req.connection.remoteAddress
     if(isRateLimited(ip)) {
-      return res.redirect('/?error=ratelimit')
+      // Log only that it happened — no IP or personal data
+      console.log('Contact form rate limit hit')
+      return res.status(429).json({
+        ok: false,
+        error: 'Too many messages. Please wait a few minutes ' +
+          'or email info@contractscompare.com.'
+      })
     }
 
     const { name, email, organization,
