@@ -116,6 +116,19 @@ body {
   border-color: rgba(255,255,255,0.4);
 }
 
+/* Disabled nav buttons (e.g. Compare with only one version loaded) */
+.nav-btn:disabled,
+.nav-btn.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* Keep the disabled Compare button its base gold on hover (no lighten) */
+.nav-btn.primary:disabled:hover,
+.nav-btn.primary.disabled:hover {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
 .nav-btn.primary {
   background: var(--gold);
   color: var(--navy);

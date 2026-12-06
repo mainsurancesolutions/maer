@@ -229,6 +229,17 @@ no asterisks, just the language itself]
 Be direct. You are advising a sophisticated attorney.
 Under 500 words total.`
 
+    // Single-draft guidance: with one version (or no history), tell the model not to
+    // invent a negotiation trail and to keep NEGOTIATION ANALYSIS a short market read.
+    let singleDraftNote = ''
+    if(totalVersions === 1 || !clauseHistory || clauseHistory.length === 0){
+      singleDraftNote = `\n\nThis is a single draft with no negotiation ` +
+        `history. Under NEGOTIATION ANALYSIS, do not speculate about prior ` +
+        `changes. Instead assess how favorable this draft is to the ${sideLabel} ` +
+        `and where it departs from market, and keep it to 3-4 sentences. Do not ` +
+        `invent revisions.`
+    }
+
     const userPrompt = `I am representing the ${sideLabel}.
 
 Current clause (${totalVersions > 1 ?
@@ -237,7 +248,7 @@ Current clause (${totalVersions > 1 ?
 ${historySection}
 ${precedentSection}
 
-Analyze from my ${sideLabel} perspective.`
+Analyze from my ${sideLabel} perspective.${singleDraftNote}`
 
     const response = await fetch(
       'https://api.anthropic.com/v1/messages',

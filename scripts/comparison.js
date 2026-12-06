@@ -43,6 +43,84 @@ async function render(files, fields, tocBlock){
 	return true
 }
 
+/*
+Single-document mode: render ONE document with no comparison.
+Reads the one docx, drops it into the field unchanged (no diff), then builds the
+table of contents and runs the same numberSections() pass the comparison path uses,
+so clause-click, definitions and collapse behaviour all match comparison mode.
+file:  the single docx File
+field: the <p class="doc"> render target
+tocBlock: the #table-of-contents element
+*/
+async function renderSingle(file, field, tocBlock){
+	//Pass a trailing null so readDocs keeps its files.length - 1 invariant and reads
+	//exactly one document into rippedHtml[0].
+	if(await readDocs([file, null], [field]) === false)
+		return false
+	if(rippedHtml[0] === null || rippedHtml[0] === undefined)
+		return false
+
+	//Drop the document in unchanged — there is nothing to diff
+	field.innerHTML = rippedHtml[0]
+
+	//Clear and rebuild the table of contents from this single doc. Forward order,
+	//no "changed" markers (there is no comparison), mirroring findDiffs' TOC build.
+	while(tocBlock.firstChild !== null)
+		tocBlock.removeChild(tocBlock.firstChild)
+	tableOfContents = []
+
+	let docElements = field.childNodes
+	let currentSubsections = null
+	for(let j = 0; j < docElements.length; j++){
+		if(docElements[j].tagName === 'H1'){
+			currentSubsections = []
+			tableOfContents.push([docElements[j].textContent, currentSubsections])
+		}
+		else if(docElements[j].tagName === 'H2'){
+			//H2 before any H1 — open an anonymous section bucket so it still lists
+			if(currentSubsections === null){
+				currentSubsections = []
+				tableOfContents.push(['', currentSubsections])
+			}
+			currentSubsections.push(docElements[j].textContent)
+		}
+	}
+
+	//Render the list items exactly as findDiffs does (minus the 'changed' class)
+	let ownerDoc = tocBlock.ownerDocument
+	let hideSectionButtonElement = ownerDoc.createElement('span')
+	hideSectionButtonElement.innerHTML = hideSectionButton
+	let subsectionNumberString = ""
+	for(let i = 0; i < tableOfContents.length; i++){
+		let newListItem = ownerDoc.createElement("li")
+		newListItem.classList.add("section")
+		newListItem.appendChild(ownerDoc.createTextNode((i+1) + ". " + tableOfContents[i][0]))
+		tocBlock.appendChild(newListItem)
+		newListItem.insertBefore(hideSectionButtonElement.cloneNode(true), newListItem.firstChild)
+		for(let j = 0; j < tableOfContents[i][1].length; j++){
+			if(j < 9)
+				subsectionNumberString = (i + 1) + ".0" + (j + 1) + " "
+			else
+				subsectionNumberString = (i + 1) + "." + (j + 1) + " "
+			let newSubListItem = ownerDoc.createElement("li")
+			newSubListItem.classList.add("subsection")
+			newSubListItem.appendChild(ownerDoc.createTextNode(subsectionNumberString + tableOfContents[i][1][j]))
+			tocBlock.appendChild(newSubListItem)
+			newSubListItem.style.display = "none"
+		}
+	}
+
+	//Remove all supertext, which can cause some issues (mirrors findDiffs)
+	let superText = tocBlock.ownerDocument.getElementsByTagName('SUP')
+	for(let i = superText.length-1; i >= 0; i--){
+		superText[i].parentElement.removeChild(superText[i])
+	}
+
+	//Number sections / add (a)(b) bullets + collapse buttons, same as comparison
+	numberSections([field])
+	return true
+}
+
 /*Reads the contents of a docx and converts it to html
 files: array of all uploaded docx files
 field: array of <p> tags. This is where the html will go

@@ -310,9 +310,12 @@ document.getElementById('def-button').addEventListener('click', () => {
   }
 })
 
-//The main comparison function. Runs when the 'compare' button is pressed
+//The main render function. Runs for both comparison (singleMode=false) and
+//single-document (singleMode=true) modes so both share the same layout, clickable
+//clauses, TOC, definitions and AI wiring. The compare button calls it with false;
+//the "Analyze Single Doc" button calls it with true.
 //Read and render all non-hidden documents
-document.getElementById('compare-button').addEventListener('click', async () =>{
+async function runComparison(singleMode = false){
 	let shownDocs = []
 	let shownSlots = []
 	//Find out which docs are hidden
@@ -322,14 +325,37 @@ document.getElementById('compare-button').addEventListener('click', async () =>{
 			shownSlots.push(docSlots[i])
 		}
 	}
-	//At LEAST 2 docs have to be filled
-	if(shownDocs.filter(d => d !== null).length < 2){
-		alert("You must compare at least 2 documents")
-		return false
+	if(singleMode){
+		//Single-document mode: find the one real version and render it with no diff
+		let onlyDoc = null
+		let onlySlot = null
+		for(let i = 0; i < shownDocs.length; i++){
+			if(shownDocs[i] !== null){
+				onlyDoc = shownDocs[i]
+				onlySlot = shownSlots[i]
+				break
+			}
+		}
+		if(onlyDoc === null){
+			alert("Upload a document first")
+			return false
+		}
+		if(await renderSingle(onlyDoc, onlySlot, document.getElementById('table-of-contents')) === false){
+			alert("Upload failed. If you moved the document since last time you opened it, you'll have to start a new project.")
+			return false
+		}
+	} else {
+		//At LEAST 2 docs have to be filled
+		if(shownDocs.filter(d => d !== null).length < 2){
+			alert("You must compare at least 2 documents")
+			return false
+		}
+		if(await render(shownDocs, shownSlots, document.getElementById('table-of-contents')) === false){
+			alert("Upload failed. If you moved the documents since last time you opened them, you'll have to start a new project.")
+		}
 	}
-	if(await render(shownDocs, shownSlots, document.getElementById('table-of-contents')) === false){
-		alert("Upload failed. If you moved the documents since last time you opened them, you'll have to start a new project.")
-	}
+	//Remember which mode we're in — the AI panel and analyzeClause branch on this
+	window.singleDocMode = singleMode
 	//Hide every empty/unused doc-block and any leftover upload card, so a
 	//(re-)comparison never re-surfaces upload UI for already-populated documents.
 	//(Previously only the single last slot was hidden, which let upload cards
@@ -468,7 +494,14 @@ document.getElementById('compare-button').addEventListener('click', async () =>{
 	updateCompareButton()
 	//Implement the ability to click on a section and have all docs scroll to it
 	setUpScrollFunction()
-})
+}
+
+document.getElementById('compare-button')
+	.addEventListener('click', () => runComparison(false))
+
+//"Analyze Single Doc" — render one uploaded version with no comparison
+document.getElementById('single-doc-btn')
+	.addEventListener('click', () => runComparison(true))
 
 async function setUpScrollFunction(){
 	//Need to wait for the table of contents to be generated before setting this up
@@ -839,6 +872,28 @@ function docsFull(force = false){
 function updateCompareButton(){
 	compareButton = document.getElementById('compare-button')
 	recompareButton = document.getElementById('re-compare-button')
+	let singleBtn = document.getElementById('single-doc-btn')
+	let loaded = docs.filter(d => d !== null).length
+
+	//Single-document affordance: with only one version there's nothing to compare,
+	//so offer "Analyze Single Doc" and disable Compare with a tooltip. Once a second
+	//version is added, Compare/Re-Compare come back and single-doc mode ends.
+	if(singleBtn){
+		singleBtn.style.display =
+			(loaded === 1 && !window.singleDocMode) ? "inline-block" : "none"
+	}
+	if(loaded < 2){
+		compareButton.style.display = "block"
+		recompareButton.style.display = "none"
+		compareButton.disabled = true
+		compareButton.classList.add('disabled')
+		compareButton.title = "Add a second version to compare"
+		return
+	}
+	//Two or more versions: Compare is live again
+	compareButton.disabled = false
+	compareButton.classList.remove('disabled')
+	compareButton.title = ""
 	if(arraysEqual(lastShown, currentlyShown) || lastShown.length === 0){
 		compareButton.style.display = "block"
 		recompareButton.style.display = "none"
@@ -904,6 +959,8 @@ document.getElementById('sellside-btn').addEventListener('click', () => {
 })
 
 window.negotiationSide = 'buyside'
+//Tracks whether the last render was single-document (no comparison) mode
+window.singleDocMode = false
 
 //Checks the equivalence of two arrays
 function arraysEqual(arr1, arr2) {
@@ -1016,38 +1073,45 @@ async function analyzeClause(paragraphElement){
   document.getElementById('ai-result-state').style.display = 'none'
   document.getElementById('ai-error-state').style.display = 'none'
 
-  // Collect clause history across all versions
+  // Collect clause history across all versions.
+  // In single-document mode there is no history — send [] / totalVersions = 1 so the
+  // server uses its single-draft prompt and doesn't speculate about prior changes.
   let clauseHistory = []
-  for(let i = 0; i < docSlots.length; i++){
-    if(!docs[i] || !docSlots[i] ||
-       !docSlots[i].childNodes.length) continue
-    let paragraphs = Array.from(
-      docSlots[i].getElementsByTagName('p'))
-    let validTexts = paragraphs.map(p => {
-      let c = p.cloneNode(true)
-      c.querySelectorAll('del').forEach(el => el.remove())
-      c.querySelectorAll('input,button').forEach(
-        el => el.remove())
-      return (c.innerText || c.textContent || '').trim()
-    }).filter(t => t.length > 20)
-    if(validTexts.length === 0) continue
-    try {
-      let result = stringSimilarity.findBestMatch(
-        clauseText, validTexts)
-      if(result.bestMatch.rating > 0.3){
-        clauseHistory.push({
-          version: i + 1,
-          versionName: docNicknames[i] ||
-            'Version ' + (i + 1),
-          text: result.bestMatch.target,
-          similarity: result.bestMatch.rating
-        })
-      }
-    } catch(e) {}
-  }
-  clauseHistory.sort((a, b) => a.version - b.version)
+  let totalVersions
+  if(window.singleDocMode){
+    totalVersions = 1
+  } else {
+    for(let i = 0; i < docSlots.length; i++){
+      if(!docs[i] || !docSlots[i] ||
+         !docSlots[i].childNodes.length) continue
+      let paragraphs = Array.from(
+        docSlots[i].getElementsByTagName('p'))
+      let validTexts = paragraphs.map(p => {
+        let c = p.cloneNode(true)
+        c.querySelectorAll('del').forEach(el => el.remove())
+        c.querySelectorAll('input,button').forEach(
+          el => el.remove())
+        return (c.innerText || c.textContent || '').trim()
+      }).filter(t => t.length > 20)
+      if(validTexts.length === 0) continue
+      try {
+        let result = stringSimilarity.findBestMatch(
+          clauseText, validTexts)
+        if(result.bestMatch.rating > 0.3){
+          clauseHistory.push({
+            version: i + 1,
+            versionName: docNicknames[i] ||
+              'Version ' + (i + 1),
+            text: result.bestMatch.target,
+            similarity: result.bestMatch.rating
+          })
+        }
+      } catch(e) {}
+    }
+    clauseHistory.sort((a, b) => a.version - b.version)
 
-  let totalVersions = docs.filter(d => d !== null).length
+    totalVersions = docs.filter(d => d !== null).length
+  }
 
   try {
     let response = await fetch('/api/analyze-clause', {
@@ -1140,9 +1204,11 @@ function displayAnalysis(analysisText, clauseText){
 
   // Short tab labels keyed by the bold header Claude emits. Unknown headers
   // fall back to their raw text so new sections still get a tab.
+  // In single-doc mode the Negotiation tab is relabelled "Draft Review" (there's no
+  // negotiation history to analyze); every other label is unchanged.
   let tabLabels = {
     'WHAT THIS CLAUSE MEANS': 'Meaning',
-    'NEGOTIATION ANALYSIS': 'Negotiation',
+    'NEGOTIATION ANALYSIS': window.singleDocMode ? 'Draft Review' : 'Negotiation',
     'MARKET CONTEXT': 'Market',
     'RECOMMENDED NEXT POSITION': 'Next Position',
     'SUGGESTED LANGUAGE': 'Next Position'
@@ -1463,10 +1529,19 @@ async function loadSession(file) {
     docsFull(true)
     await new Promise(r => setTimeout(r, 100))
 
-    showToast('Session loaded — comparing...')
-    setTimeout(() => {
-      document.getElementById('compare-button').click()
-    }, 500)
+    // A one-document session has nothing to compare — render it in single-doc mode.
+    // (The Compare button is disabled with only one version, so .click() wouldn't fire.)
+    if(needed === 1){
+      showToast('Session loaded — analyzing...')
+      setTimeout(() => {
+        runComparison(true)
+      }, 500)
+    } else {
+      showToast('Session loaded — comparing...')
+      setTimeout(() => {
+        document.getElementById('compare-button').click()
+      }, 500)
+    }
 
   } catch(err) {
     console.error('Load session error:', err)
