@@ -32,6 +32,7 @@ Each **deal**:
 | field          | type                          | notes |
 |----------------|-------------------------------|-------|
 | `id`           | string (unique)               | stable slug, e.g. `checkmate-2022` |
+| `contract_family` | enum (optional)            | `ma` \| `commercial_lease` \| `nda`; **absent = `ma`** (keeps the seed set valid) |
 | `label`        | string                        | neutral display label, e.g. `"Biopharma acquisition, 2022, ~$250M"` |
 | `company`      | string                        | target company |
 | `buyer`        | string \| null                | acquirer |
@@ -62,15 +63,35 @@ Each **clause** value is an object:
 }
 ```
 
-`terms` is optional and free-form per clause type. Examples:
-`indemnification: { cap_pct_of_price, basket_type, basket_pct, survival_months }`,
-`escrow_holdback: { pct_of_price }`. Only record a term when it is actually in the
-agreement — never infer or estimate.
+`terms` is optional (object or `null`) and free-form per clause type. Only record a
+term when it is actually in the agreement — never infer or estimate.
 
-## Clause taxonomy
+For **M&A indemnification**, `extractIndemnityTerms()` populates `terms` where the
+filing states the value explicitly, and records the justifying sentence under
+`terms.sources`:
 
-Clause keys MUST be one of:
+```
+"indemnification": {
+  "excerpt": "...",
+  "terms": {
+    "basket_type": "deductible",     // deductible | first_dollar | tipping | null
+    "basket_pct_of_price": 0.75,     // or basket_amount_usd
+    "cap_pct_of_price": 10,          // or cap_amount_usd
+    "survival_months": 18,
+    "escrow_pct_of_price": 5,        // or escrow_amount_usd
+    "fraud_carveout": true,
+    "sources": { "cap_pct_of_price": "...the source sentence...", ... }
+  }
+}
+```
 
+Any value not clearly stated stays `null`.
+
+## Clause taxonomy (by contract family)
+
+Clause keys MUST belong to the taxonomy of the record's `contract_family`.
+
+**M&A (`ma`)**
 ```
 mae                         reps_warranties           indemnification
 survival                    escrow_holdback           purchase_price_adjustment
@@ -79,6 +100,23 @@ covenants_interim           rwi_provisions            knowledge_definition
 fraud_carveout              materiality_scrape        sandbagging
 exclusive_remedy
 ```
+
+**Commercial lease (`commercial_lease`)**
+```
+rent_escalation             term_renewal              assignment_subletting
+security_deposit            default_remedies          indemnity
+cam_opex                    termination
+```
+
+**NDA / confidentiality (`nda`)**
+```
+definition_confidential     exclusions                term_survival
+permitted_disclosures       return_destruction        residuals
+remedies                    governing_law             non_solicit
+```
+
+For lease/NDA records the M&A-only fields (`deal_type`, `has_rwi`, `deal_size_mm`,
+`year`, `company`, `industry`) are optional and may be `null`.
 
 ## How it is used
 
@@ -93,11 +131,32 @@ exclusive_remedy
   limited precedents available" rather than "market"/"typical". When none match,
   it must say so and label any commentary as general.
 
+## Staging & ingest
+
+New precedents are ingested into **`precedents/staging/`** — never straight into
+`index.json`. Promotion from staging to the live library is a separate,
+human-reviewed step (set `reviewed: true` only after a person verifies the
+excerpts).
+
+```
+node scripts/build-precedents.js            # pilot: up to 10 leases + 10 NDAs -> staging
+node scripts/build-precedents.js --family commercial_lease --max 10
+node scripts/build-precedents.js --family nda --max 5
+```
+
+`build-precedents.js` writes schema v2 and is **hard-guarded to write only under
+`precedents/staging/`**. It uses EDGAR full-text search with the research
+User-Agent, throttles to <5 requests/second, and applies a content gate per family
+so mere mentions (investor decks, press releases) are rejected. Staged records
+carry `reviewed: false`, `source_url`, `filing_date`, `source_form`, and
+`source_type` / `license` (`SEC EDGAR public filing`).
+
 ## Validate / test
 
 ```
 node scripts/test-precedents.js
 ```
 
-Validates `index.json` against this schema, checks clause detection on sample
-clauses, and checks selection limits and reviewed-first ordering.
+Validates `index.json` against this schema, checks clause detection across all
+families, selection limits / reviewed-first ordering, and M&A indemnity-terms
+extraction.

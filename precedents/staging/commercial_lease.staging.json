@@ -1,0 +1,461 @@
+{
+  "contract_family": "commercial_lease",
+  "schema": "v2",
+  "source": "SEC EDGAR public filings",
+  "generated_note": "STAGING — reviewed:false, not promoted to index.json",
+  "record_count": 10,
+  "deals": [
+    {
+      "id": "lease-alpha-teknova-inc-tkno-2021",
+      "label": "Commercial lease, 2021 (Alpha Teknova, Inc.  (TKNO))",
+      "contract_family": "commercial_lease",
+      "company": "Alpha Teknova, Inc.  (TKNO)",
+      "buyer": null,
+      "year": 2021,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1850902/000119312521182919/d83801dex1022.htm",
+      "source_form": "EX-10.22",
+      "filing_date": "2021-06-04",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "rent_escalation": {
+          "excerpt": "e agreed in writing by Landlord and Tenant; provided, however, that the monthly Rent shall increase at the beginning of any such four-year term of this Lease Agreement to take account of inflation as measured by changes in the Consumer Price Index. In no event shall such an increase in Rent be less than zero percent (0%) nor greater than five percent (5%). If Tenant does not wish to exercise Tenants right automatically to renew this Lease Agreement in accordance with this section, then Tenant shall provide to Landlord written notice at least ninety (90) days prior to the end of the then-applicable Term. 20. NOTICES: Any notice required by the terms of this Lease Agreement shall be submitted in writing to the Landlord at 405 W 27 th Street, Vancouver WA 98660 or to Tenant at 2290 Bert Drive, Hollister, CA 95023. 21. LANDLORDS REMEDIES: A. If Tenant violates any material part of this Lease Agreement, including expressly with respect to the payment of Rent, the Tenant shall be in default. In the event Tenant fails to pay Rent due in accordance with the terms and conditions this Lease Agreement, then Landlord may deny access by Tenant to the Leased Premises until Tenant pays Rent and",
+          "terms": null
+        },
+        "term_renewal": {
+          "excerpt": "restrooms within the east half of the property. 4. TERM OF LEASE AGREEMENT: The term of this Lease Agreement shall begin on January 1, 2021, and end on December 31, 2024 (the \"Term\"). 5. USE OF LEASED PREMISES: A. Tenant agrees to use the Leased Premises for various business operations related to the manufacturing and sale of biological media and reagents, including as warehouse space. B. Landlord and Tenant acknowledge that a portion of the Leased Premises were at a time prior to the Effective Date finished office space, and that certain improvements associated with the use of that office space (interior walls, flooring, electrical, telephone, and/or computer wiring, plumbing, water heaters, lighting, heating and air conditioning equipment, etc.) (collectively \"Residual Improvements\") may remain within the Leased Premises as of the Effective Date. Tenant agrees expressly that any such Residual Improvements are and shall not be subject to this Lease Agreement and that Landlord shall have no obligation whatsoever to restore, repair or replace any Residual Improvements at any time during the Term of this Lease Agreement. 6. TAXES: A. Real Property Taxes  Landlord shall pay all real ",
+          "terms": null
+        },
+        "security_deposit": {
+          "excerpt": "ment to be late, Tenant shall pay to Landlord the Late Fee set forth above. 11. SECURITY DEPOSIT & RETURN OF THE LEASED PREMISES: A. Landlord acknowledges that Tenant(s) has paid to Landlord a Security Deposit of $10,000.00 . B. The Security Deposit is intended to pay the cost of damages, cleaning, excessive wear and tear, and unreturned keys after this Lease Agreement has terminated and/or for any unpaid charges or attorneys fees incurred by Landlord by reason of Tenants default on this Lease. C. Under no circumstances shall Tenant use the Security Deposit as payment for Rent and/or other charges due during the Term of this Lease Agreement. D. Neither the fact nor amount of the Security Deposit shall limit Landlords right to recover damages from Tenant arising out of Tenants use of the Leased Premises or otherwise relating to this Lease Agreement. E. Landlord shall return the Security Deposit to Tenant within 30 days after the end of the Term if Tenant surrenders the Leased Premises to Landlord in good, clean condition with all trash, debris, and Tenants personal property removed and with all appliances and equipment in working order, except for reasonable wear and tear and d",
+          "terms": null
+        },
+        "default_remedies": {
+          "excerpt": "r WA 98660 or to Tenant at 2290 Bert Drive, Hollister, CA 95023. 21. LANDLORDS REMEDIES: A. If Tenant violates any material part of this Lease Agreement, including expressly with respect to the payment of Rent, the Tenant shall be in default. In the event Tenant fails to pay Rent due in accordance with the terms and conditions this Lease Agreement, then Landlord may deny access by Tenant to the Leased Premises until Tenant pays Rent and any other outstanding in full. Payment in full of Rent by Tenant shall constitute full and complete cure of such default. B. Whenever Rent is more than 30 days in arrears, Landlord may remove any of Tenants property located on or in the Leased Premises and release the premises. C. If Tenant is in default of this Lease Agreement, then Landlord shall have a lien on any of Tenants property located on or in the Leased Premises and shall have the right to sell same at public or private sale, or as provided by law, in order to satisfy any amounts due from Tenant to Landlord hereunder. 22. SUBORDINATION: This Lease Agreement is subject and subordinate to any lease, financing, loans, other arrangements, or rights to possession applicable to the building ",
+          "terms": null
+        },
+        "indemnity": {
+          "excerpt": "andlord will not unreasonably withhold consent. 14. HOLD HARMLESS: Tenant shall indemnify and hold Landlord harmless from and against any and all claims arising from Tenants use or occupancy of the Leased Premises or from the conduct of its business or from any activity, work, or things that may be permitted or incurred by Tenant in or about the Leased Premises, including all damages, costs, attorneys fees, expenses and liabilities incurred in the defense of any claim action or proceeding arising therefrom, except for those arising out of Landlords willful or grossly negligent conduct. 15. RULES AND REGULATIONS: A. The terms of this Lease Agreement relating to the Late Fee shall be strictly enforced and any unpaid fees will not be waived. B. Tenant shall be liable for any fine and/or violation that is imposed on Landlord due to Tenants negligence. C. Tenant shall abide by all Federal, State, and Local laws applicable to Tenants occupancy and use of the Leased Premises. D. The Tenant shall not use the Leased Premises for any unlawful purpose, including but not limited to the sale, use, or possession of illegal drugs on or around the Leased Premises. E. Tenant shall store of its",
+          "terms": null
+        },
+        "termination": {
+          "excerpt": "Page | 4 Rent without Tenants written consent. Tenant shall have the right to terminate this Lease Agreement, without any obligation to pay any Rent otherwise due before the end of the Term, if Tenant considers changes to its terms proposed by Landlord to be unrealistic or unacceptable. 19. ENDING AND EXTENDING THE LEASE AGREEMENT: At the option of Tenant, this Lease Agreement will automatically renew for up to four four-year terms, in each case creating a new Term of the Lease Agreement. All terms and conditions of this Lease Agreement will remain in effect after its renewal as were in effect immediately prior to its renewal, except as otherwise agreed in writing by Landlord and Tenant; provided, however, that the monthly Rent shall increase at the beginning of any such four-year term of this Lease Agreement to take account of inflation as measured by changes in the Consumer Price Index. In no event shall such an increase in Rent be less than zero percent (0%) nor greater than five percent (5%). If Tenant does not wish to exercise Tenants right automatically to renew this Lease Agreement in accordance with this section, then Tenant shall provide to Landlord written notice at lea",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "lease-serve-robotics-inc-de-se-2023",
+      "label": "Commercial lease, 2023 (Serve Robotics Inc. /DE/  (SERV))",
+      "contract_family": "commercial_lease",
+      "company": "Serve Robotics Inc. /DE/  (SERV)",
+      "buyer": null,
+      "year": 2023,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1832483/000121390023063662/ea180762ex10-14_patriciaacq.htm",
+      "source_form": "EX-10.14",
+      "filing_date": "2023-08-04",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "rent_escalation": {
+          "excerpt": "shall state the economic terms (including, but not limited to, equipment cost, monthly rental amount, purchase options), the terms and conditions of the Third Party Offer and the name of the third-party offeror, together with a copy of all writings between the third-party offeror and Lessee necessary to establish the terms of the Third Party Offer. Upon receipt of the Third-Party Lease Offer Notice, Lessor shall have the right but not the obligation to enter into the Offered Lease with Lessee upon the terms and conditions of the Third-Party Offer, subject to subparagraph below. (b) Exercise . The Right of First Refusal shall first be exercisable by Lessor with respect to all, but not less than all, of the Offered Robot Equipment by delivery of written notice of exercise to Lessee within five (5) days after receipt of the Third-Party Lease Offer Notice. If Lessor does not exercise its Right of First Refusal or otherwise respond to Lessee within the time period as set forth above, the Right of First Refusal with respect to the Third-Party Lease Offer Notice under consideration shall be deemed to have expired. (c) Expiration . The Right of First Refusal shall terminate on the terminat",
+          "terms": null
+        },
+        "term_renewal": {
+          "excerpt": "Lease Agreement is effective from the date it is executed by both parties. The term of this Lease Agreement, as to all Equipment designated on any particular Lease Schedule, shall commence on the Installation Date for all Equipment on such Lease Schedule and shall continue for an initial period ending that number of months from the Commencement Date as set forth in such Lease Schedule (the \"Initial Term\") and shall continue from year to year thereafter until terminated. The term of this Lease Agreement as to all Equipment designated on any particular Lease Schedule may be terminated without cause at the end of the Initial Term or any year thereafter by either party mailing written notice of its termination to the other party not less than ninety (90) days prior to such termination date. 2. COMMENCEMENT DATE : The Installation Date for each item of Equipment shall be the day said item of Equipment is installed at the Location of Installation, ready for use, and accepted in writing by the Lessee. The Commencement Date for any Lease Schedule is the first of the month following installation of all the Equipment on the Lease Schedule, unless the latest Installation Date for any Equipmen",
+          "terms": null
+        },
+        "assignment_subletting": {
+          "excerpt": "hereto and their respective successors and assigns. Lessee, however, shall not assign this Lease Agreement or sublet any of the Equipment without first obtaining the express prior written consent of Lessor and its assigns, if any. If express prior written consent for either an assignment or change of control, defined as any of the events in section 16(5), is not provided by Lessor, Lessee shall purchase the Equipment from Lessor, in consideration for: (i) the greater of either the Equipment's retail in-place value or the Casualty Loss Value; plus (ii) all amounts then due and owing (including late fees and taxes); plus (iii) the present value of all future Monthly Lease Charges for the Initial Term or any renewal term thereafter discounted at a rate of three (3) percent. The sum of (i), (ii) and (iii) shall be payable at the close of the transaction requiring Lessor's consent, and the Lessor shall transfer the ownership of the Equipment to Lessee and terminate the Lease Agreement. Lessee acknowledges that the terms and conditions of this Lease Agreement have been fixed in anticipation of the possible assignment of Lessor's rights under this Lease Agreement and in and to the Equipme",
+          "terms": null
+        },
+        "security_deposit": {
+          "excerpt": "ment Date : October 1, 2022, or May 1, 2023, if the Expansion Option is chosen. Security Deposit : Upon Lessee's execution of this Lease Schedule, Lessee shall deliver a security deposit in the amount of $352,147.60. Upon acceptance of the Expansion Option, the security deposit will be increased to $1,576,597.60. Provided that there has been no event of default and Lessee has returned all the Equipment under this Lease Schedule per the terms of the Lease Agreement, this security deposit will be returned to Lessee. EQUIPMENT MANUFACTURER QTY MACHINE/MODEL EQUIPMENT DESCRIPTION (including features ) Various Autonomous Sidewalk Robots, Manufacturer Fees & Shipping The cost of all the Equipment on this Lease Schedule shall total $4,200,000.00. The Monthly Lease Charge listed above is calculated based on the agreement that this cost will be comprised of $3,500,000.00 of hardware at a lease rate factor of 0.040815 per $1.00 and $700,000.00 of non-hardware costs at a lease rate factor of 0.047459 per $1.00. Should the total cost of the Equipment exceed or be less than that indicated above, Lessor and Lessee agree that the Monthly Lease Charge above will be adjusted accordingly to reflect ",
+          "terms": null
+        },
+        "default_remedies": {
+          "excerpt": "hedule and shall be binding upon Lessee's successors and permitted assigns. 16. EVENT OF DEFAULT : The occurrence of any of the following events shall constitute an Event of Default under this Lease Agreement and/or any Lease Schedule: (1) the nonpayment by Lessee of any Lease Charges when due, or the nonpayment by Lessee of any other sum required hereunder to be paid by Lessee which non-payment continues for a period of ten (10) days from the date when due; (2) the failure of Lessee to perform any other term, covenant or condition of this Lease Agreement, any Lease Schedule or any other document, agreement or instrument executed pursuant hereto or in connection herewith, which is not cured within ten (10) days; (3) Lessee attempts to or does remove, transfer, sell, swap, assign, sublease, trade, exchange, encumber, receive an allowance or credit for, or part with possession of, any item of Equipment; (4) Lessee or any guarantor of this Lease Agreement ceases doing business as a going concern, is insolvent, makes an assignment for the benefit of creditors, fails to pay its debts as they become due, offers a settlement to creditors or calls a meeting of creditors for any such purpos",
+          "terms": null
+        },
+        "indemnity": {
+          "excerpt": ". Lessee agrees that Lessor shall not be liable to Lessee for, and Lessee shall indemnify, defend and hold Lessor harmless with respect to, any claim from a third party for any liability, claim, loss, damage or reasonable and documented out-of-pocket expense of any kind or nature, whether based upon a theory of strict liability or otherwise, caused, directly or indirectly, by: (i) the inadequacy of any item of Equipment, including software, for any purpose; (ii) any deficiency or any latent or other defects in any Equipment, including software, whether or not detectable by Lessee; (iii) the selection, manufacture, rejection, ownership, lease, possession, maintenance, operation, use or performance of any item of Equipment, including software; (iv) any interruption or loss of service, use or performance of any item of Equipment, including software; (v) patent, trademark or copyright infringement; or (vi) any loss of business or other special, incidental or consequential damages whether or not resulting from any of the foregoing. Lessee's duty to defend and indemnify Lessor shall survive the expiration, termination, cancellation or assignment of this Lease Agreement or a Lease Schedul",
+          "terms": null
+        },
+        "termination": {
+          "excerpt": "the execution and delivery of this Lease Agreement and the expiration or other termination of this Lease Agreement. 23. CORPORATE AUTHORITY : The parties hereto covenant and warrant that the persons executing this Lease Agreement and each Lease Schedule on their behalf have been duly authorized to do so, and this Lease Agreement and any Lease Schedule constitute a valid and binding obligation of the parties hereto. The Lessee will, if requested by Lessor, provide to Lessor, Certificates of Authority naming the officers of the Lessee who have the authority to execute this Lease Agreement and any Lease Schedules attached thereto. 24. LANDLORDS' AND MORTGAGEES' WAIVER : If requested, Lessee shall use commercially reasonable efforts to obtain customary access agreements, in form and substance satisfactory to Lessor, from all landlords and mortgagees of any premises upon which any Equipment is located permitting Lessor to enter such premises. 25. MISCELLANEOUS : This Lease Agreement, the Lease Schedule(s), attached riders and any documents or instruments issued or executed pursuant hereto will have been made, executed and delivered in, and will be governed by the internal laws (as oppos",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "lease-sphere-3d-corp-any-2023",
+      "label": "Commercial lease, 2023 (Sphere 3D Corp.  (ANY))",
+      "contract_family": "commercial_lease",
+      "company": "Sphere 3D Corp.  (ANY)",
+      "buyer": null,
+      "year": 2023,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1591956/000159195623000004/ex1032hvelease2022.htm",
+      "source_form": "EX-10.32",
+      "filing_date": "2023-03-31",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "rent_escalation": {
+          "excerpt": "cept as modified, and stating the modifications, stating the dates to which the fixed Rent and additional costs have been paid, and stating whether or not there exists any default by Landlord under this Lease Agreement and, if so, specifying each such default. (27) Holdover: Should Tenant remain in possession of the Leased Premises after the cancellation, expiration, or sooner termination of the Lease Agreement without the execution of a new Lease Agreement or addendum, such holding over in the absence of a written agreement to the contrary shall be deemed to have created and be construed to be a tenancy from month to month with the Rent and additional costs to be due and payable in the same amount as the previous month plus an additional $7,500.00 holdover penalty, terminable upon thirty 30 days' notice by either party. Lease Agreement - BarBell Real Estate & HVE, Inc. Page 7 of #NUM_PAGES# (28) Waiver: Waiver by Landlord of a default under this Lease Agreement shall not constitute a waiver of a subsequent default of any nature. (29) Governing Law and Venue: This Lease Agreement shall be governed by the laws of the State of Texas. If legal action is necessary to enforce this Lease",
+          "terms": null
+        },
+        "term_renewal": {
+          "excerpt": "f Landlord shall be considered a default of this Lease Agreement. (4) Term: The term of this Lease Agreement (\"Term\") shall commence on the Effective Date and expire on the five (5) year anniversary of the Rent Commencement Date. Tenant shall notify Landlord in writing of the expected Rent Commencement Date at least thirty (30) days prior to the Rent Commencement Date. (5) Security Deposit: On the Effective Date of this Lease Agreement, Tenant shall pay to Landlord a one-time security deposit equal to Rent. (6) Triple Net Lease Agreement: Landlord and Tenant agree that this shall be a triple net (NNN) Lease Agreement. Beginning on the Rent Commencement date, and continuing thereafter for the Term of this Lease Agreement, Tenant shall pay Rent and the Proportionate Share of Operating Expenses and Taxes to Landlord on a monthly basis, with payment due no later than the 1st of every month. All payments shall be paid by Tenant to Landlord's address as provided in the Notices provision of this Lease Agreement. All payments received more than five (5) days after the due date shall include an additional fee of $25.00 per day until all payments are satisfied. (7) No Exclusive Right: This L",
+          "terms": null
+        },
+        "assignment_subletting": {
+          "excerpt": "ate & HVE, Inc. Page 4 of #NUM_PAGES# (13) Transfer: Tenant may not transfer or assign this Lease Agreement, or any right or interest hereunder, or sublet said leased premises or any part thereof without first obtaining the prior written consent and approval of Landlord. (14) Damage: In the event the Building shall be destroyed or damaged as a result of any fire or other casualty which is not the result of the intentional acts or neglect of Tenant and which precludes or adversely affects the Tenant's occupancy of the Leased Premises, then in every such cause, the Rent and other costs to Tenant herein set forth shall be abated or adjusted according to the extent to which the Leased Premises have been rendered unfit for use and occupation by the Tenant and until the Leased Premises have been put in a condition at the expense of the Landlord, at least to the extent of the value and as nearly as possible to the condition of the Leased Premises existing immediately prior to such damage. It is understood, however, in the event of total or substantial destruction to the Leased Premises that in no event shall the Landlord's obligation to restore, replace, or rebuild exceed an amount equal ",
+          "terms": null
+        },
+        "security_deposit": {
+          "excerpt": "ncement Date at least thirty (30) days prior to the Rent Commencement Date. (5) Security Deposit: On the Effective Date of this Lease Agreement, Tenant shall pay to Landlord a one-time security deposit equal to Rent. (6) Triple Net Lease Agreement: Landlord and Tenant agree that this shall be a triple net (NNN) Lease Agreement. Beginning on the Rent Commencement date, and continuing thereafter for the Term of this Lease Agreement, Tenant shall pay Rent and the Proportionate Share of Operating Expenses and Taxes to Landlord on a monthly basis, with payment due no later than the 1st of every month. All payments shall be paid by Tenant to Landlord's address as provided in the Notices provision of this Lease Agreement. All payments received more than five (5) days after the due date shall include an additional fee of $25.00 per day until all payments are satisfied. (7) No Exclusive Right: This Lease Agreement does not convey to Tenant an exclusive right to the Premises, Building, or Leased Premises. Landlord shall hold the rights to lease other areas of the Premises or Building to any same or like use as the Tenant.",
+          "terms": null
+        },
+        "default_remedies": {
+          "excerpt": "f its security interest in said items of personal property. Furthermore, in the event of default, Landlord may expressly undertake all reasonable preparations and efforts to release the Leased Premises including, but not limited to, the removal of all inventory, equipment, or leasehold improvements of the Tenant's, at the Tenant's expense, without the need to first procure an order of any court to do so. In the interim, Landlord would be obligated to undertake reasonable steps and procedures to safeguard the value of Tenant's property, including the storage of the same, under reasonable terms and conditions at Tenant's expense, and, in addition, it is understood that Landlord may sue Tenant for any damages or past Rents due and owing, and may undertake all and additional legal remedies then available. Lease Agreement - BarBell Real Estate & HVE, Inc. Page 5 of #NUM_PAGES# (16) Landlord Default: Tenant may send written notice to Landlord stating duties or obligations that have not been fulfilled under the full performance of this Lease Agreement. If said duties or obligations have not been cured within thirty (30) days from receiving such notice, unless Landlord, in good faith, need",
+          "terms": null
+        },
+        "indemnity": {
+          "excerpt": "NCY OR CARE, CUSTODY, AND CONTROL OF THE LEASED PREMISES. TENANT ALSO AGREES TO INDEMNIFY AND HOLD HARMLESS LANDLORD FROM ANY AND ALL CLAIMS OR LIABILITIES WHICH MAY ARISE FROM ANY LATENT DEFECTS IN THE LEASED PREMISES THAT THE LANDLORD IS NOT AWARE OF AT THE SIGNING OF THE LEASE AGREEMENT OR AT ANY TIME DURING THE LEASE TERM. THIS AGREEMENT SHALL SURVIVE THE TERMINATION OF THIS LEASE AGREEMENT. (9) Encumbrances: Nothing in the Lease Agreement shall be construed to authorize the Tenant or any other person acting for the Tenant to encumber the rents of the Leased Premises or the interest of the Tenant in the Leased Premises or any person under and through whom the Tenant has acquired its interest in the Leased Premises with a mechanic's lien or any other type of encumbrance. Under no circumstance shall the Tenant be construed to be the agent, employee or representative of Landlord. In the event a lien is placed against the Leased Premises, through actions of the Tenant, Tenant will promptly pay the same or bond against the same and take steps immediately to have such lien removed. If the Tenant fails to have the lien removed, the Landlord shall take steps to remove the lien and the ",
+          "terms": null
+        },
+        "cam_opex": {
+          "excerpt": "plan attached to this Lease Agreement and incorporated herein as \"Exhibit A.\" \" Operating Expenses \" means Landlord's costs for operating and maintaining the Building and related parking areas, which shall include, without limitation, real estate and personal property taxes and assessments, management fees, heating, electricity, water, waste disposal, sewage, operating materials and supplies, service agreements and charges, lawn care, snow removal, restriping, repairs, repaving, cleaning and custodial, security, insurance, the cost of contesting the validity or applicability of any governmental acts which may affect operating expenses, an all other direct operating costs of operating and maintaining the Building and related parking areas, unless expressly excluded from Operating Expenses. Operating Expenses shall not include any amount related to (a) a capital account or capital improvement, (b) ground leases; (c) principal or interest payments on any mortgage or deed of trust on the Building or the Premises; (d) any amount for Lease Agreement - BarBell Real Estate & HVE, Inc. Page 1 of #NUM_PAGES# which Landlord is reimbursed through insurance, by third persons, or directly by oth",
+          "terms": null
+        },
+        "termination": {
+          "excerpt": "se Agreement. If Landlord should be in default, Tenant shall have the option to terminate this Lease Agreement and be held harmless against any of its terms or obligations. (17) Disputes: If any dispute should arise in relation to this Lease Agreement, Landlord and Tenant shall first negotiate amongst themselves in \"good faith.\" Afterwards, if the dispute is not resolved, then Landlord and Tenant shall seek mediation in accordance with the laws of the State of Texas. If Landlord and Tenant fail to resolve the dispute through mediation, then the American Arbitration Association shall be used in accordance with their rules. Landlord and Tenant agree to the binding effect of any ruling or judgment made by the American Arbitration Association. (18) Tenant Insolvency: Tenant agrees that if all or a substantial portion of Tenant's assets are placed in the hands of a receiver or a Trustee, and such status continues for a period of 30 days, or should the Tenant make an assignment for the benefit of creditors or be adjudicated bankrupt, or should the Tenant institute any proceedings under the Bankruptcy Act or any amendment thereto, then Tenant shall be in default of this Lease Agreement.",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "lease-bio-path-holdings-inc-bp-2024",
+      "label": "Commercial lease, 2024 (BIO-PATH HOLDINGS, INC.  (BPTH))",
+      "contract_family": "commercial_lease",
+      "company": "BIO-PATH HOLDINGS, INC.  (BPTH)",
+      "buyer": null,
+      "year": 2024,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1133818/000155837024015717/bpth-20240930xex10d3.htm",
+      "source_form": "EX-10.3",
+      "filing_date": "2024-11-14",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "rent_escalation": {
+          "excerpt": "emises are or will be suitable for Lessee's \"intended commercial purpose.\" ​ 3. Base Rent . ​ IT IS FURTHER AGREED that all references contained in the Lease Agreement to Base Rent, including but not limited to those references contained within Section 5 thereof (entitled \"Base Rent\"), and any other provision wherein reference is made to the amount of monthly base rental owed by Lessee to Lessor shall hereinafter refer to an amount of monthly Base Rent for the Leased Premises for the periods as follows: ​ ​ Period Monthly Installment of Base Rent November 1, 2024 – October 31, 2025 $7,582.08 ​ ​ The monthly Base Rent as amended is in addition to Lessee's proportionate share of Basic Costs as defined in the Lease Agreement. ​ SECOND AMENDMENT TO LEASE AGREEMENT - Page 2 of 5 ​ ​ ​ 4. Late Fee . IT IS FURTHER AGREED that the first sentence of the second paragraph in Section 5 of the Lease Agreement is hereby deleted and replaced with the following: \"After the fifth (5 th ) day of the month in which rent is due, rent shall be considered delinquent and Lessee shall be required to pay Lessor a sum equal to ten percent (10%) of such monthly rental required to be paid by Lessee to Lessor ",
+          "terms": null
+        },
+        "term_renewal": {
+          "excerpt": "ease Agreement term by twelve (12) months, commencing on November 1, 2024 (the \"Commencement Date\"); and ​ ​ ​ WHEREAS, Receiver, as lessor, and Lessee now desire to amend the Lease Agreement in order to modify certain provisions of the Lease Agreement to reflect the above. ​ AGREEMENT ​ NOW, THEREFORE, for and in consideration of the covenants and mutual benefits to be derived by the parties hereto from the matters set forth herein, and for other good and valuable consideration, the receipt and sufficiency of which is hereby acknowledged and confessed, Lessor and Lessee agree to amend the Lease Agreement as follows: ​ 1. Term . ​ IT IS AGREED that all references contained in the Lease Agreement to Lessee's expiration date, including those mentioned in Section 2 (entitled \"Term\"), and any other provision wherein reference is made to Lessee's expiration date for the Lease Agreement shall hereinafter refer to an expiration date of October 31, 2025 (the \"Expiration Date\"). This amendment reflects the parties' agreement to extend the Lease Agreement term by twelve (12) months, commencing on the Commencement Date. Tenant shall have no further option to extend or renew the Term. 2. Condi",
+          "terms": null
+        },
+        "security_deposit": {
+          "excerpt": "1 Atten: Manager ​ ​ SECOND AMENDMENT TO LEASE AGREEMENT - Page 3 of 5 ​ ​ ​ 6. Security Deposit . Lessee's security deposit in the amount of $7,319.88 shall remain on file for the Term. ​ 7. Parking . Tenant shall continue to have the parking rights as set forth in Section 5 of the First Amendment for the remainder of the Term, as extended herein. ​ 8. Miscellaneous . ​ (a) All the terms of the Lease Agreement not otherwise modified or changed by this document shall remain in full force and effect, according to the terms thereof. Lessor and Lessee hereby ratify and confirm the Lease Agreement as amended hereby. Lessee expressly states that at this time, Lessor is not in default on the terms of the Lease Agreement. Lessor expressly states that at this time, Lessee is not in default on the terms of the Lease Agreement. (b) Lessor and Lessee expressly acknowledge that the Lease Agreement as amended represents the entire agreement between Lessor and Lessee. ​ (c) Lessor and Lessee each represent and warrant that the party executing this document on behalf of such party possesses all lawful rights and authority to enter into this document on behalf of that party; that there are no judg",
+          "terms": null
+        },
+        "indemnity": {
+          "excerpt": "Company SW GP, L.L.C. d/b/a Transwestern (\"Lessee's Broker\"). Lessee agrees to indemnify, defend (with counsel reasonably acceptable to Lessor) and hold harmless the Lessor Parties, and Lessor agrees to indemnify, defend (with counsel reasonably acceptable to Lessee) and hold harmless Lessee from and against any liability from all other claims for commissions arising out of or resulting from claims for commissions or fees by any person claiming by, through or under such indemnifying party in connection with this Amendment (other than Lessor's Broker and Lessee's Broker). Lessor agrees to pay Lessor's Broker and Lessee's Broker a commission pursuant to separate written agreements. ​ ​ SECOND AMENDMENT TO LEASE AGREEMENT - Page 4 of 5 ​ ​ ​ (i) Receiver has been appointed as the court-appointed receiver of the Land and all improvements thereon pursuant to the Order. All actions and deeds of Receiver in connection with the transactions contemplated by this Amendment are solely in his capacity as Receiver, as defined in the Order, and all subsequent orders and supplements thereto. The parties hereto agree that Receiver, individually, shall have no personal liability. The burdens and li",
+          "terms": null
+        },
+        "cam_opex": {
+          "excerpt": "2025 $7,582.08 ​ ​ The monthly Base Rent as amended is in addition to Lessee's proportionate share of Basic Costs as defined in the Lease Agreement. ​ SECOND AMENDMENT TO LEASE AGREEMENT - Page 2 of 5 ​ ​ ​ 4. Late Fee . IT IS FURTHER AGREED that the first sentence of the second paragraph in Section 5 of the Lease Agreement is hereby deleted and replaced with the following: \"After the fifth (5 th ) day of the month in which rent is due, rent shall be considered delinquent and Lessee shall be required to pay Lessor a sum equal to ten percent (10%) of such monthly rental required to be paid by Lessee to Lessor under the terms hereof.\" ​ This amendment reflects the parties' agreement to increase the late fee to ten percent (10%). No other changes to this Section are affected by this amendment. ​ 5. Notices . ​ IT IS FURTHER AGREED that the Lease Agreement regarding addresses for notices is hereby amended to revise Lessor's new addresses for notice as follows: ​ To the Lessor: Mark Fowler, as Receiver c/o Transwestern 1900 West Loop South, Suite 1300 Houston, Texas 77027 ​ With a copy to: Locke Lord LLP Attn: Ryan Morgan 600 Travis, Suite 2800 Houston, Texas 77002 ​ With copy to: Norvi",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "lease-masimo-corp-masi-2021",
+      "label": "Commercial lease, 2021 (MASIMO CORP  (MASI))",
+      "contract_family": "commercial_lease",
+      "company": "MASIMO CORP  (MASI)",
+      "buyer": null,
+      "year": 2021,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/937556/000093755621000033/masi-20210102x10kex1023.htm",
+      "source_form": "EX-10.23",
+      "filing_date": "2021-02-23",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "rent_escalation": {
+          "excerpt": "Land and Improvements during the lease term hereof, COMPANY shall pay to IAMSA base rent in the amount of […***…] in the lawful currency of the United States of America) per month, plus value added tax, (corresponding to […***…] per square feet of constructed area per month payable in advance to IAMSA at the address of IAMSA, on the first day of each month concurrently with the payment of such base rent). Upon the commencement of the second (and each successive) Lease Year, such base rent shall be increased by two percent (2%). B.- Maintenance Fee. The COMPANY shall pay a monthly maintenance fee for the building, at the rate of […***…] per sq. ft. plus value added tax, payable jointly with the monthly rent. Upon the commencement of the second (and each successive) Lease Year, such monthly maintenance fee shall be increased by two percent (2%). If such rent and maintenance fee is not paid within five (5) days after the first day of any given month, it shall become delinquent and a five percent (5%) late payment fee will be applied per month. IAMSA and COMPANY hereby agree that maintenance of specific equipment such as A/C units, compressors, electrical transformers, will be Company'",
+          "terms": null
+        },
+        "term_renewal": {
+          "excerpt": "e effective upon its execution and delivery by IAMSA and COMPANY. B.- Term. The term of this Lease shall commence on the later of (i) September 1, 2007 and (ii) the date on which IAMSA delivers possession of the Leased Property to COMPANY with all Improvements completed in accordance with the Specifications. Such date shall be referred to herein as the \" Commencement Date .\" The term of this Lease shall terminate upon the conclusion of the seventh (7th) Lease Year (defined below). C.- Lease Year. The term \"Lease Year\" as used herein, shall mean a period of twelve (12) consecutive full calendar months. The first Lease Year shall begin on the Commencement Date if the Commencement Date occurs on the first day of a calendar month; if not, then the first Lease Year shall commence upon the first day of the calendar month next following the date of commencement of the term hereof. The rent for any partial month shall be prorated. D.- Renewal of Lease Agreement. It is understood and agreed upon that COMPANY shall have the right to extend the term of the Lease Agreement after the termination of the original lease term, for one (1) additional term of five (5) years. It is understood that COM",
+          "terms": null
+        },
+        "assignment_subletting": {
+          "excerpt": "all comply with the Specifications and all applicable legal requirements. XII.- ASSIGNMENT AND SUBLETTING. A.- COMPANY shall have the right, upon prior written consent from IAMSA, which consent shall not be unreasonably withheld, conditioned or delayed, to assign or transfer this Lease Agreement or any interest therein or to permit the use of the Leased Property, provided, however, that COMPANY is not in default (after the giving of notice and the expiration of the cure period hereunder) in the payment of rents or other obligations under this Lease Agreement. Notwithstanding the foregoing, COMPANY shall not be required to obtain the prior written consent of IAMSA in the event that this Lease Agreement is assigned, subleased or transferred to, or the Leased Property is occupied by, a person or entity controlled by, controlling or under common control with Masimo Corporation, a Delaware corporation. In the event of any assignment, transfer or sublease, COMPANY shall remain liable for all its obligations under this Lease Agreement. The assignment, transfer or sublease of this Lease Agreement by COMPANY will produce no extra charge to COMPANY, and shall be done under the same covenants",
+          "terms": null
+        },
+        "security_deposit": {
+          "excerpt": "quidated damages all sums paid or deposited by COMPANY, as prepaid rent or as a security deposit, in addition to any other rights of IAMSA provided for herein. F. Setoff. The payment of any rent due under this Lease, shall not be withheld or reduced for any reason whatsoever, and COMPANY agrees to assert any claim, demand, or other right against IAMSA only by way of an independent proceeding. VI. USE. The Leased Property shall be used and occupied for any lawful industrial purpose not in violation of the Industrial Park Regulations that was attached hereto as Exhibit \"D\" , COMPANY shall promptly and adequately comply with all laws, ordinances and orders of all governmental authorities affecting the Leased Property, particularly with all regulations related to environmental controls. COMPANY shall not perform or omit any acts that may damage the Leased Property, or be a menace to other occupants of the Industrial Park. VII. INSURANCE. A.- Fire and Other Insurance. IAMSA will obtain and invoice COMPANY for the necessary insurance covering the building, building improvements property of IAMSA, and third party damages, in an amount sufficient to provide for their replacement, naming IA",
+          "terms": null
+        },
+        "default_remedies": {
+          "excerpt": "parties hereto. XIX.- COMPANY's DEFAULT. A.- Each of the following shall be an \"Event of Default\" of COMPANY: 1.- Vacating or abandonment of the Leased Property; IAMSA shall consider the building vacated or abandoned when COMPANY closes its operation, terminates all employees and stops making payment of rent for one or more months. Under such circumstances IAMSA may proceed to take over the building after notifying COMPANY under the terms hereunder provided, and no answer is received for a period of fifteen (15) days following such notice. For such purpose, IAMSA is hereby expressly authorized by COMPANY to request the competent Court under a voluntary jurisdiction procedure to be given possession of the building using any legal means provided by law, and expressly waiving COMPANY's right to be notified due to prior notice of abandonment. This procedure shall be observed independently of any other remedies of IAMSA as provided hereunder. Consequently, COMPANY hereby expressly consents and submits to such action, waiving expressly and action to file any claim against IAMSA and/or its representatives for any such taking over. 2.- Failure to pay any installment of rent due and payable",
+          "terms": null
+        },
+        "indemnity": {
+          "excerpt": "IAMSA is made liable or involved in litigation, COMPANY shall hold harmless and indemnify IAMSA, including any costs and expenses, and attorney's fee incurred as a result of such third party suit. Should COMPANY fail to fully discharge any such encumbrances or liens within thirty (30) days after the date the same appears of record or fail to provide a bond acceptable to IAMSA in case of litigation, IAMSA, at its option, may pay all or any part thereof. If IAMSA pays any such lien or encumbrances or any part thereof, COMPANY shall, on demand, immediately pay IAMSA the amount so paid, together with interest at the rate of thirty percent (30%) per annum from the date of payment. No lien or encumbrance of any character whatsoever created by an act or omission by COMPANY shall in any way affect the rights of IAMSA regarding clear title to the Leased Property. Although, if COMPANY by any reason of any work performed, materials furnished or obligations incurred by IAMSA with any third party, or any other act or omission by IAMSA, COMPANY is made liable or involved in any litigation, IAMSA shall defend, hold harmless and indemnify COMPANY from and against any and all actions, costs and exp",
+          "terms": null
+        },
+        "termination": {
+          "excerpt": "AMSA development (the \" Additional Premises \"), COMPANY shall have the right to terminate this Lease Agreement upon the delivery of written notice to IAMSA. COMPANY's termination right under this paragraph may be exercised at any time after COMPANY's commencement of beneficial occupancy of the Additional Premises and shall be effective upon delivery to IAMSA, at which time this Lease Agreement shall terminate. F.- Prior Lease Agreements Superseded. Effective as of the Commencement Date, this Lease Agreement supersedes all prior lease agreements between IAMSA and COMPANY for space in the building that is Leased Property under this Lease Agreement, including (1) the Lease Agreement for 17,000 sq. ft. having a commencement date of February 1, 2001 (as amended), (2) the Lease Agreement for 15,500 sq. ft. having a commencement date of July 1, 2003 (as amended), and (3) the Lease Agreement for 20,667 sq. ft. dated December 26, 2006. V.- RENT. A.- Lease. As rent for the lease of the Land and Improvements during the lease term hereof, COMPANY shall pay to IAMSA base rent in the amount of […***…] in the lawful currency of the United States of America) per month, plus value added tax, (corre",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "lease-bowman-consulting-group--2021",
+      "label": "Commercial lease, 2021 (Bowman Consulting Group Ltd.  (BWMN))",
+      "contract_family": "commercial_lease",
+      "company": "Bowman Consulting Group Ltd.  (BWMN)",
+      "buyer": null,
+      "year": 2021,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1847590/000119312521107775/d18075dex1011.htm",
+      "source_form": "EX-10.11",
+      "filing_date": "2021-04-06",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "term_renewal": {
+          "excerpt": "Lease Agreement is effective from the date it is executed by both parties. The term of this Lease Agreement, as to all Equipment designated on any particular Lease Schedule, shall commence on the Installation Date for all Equipment on such Lease Schedule and shall continue for an initial period ending that number of months from the Commencement Date as set forth in such Lease Schedule (the \"Initial Term\") and shall continue from year to year thereafter until terminated. The term of this Lease Agreement as to all Equipment designated on any particular Lease Schedule may be terminated without cause at the end of the Initial Term or any year thereafter by either party mailing written notice of its termination to the other party not less than one-hundred twenty (120) days prior to such termination date. 2. Commencement Date The Installation Date for each item of Equipment shall be the day said item of Equipment is installed at the Location of Installation, ready for use, and accepted in writing by the Lessee. The Commencement Date for any Lease Schedule is the first of the month following installation of all the Equipment on the Lease Schedule, unless the latest Installation Date for a",
+          "terms": null
+        },
+        "assignment_subletting": {
+          "excerpt": "hereto and their respective successors and assigns. Lessee, however, shall not assign this Lease Agreement or sublet any of the Equipment without first obtaining the prior written consent of Lessor and its assigns, if any. Lessee acknowledges that the terms and conditions of this Lease Agreement have been fixed in anticipation of the possible assignment of Lessors rights under this Lease Agreement and in and to the Equipment as collateral security to a third party (\"Assignee\" herein) which will rely upon and be entitled to the benefit of the prov1s1ons of this Lease Agreement. Lessee agrees with Lessor and such Assignee to recognize in writing any such assignment within fifteen (15) days after receipt of written notice thereof and to pay thereafter all sums due to Lessor hereunder directly to such Assignee if directed by Lessor, provided, however, that such recognition by Lessee shall not constitute a waiver of any defense, set-off or counterclaim whatsoever (whether arising from a breach of this Lease Agreement or not) that Lessee may from time to time have against Lessor. Upon such assignment, the Lessor shall remain obligated to perform any obligations it may have under this Le",
+          "terms": null
+        },
+        "security_deposit": {
+          "excerpt": "r, Lessor may, with or without notice or demand upon Lessee, retain any and all security deposits and pursue and enforce, alternatively, successively and/or concurrently, any one or more of the following remedies: (1) recover from Lessee all accrued and unpaid Lease Charges and other amounts due and owing on the date of the default; and (2) recover from Lessee from time to time all Lease Charges and other amounts as and when becoming due hereunder; and (3) either (A) accelerate, cause to become immediately due and recover the present value of all Lease Charges and other amounts due and/or likely to become due hereunder from the date of the default to the end of the lease term using a discount rate of four percent (4%); or (8) cause to become immediately due and payable and recover from Lessee the Casualty Loss Value of the Equipment which Lessee agrees is not a penalty but rather a reasonable forecast of the just compensation for the harm caused by the Event of Default, which harm is incapable or very difficult of accurate estimation; and (4) terminate any or all of the Lessees rights, but not its obligations, associated with the lease of Equipment under this Lease Agreement; and ",
+          "terms": null
+        },
+        "default_remedies": {
+          "excerpt": "r amounts) due and owing under this Lease Agreement at the time of the Loss (or Event of Default, as defined hereinafter), plus (ii) the Original Cost of the Equipment subject to the Loss (or Event of Default, as defined hereinafter) multiplied by the \"Percent of Original Cost.\" The Original Cost of a particular item of Equipment shall be Lessees original purchase price of such item at the time of its purchase or payment to the applicable vendor by Lessor, plus additional or related charges such as taxes, delivery and freight, installation, maintenance, etc. The Percent of Original Cost shall be the Per Payment Factor multiplied by the number of lease payments Lessor has received from Lessee during the Initial Term subtracted from 112 and then divided by 100. The Per Payment Factor is the sum of 112 multiplied by 0.8 divided by the number of Monthly Lease Charges that are due during the Initial Term (collectively, the sum of (i) plus (ii) shall be the \"Casualty Loss Value\"). Upon receipt by Lessor of the Casualty Loss Value: (i) the applicable Equipment shall be removed from the Lease Schedule; and (ii) Lessees obligation to pay Lease Charges associated with the applicable Equipm",
+          "terms": null
+        },
+        "indemnity": {
+          "excerpt": "6 Lessee agrees that Lessor shall not be liable to Lessee for, and Lessee shall indemnify, defend and hold Lessor harmless with respect to, any claim from a third party for any liability, claim, loss, damage or expense of any kind or nature, whether based upon a theory of strict liability or otherwise, caused, directly or indirectly, by: (i) the inadequacy of any item of Equipment, including Software, for any purpose; (ii) any deficiency or any latent or other defects in any Equipment, including Software, whether or not detectable by Lessee; (iii) the selection, manufacture, rejection, ownership, lease, possession, maintenance, operation, use or performance of any item of Equipment, including Software; (iv) any interruption or loss of service, use or performance of any item of Equipment, including Software; (v) patent, trademark or copyright infringement; (vi) any information whatsoever or the loss, release, unauthorized access, transfer, theft, use or misuse thereof, or (vii) any loss of business or other special, incidental or consequential damages whether or not resulting from any of the foregoing. Lessees duty to defend and indemnify Lessor shall survive the expiration, termin",
+          "terms": null
+        },
+        "termination": {
+          "excerpt": "the execution and delivery of this Lease Agreement and the expiration or other termination of this Lease Agreement. 23. Corporate Authority The parties hereto covenant and warrant that the persons executing this Lease Agreement and each Lease Schedule on their behalf have been duly authorized to do so, and this Lease Agreement and any Lease Schedule constitute a valid and binding obligation of the parties hereto. Lessee will, at Lessors request, provide to Lessor, Certificates of Authority naming the officers of the Lessee who have the authority to execute this Lease Agreement and any Lease Schedules attached thereto. Lessee agrees that it shall advise Lessor of any change in Lessees name, address or corporate structure within ten (10) days. 24. Landlords and Mortgagees Waiver If reasonably requested by Lessor, Lessee shall make commercially reasonable efforts to furnish waivers, in form and substance reasonably satisfactory to Lessor, from all landlords and mortgagees of any premises upon which any Equipment is or may be attached or affixed to the real property. 25. Miscellaneous This Lease Agreement, the Lease Schedule(s), attached riders and any documents or instruments issu",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "lease-augmedix-inc-augx-2024",
+      "label": "Commercial lease, 2024 (Augmedix, Inc.  (AUGX))",
+      "contract_family": "commercial_lease",
+      "company": "Augmedix, Inc.  (AUGX)",
+      "buyer": null,
+      "year": 2024,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1769804/000162828024013117/augx-2023x1231xexx1040.htm",
+      "source_form": "EX-10.40",
+      "filing_date": "2024-03-26",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "rent_escalation": {
+          "excerpt": "e and continuing up to the Expiration Date, the LESSEE agrees to pay the LESSOR monthly rent for the DEMISED PREMISES (the \" Rent \") in the following amounts and for the following periods, beginning either on the date set forth below or the date LESSOR delivers possession of the DEMISED PREMISES. Page 1 of 18 Floor 8 Handover Date Rent Effective Date Total space (8,300 Sq. Ft.) % of Rent Increase Rent Per Sq. ft. Monthly Rent (Tk.) 1 January 2024 1 Feb 2024 to 31 Jan 2026 8,300 Initial Rate 110.00 9,13,000.00 1 Feb 2026 to 31 Jan 2028 8,300 @10% 121.00 10,04,300.00 1 Feb 2028 to 31 Jan 2029 8,300 @10% 133.10 11,04,730.00 b) The Rent for each month shall be paid by the 21 st day of the same month. c) The Rent is subject to deduction of the income tax at source as per Income Tax Ordinance, unless a tax exemption certificate issued by the National Board of Revenue is produced by the LESSOR. d) If the LESSOR has more vacant space available for lease at any time during the Lease Term, then the LESSOR shall first offer such space for lease to the LESSEE at the prevailing market rate, provided, however, rent, advance rent and others terms and conditions of such lease shall be reviewed, fi",
+          "terms": null
+        },
+        "term_renewal": {
+          "excerpt": "The tenure of the lease of the DEMISED PREMISES will be for 05 (Five) years (\" Lease Term \"), commencing on 1 st January, 2024 (\" Commencement Date \") and ending on 31 st December, 2029 (the \" Expiration Date \"), unless terminated earlier as per provision in this Lease Agreement or such date as may be extended by mutual agreement. b) In the event of extension of the Lease period by mutual agreement, the Advance Rent, Rent, Service Charge and other terms and conditions shall be reviewed, re-fixed and decided on the basis of market rates for the lease of commercial spaces of adjacent areas of the Tejgaon-Gulshan link Road, Dhaka-1208 on mutual understanding. c) For the purposes of extending the Lease Term, the Parties shall initiate the discussions 6 (six) months prior to the expiry of the Lease Term or any extended Lease Term; as applicable. 2. RENT: a) Commencing on the Commencement Date and continuing up to the Expiration Date, the LESSEE agrees to pay the LESSOR monthly rent for the DEMISED PREMISES (the \" Rent \") in the following amounts and for the following periods, beginning either on the date set forth below or the date LESSOR delivers possession of the DEMISED PREMISES. Pag",
+          "terms": null
+        },
+        "assignment_subletting": {
+          "excerpt": "ten permission of the LESSOR. Notwithstanding the foregoing, LESSEE may rent or sublet the Demised Premises to its subsidiary and/or affiliated company as necessary to accommodate its needs in the DEMISED PREMISES. 21. NOTICE: Any notice required by this Lease Agreement shall be given in writing and shall be served by personal delivery or by registered mail addressed to the party concerned at the following address. For the LESSEE : Rashed Mujib Noman Country Director, Augmedix Bangladesh Page 9 of 18 Augmedix Building, Suite 203, 17/C, Panthapath, Dhaka. For the LESSOR: Mohammad Hossain Jony Managing Director Sony Chocolate Industries Ltd. Rahman's Regnum Centre, Suite # 301/A (3 rd Floor) 191/1, Tejgaon-Gulshan Link Road, Tejgaon C/A, Dhaka-1208. 22. AMENDMENT: This Lease Agreement may at any time be amended by mutual agreement in writing between the parties hereto. 23. GOVERNING LAW: This Lease Agreement shall be governed by and construed in accordance with the laws of Bangladesh. 24. RESOLUTION OF DISPUTES: If there is any dispute between the Parties, they shall try to settle it amicably between themselves. If the Parties fail to resolve the dispute between themselves within a p",
+          "terms": null
+        },
+        "security_deposit": {
+          "excerpt": "d two hundred fifty) only per month from monthly rent payable by the LESSEE. 2. SECURITY DEPOSIT: a) The LESSEE shall pay a security deposit to the LESSOR equivalent of 6 months' rent amounting to Tk. 54,78,000.00 (Fifty four lacs seventy eight thousand) only (the \"Security Deposit\"), which shall be payable in installments in the following manner: Sl. No. Milestone Amount 1. 1 st Installment of the Security Deposit shall be paid Upon execution of this Lease Agreement on 22 Nov 2023. Tk.27,39,000.00 1. 2 nd Installment of the Security Deposit shall be paid on 15 th December, 2023. Tk.27,39,000.00 Total Tk.54,78,000.00 a) This Security Deposit shall be refunded to LESSEE within 30 (thirty) days following the Lease Term or upon earlier termination of this Lease Agreement, subject to any mutually agreed deductions for any damage in the DEMISED PREMISES with the exception of reasonable wear and tear occurring from use following a joint inspection of the DEMISED PREMISES by both LESSOR and LESSEE. In the event that the Parties are unable to agree on the deduction or quantum of damages, then the Parties shall be required to jointly appoint an independent surveyor to inspect the damage.",
+          "terms": null
+        },
+        "default_remedies": {
+          "excerpt": "l forthwith be terminated (but without prejudice to the Page 8 of 18 rights and remedies of either party against the other with respect to any claim or breach of covenant arising prior to the requisition or appropriate of the DEMISED PREMISES). 17. FIRE SAFETY SYSTEM: a) As per BNBC, 2006 (Bangladesh National Building Code), the LESSOR shall arrange, at its own cost, all necessary fire prevention/extinguishment equipment and tools within 06 (six) months from the date of signing of this Lease Agreement. b) The LESSOR shall be responsible to take required insurance, including fire insurance, in relation to the building, and the LESSEE shall be responsible to take required insurance, including fire insurance, in relation to the DEMISED PREMISES within the 06 (six) months from the date of signing of this Lease Agreement. c) Under the regulation of Bangladesh Fire Service & Civil Defense, the LESSOR shall carry out a yearly audit and assign the Bangladesh Fire Service & Civil Defense, or any other competent/authorized third party, to carry out such audit and inspection. The cost of the audit and inspection shall be borne by the LESSOR. Upon successful completion of the audit and inspect",
+          "terms": null
+        },
+        "indemnity": {
+          "excerpt": "vely, claim such payment as a debit against the LESSOR. c) The LESSOR agrees to indemnify the LESSEE if any claim is made against, or imposed on, the LESSEE with respect to any fees, taxes or other charges of a public nature that are, or may be, assessed against the DEMISED PREMISES from time to time. 20. ASSIGNMENT OR SUB-LEASE: The LESSEE shall not rent or sub-rent/sub-let the DEMISED PREMISES, in whole or in part, to any third party without prior written permission of the LESSOR. Notwithstanding the foregoing, LESSEE may rent or sublet the Demised Premises to its subsidiary and/or affiliated company as necessary to accommodate its needs in the DEMISED PREMISES. 21. NOTICE: Any notice required by this Lease Agreement shall be given in writing and shall be served by personal delivery or by registered mail addressed to the party concerned at the following address. For the LESSEE : Rashed Mujib Noman Country Director, Augmedix Bangladesh Page 9 of 18 Augmedix Building, Suite 203, 17/C, Panthapath, Dhaka. For the LESSOR: Mohammad Hossain Jony Managing Director Sony Chocolate Industries Ltd. Rahman's Regnum Centre, Suite # 301/A (3 rd Floor) 191/1, Tejgaon-Gulshan Link Road, Tejgaon C",
+          "terms": null
+        },
+        "termination": {
+          "excerpt": "th in Section 3.b above, LESSEE may, at its option, by written notice to LESSOR terminate this Lease Agreement, and upon such termination, LESSOR shall refund any and all amounts paid by the LESSEE in connection with this Lease Agreement. 4. SERVICE AND MAINTENANCE CHARGES: a) The monthly service and maintenance charge for the DEMISED PREMISES is as follows (the \"Service and Maintenance Fee Schedule\"): Floor 8 Handover Date Service Charge Effective Date Total space Sq. Ft. % of Service Charge Increase Service Charge per Sq. Ft. Monthly Service Charge (Tk.) 1 Jan 2024 1 Feb 2024 to 30 Apr 2024 8,300 Initial Rate 10.00 30% discount on 83,000.00 1 May 2024 to 31 Jan 2026 8,300 Initial Rate 10.00 83,000.00 1 Feb 2026 to 31 Jan 2028 8,300 @10% 11.00 91,300.00 1 Feb 2028 to 31 Jan 2029 8,300 @10% 12.10 1,00,430.00 b) The charge specified in clause 4(a) above includes, without limitation to the LESSEE's proportionate cost of building security, common area electricity, cleaning/housekeeping/maintenance of front stairways and their respective landing area, lift lobby area, fire exit and common space of the DEMISES PREMISES, and common area utilities . Advance Income TAX (AIT) & Value Added ",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "lease-augmedix-inc-augx-2024-2",
+      "label": "Commercial lease, 2024 (Augmedix, Inc.  (AUGX))",
+      "contract_family": "commercial_lease",
+      "company": "Augmedix, Inc.  (AUGX)",
+      "buyer": null,
+      "year": 2024,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1769804/000162828024013117/augx-20231231xexx1041.htm",
+      "source_form": "EX-10.41",
+      "filing_date": "2024-03-26",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "rent_escalation": {
+          "excerpt": "e and continuing up to the Expiration Date, the LESSEE agrees to pay the LESSOR monthly rent for the DEMISED PREMISES (the \" Rent \") in the following amounts and for the following periods, beginning either on the date set forth below or the date LESSOR delivers possession of the DEMISED PREMISES. Page 1 of 28 Exhibit 10.41 Floor 17 Handover Date Rent Effective Date Total space (5,712 Sq. Ft.) % of Rent Increase Rent Per Sq. ft. Monthly Rent (Tk.) 1 March 2024 1 April 2024 to 31 March 2026 5,712 Initial Rate 120.00 6,85,440.00 1 April 2026 to 31 March 2028 5,712 @10% 132.00 7,53,984.00 1 April 2028 to 31 March 2029 5,712 @10% 145.20 8,29,382.00 b) The Rent for each month shall be paid by the 21 st day of the same month. c) The Rent is subject to deduction of the income tax at source as per Income Tax Ordinance, unless a tax exemption certificate issued by the National Board of Revenue is produced by the LESSOR. d) If the LESSOR has more vacant space available for lease at any time during the Lease Term, then the LESSOR shall first offer such space for lease to the LESSEE at the prevailing market rate, provided, however, rent, advance rent and others terms and conditions of such leas",
+          "terms": null
+        },
+        "term_renewal": {
+          "excerpt": "The tenure of the lease of the DEMISED PREMISES will be for 05 (Five) years (\" Lease Term \"), commencing on 1 st March, 2024 (\" Commencement Date \") and ending on 31 March 2029 (the \" Expiration Date \"), unless terminated earlier as per provision in this Lease Agreement or such date as may be extended by mutual agreement. b) In the event of extension of the Lease period by mutual agreement, the Advance Rent, Rent, Service Charge and other terms and conditions shall be reviewed, re-fixed and decided on the basis of market rates for the lease of commercial spaces of adjacent areas of the Tejgaon-Gulshan link Road, Dhaka-1208 on mutual understanding. c) For the purposes of extending the Lease Term, the Parties shall initiate the discussions 6 (six) months prior to the expiry of the Lease Term or any extended Lease Term; as applicable. 2. RENT: a) Commencing on the Commencement Date and continuing up to the Expiration Date, the LESSEE agrees to pay the LESSOR monthly rent for the DEMISED PREMISES (the \" Rent \") in the following amounts and for the following periods, beginning either on the date set forth below or the date LESSOR delivers possession of the DEMISED PREMISES. Page 1 of 28",
+          "terms": null
+        },
+        "assignment_subletting": {
+          "excerpt": "ten permission of the LESSOR. Notwithstanding the foregoing, LESSEE may rent or sublet the Demised Premises to its subsidiary and/or affiliated company as necessary to accommodate its needs in the DEMISED PREMISES. 21. NOTICE: Any notice required by this Lease Agreement shall be given in writing and shall be served by personal delivery or by registered mail addressed to the party concerned at the following address. For the LESSEE : Rashed Mujib Noman Country Director, Augmedix Bangladesh Augmedix Building, Suite 203, 17/C, Panthapath, Dhaka. For the LESSOR: Mohammad Hossain Jony Managing Director Sony Chocolate Industries Ltd. Rahman's Regnum Centre, Suite # 301/A (3 rd Floor) 191/1, Tejgaon-Gulshan Link Road, Tejgaon C/A, Dhaka-1208. 22. AMENDMENT: This Lease Agreement may at any time be amended by mutual agreement in writing between the parties hereto. 23. GOVERNING LAW: This Lease Agreement shall be governed by and construed in accordance with the laws of Bangladesh. 24. RESOLUTION OF DISPUTES: If there is any dispute between the Parties, they shall try to settle it amicably between themselves. If the Parties fail to resolve the dispute between themselves within a period of 30 (",
+          "terms": null
+        },
+        "security_deposit": {
+          "excerpt": "three hundred sixty) only per month from monthly rent payable by the LESSEE. 2. SECURITY DEPOSIT: a) The LESSEE shall pay a security deposit to the LESSOR equivalent of 6 month's rent amounting to Tk. 41,12,640.00 (Forty one lac twelve thousand six hundred forty) only (the \"Security Deposit\"), which shall be payable in installments in the following manner: Sl. No. Milestone Amount 1. 1 st Installment of Security Deposit shall be paid Upon execution of this Lease Agreement on 22 November 2023 Tk.20,56,320.00 1. 2 nd Installment of Security Deposit shall be paid on 15 December 2023 based on work progress at the DEMISED PREMISES. (If the work progress is not satisfactory to LESSEE, 2 nd installment payment for the security deposit shall be delayed until LESSEE is satisfied with the progress of the work) Tk.20,56,320.00 Total Tk.41,12,640.00 a) This Security Deposit shall be refunded to LESSEE within 30 (thirty) days following the Lease Term or upon earlier termination of this Lease Agreement, subject to any mutually agreed deductions for any damage in the DEMISED PREMISES with the exception of reasonable wear and tear occurring from use following a joint inspection of the DEMISED PREM",
+          "terms": null
+        },
+        "default_remedies": {
+          "excerpt": "is lease shall forthwith be terminated (but without prejudice to the rights and remedies of either party against the other with respect to any claim or breach of covenant arising prior to the requisition or appropriate of the DEMISED PREMISES). 17. FIRE SAFETY SYSTEM: a) As per BNBC, 2006 (Bangladesh National Building Code), the LESSOR shall arrange, at its own cost, all necessary fire prevention/extinguishment equipment and tools within 06 (six) months from the date of signing of this Lease Agreement. b) The LESSOR shall be responsible to take required insurance, including fire insurance, in relation to the building, and the LESSEE shall be responsible to take required insurance, including fire insurance, in relation to the DEMISED PREMISES within the 06 (six) months from the date of signing of this Lease Agreement. c) Under the regulation of Bangladesh Fire Service & Civil Defense, the LESSOR shall carry out a yearly audit and assign the Bangladesh Fire Service & Civil Defense, or any other competent/authorized third party, to carry out such audit and inspection. The cost of the audit and inspection shall be borne by the LESSOR. Upon successful completion of the audit and inspect",
+          "terms": null
+        },
+        "indemnity": {
+          "excerpt": "vely, claim such payment as a debit against the LESSOR. c) The LESSOR agrees to indemnify the LESSEE if any claim is made against, or imposed on, the LESSEE with respect to any fees, taxes or other charges of a public nature that are, or may be, assessed against the DEMISED PREMISES from time to time. 20. ASSIGNMENT OR SUB-LEASE: The LESSEE shall not rent or sub-rent/sub-let the DEMISED PREMISES, in whole or in part, to any third party without prior written permission of the LESSOR. Notwithstanding the foregoing, LESSEE may rent or sublet the Demised Premises to its subsidiary and/or affiliated company as necessary to accommodate its needs in the DEMISED PREMISES. 21. NOTICE: Any notice required by this Lease Agreement shall be given in writing and shall be served by personal delivery or by registered mail addressed to the party concerned at the following address. For the LESSEE : Rashed Mujib Noman Country Director, Augmedix Bangladesh Augmedix Building, Suite 203, 17/C, Panthapath, Dhaka. For the LESSOR: Mohammad Hossain Jony Managing Director Sony Chocolate Industries Ltd. Rahman's Regnum Centre, Suite # 301/A (3 rd Floor) 191/1, Tejgaon-Gulshan Link Road, Tejgaon C/A, Dhaka-120",
+          "terms": null
+        },
+        "termination": {
+          "excerpt": "th in Section 3.b above, LESSEE may, at its option, by written notice to LESSOR terminate this Lease Agreement, and upon such termination, LESSOR shall refund any and all amounts paid by the LESSEE in connection with this Lease Agreement. 4. SERVICE AND MAINTENANCE CHARGES: a) The monthly service and maintenance charge for the DEMISED PREMISES is as follows (the \"Service and Maintenance Fee Schedule\"): Floor 17 Handover Date Service Charge Effective Date Total space Sq. Ft. % of Service Charge Increase Service Charge per Sq. Ft. Monthly Service Charge (Tk.) 1 March 2024 1 April 2024 to 30 June 2024 5,712 Initial Rate 10.00 30% discount on 57,120.00 1 July 2024 to 31 March 2026 5,712 Initial Rate 10.00 57,120.00 1 April 2026 to 31 March 2028 5,712 @10% 11.00 62,832.00 1 April 2028 to 31 March 2029 5,712 @10% 12.10 69,115.00 b) The charge specified in clause 4(a) above includes, without limitation to the LESSEE's proportionate cost of building security, common area electricity, cleaning/housekeeping/maintenance of front stairways and their respective landing area, lift lobby area, fire exit and common space of the DEMISES PREMISES, and common area utilities . Advance Income TAX (AIT)",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "lease-kiromic-biopharma-inc-kr-2020",
+      "label": "Commercial lease, 2020 (Kiromic Biopharma, Inc.  (KRBP))",
+      "contract_family": "commercial_lease",
+      "company": "Kiromic Biopharma, Inc.  (KRBP)",
+      "buyer": null,
+      "year": 2020,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1792581/000119312520138735/d853469dex1015.htm",
+      "source_form": "EX-10.15",
+      "filing_date": "2020-05-11",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "rent_escalation": {
+          "excerpt": "1 LEASED PREMISES 1 SEC. 2 TERM 2 SEC. 3 USE 4 SEC. 4 SECURITY DEPOSIT 5 SEC. 5 BASE RENT 5 SEC. 6 ADDITIONAL RENT 6 SEC. 7 SERVICE AND UTILITIES 11 SEC. 8 MAINTENANCE, REPAIRS AND USE 13 SEC. 9 QUIET ENJOYMENT 14 SEC. 10 ALTERATIONS 15 SEC. 11 FURNITURE, FIXTURES AND PERSONAL PROPERTY 16 SEC. 12 SUBLETTING AND ASSIGNMENT 17 SEC. 13 FIRE AND CASUALTY 19 SEC. 14 CONDEMNATION 20 SEC. 15 DEFAULT BY TENANT 21 SEC. 16 REMEDIES OF LANDLORD 21 SEC. 17 LIEN FOR RENT 23 SEC. 18 NON-WAIVER 23 SEC. 19 LAWS AND REGULATIONS; RULES AND REGULATIONS 24 SEC. 20 ASSIGNMENT BY LANDLORD; LIMITATION OF LANDLORDS LIABILITY 24 i SEC. 21 SEVERABILITY 24 SEC. 22 SIGNS 24 SEC. 23 SUCCESSORS AND ASSIGNS 25 SEC. 24 SUBORDINATION 25 SEC. 25 TAX PROTEST 26 SEC. 26 HOLDING OVER 26 SEC. 27 INDEPENDENT OBLIGATION TO PAY RENT 26 SEC. 28 INDEMNITY; RELEASE AND WAIVER 27 SEC. 29 INSURANCE 28 SEC. 30 ENTIRE AGREEMENT 28 SEC. 31 NOTICES 28 SEC. 32 COMMENCEMENT DATE 28 SEC. 34 BROKERS 29 SEC. 35 ESTOPPEL CERTIFICATES 29 SEC. 36 NAME CHANGE 29 SEC. 37 BANKRUPTCY 29 SEC. 38 TELECOMMUNICATIONS PROVIDERS 30 SEC. 39 HAZARDOUS SUBSTANCES 30 SEC. 40 NO MONEY DAMAGES FOR FAILURE TO CONSENT 31 SEC. 41 ACKNOWLEDGMENT OF NON-APPL",
+          "terms": null
+        },
+        "term_renewal": {
+          "excerpt": "except as are expressly set forth in this Lease Agreement. SEC. 2 TERM: A. The term of this Lease Agreement shall commence on the earliest to occur of (i) Substantial Completion of the leasehold Improvements, as defined in Exhibit \"F\" hereto; and (ii) one hundred twenty (120) days, subject to an extension as a result of causes beyond the reasonable control of Lessor or Lessee, but no more than thi1ty (30) additional days (such earlier date being herein referred to as the \"Commencement Date\" ) and, unless sooner terminated or renewed and extended in accordance with the terms and conditions set forth herein, shall expire at 11:59 p.m. on the day preceding the third (3rd) yearly anniversary of the Commencement Date (the Term\" ). B. This Lease Agreement shall be effective as of the Effective Date and in the event Lessee or its agents, employees or contractors enter the Leased Premises prior to the Commencement Date, such entry shall be subject to the terms and conditions of this Lease Agreement, except that the Rent (as hereinafter defined) shall not commence to accrue as a result of such entry until the date specified in Section 5 below. C.",
+          "terms": null
+        },
+        "assignment_subletting": {
+          "excerpt": "ignee or sublessee is acceptable to Lessor, in Lessor s sole discretion. B. No assignment or subletting by Lessee shall be effective unless Lessee shall execute, have acknowledged and deliver to Lessor, and cause each sublessee or assignee to execute, have acknowledged and deliver to Lessor, an instrument in form and substance acceptable to Lessor in which (i) such sublessee or assignee adopts this Lease Agreement and 18 assumes and agrees to perform jointly and severally with Lessee, all of the obligations of Lessee under this Lease Agreement, as to the space transferred to it, (ii) Lessee and such sublessee or assignee agree to provide to Lessor, at their expense, direct access from a public corridor in the Building to the transferred space, (iii) such sublessee or assignee agrees to use and occupy the transferred space solely for the purpose specified in Section 3 and otherwise in strict accordance with this Lease Agreement and (iv) Lessee acknowledges and agrees that, notwithstanding such subletting or assignment, Lessee remains directly and primarily liable for the performance of all the obligations of Lessee hereunder (including, without limitation, the obligation to pay Ren",
+          "terms": null
+        },
+        "security_deposit": {
+          "excerpt": "\") TABLE OF CONTENTS SEC. 1 LEASED PREMISES 1 SEC. 2 TERM 2 SEC. 3 USE 4 SEC. 4 SECURITY DEPOSIT 5 SEC. 5 BASE RENT 5 SEC. 6 ADDITIONAL RENT 6 SEC. 7 SERVICE AND UTILITIES 11 SEC. 8 MAINTENANCE, REPAIRS AND USE 13 SEC. 9 QUIET ENJOYMENT 14 SEC. 10 ALTERATIONS 15 SEC. 11 FURNITURE, FIXTURES AND PERSONAL PROPERTY 16 SEC. 12 SUBLETTING AND ASSIGNMENT 17 SEC. 13 FIRE AND CASUALTY 19 SEC. 14 CONDEMNATION 20 SEC. 15 DEFAULT BY TENANT 21 SEC. 16 REMEDIES OF LANDLORD 21 SEC. 17 LIEN FOR RENT 23 SEC. 18 NON-WAIVER 23 SEC. 19 LAWS AND REGULATIONS; RULES AND REGULATIONS 24 SEC. 20 ASSIGNMENT BY LANDLORD; LIMITATION OF LANDLORDS LIABILITY 24 i SEC. 21 SEVERABILITY 24 SEC. 22 SIGNS 24 SEC. 23 SUCCESSORS AND ASSIGNS 25 SEC. 24 SUBORDINATION 25 SEC. 25 TAX PROTEST 26 SEC. 26 HOLDING OVER 26 SEC. 27 INDEPENDENT OBLIGATION TO PAY RENT 26 SEC. 28 INDEMNITY; RELEASE AND WAIVER 27 SEC. 29 INSURANCE 28 SEC. 30 ENTIRE AGREEMENT 28 SEC. 31 NOTICES 28 SEC. 32 COMMENCEMENT DATE 28 SEC. 34 BROKERS 29 SEC. 35 ESTOPPEL CERTIFICATES 29 SEC. 36 NAME CHANGE 29 SEC. 37 BANKRUPTCY 29 SEC. 38 TELECOMMUNICATIONS PROVIDERS 30 SEC. 39 HAZARDOUS SUBSTANCES 30 SEC. 40 NO MONEY DAMAGES FOR FAILURE TO CONSENT 31 SEC. 41 ",
+          "terms": null
+        },
+        "default_remedies": {
+          "excerpt": "of such exercise and upon the commencement of the applicable Extended Term, no Event of Default then exists under this Lease Agreement. If such condition is not satisfied or waived by Lessor, the Renewal Option shall be terminated and of no further force and effect, any purported exercise thereof shall be null and void, and this Lease Agreement shall terminate on the Expiration Date. (3) If Lessee shall exercise the Renewal Option (in accordance with and subject to the provisions of this Section 2.C), all of the terms, covenants and conditions provided in this Lease Agreement shall continue to apply during the Extended Term, except that (i) with regards to the second Extended Te1m, if applicable, the Base Rent (including, without limitation, the component, if any, of the Base Rent attributable to Lessees pro rata share of Operating Expenses) payable by Lessee during the second Extended Term shall be. determined based on the then Prevailing Market Rate (as defined herein) for the Leased Premises (as determined in (3) below), and (ii) any terms, covenants and conditions that are expressly or by their nature inapplicable to the Extended Term (including, without limitation, this Secti",
+          "terms": null
+        },
+        "indemnity": {
+          "excerpt": "als for the Parking Permits shall be prorated on a daily basis. 7. Lessee shall defend, indemnify, defend (with counsel reasonably acceptable to Lessor) and hold harmless the Lessor Parties from and against all liabilities, obligations, losses, damages, penalties, claims, actions, suits, costs, expenses and disbursements (including court costs and reasonable attorneys fees) resulting directly or indirectly from the use of the Parking Permits. 8. Lessor may provide parking in the Garage or Surface Parking for visitors to the Building in an area designated by Lessor and in a capacity determined by Lessor to be appropriate for the Building. Lessor reserves the right to charge and collect a fee for parking in the visitor Garage or Surface Parking in an amount determined by the operator of the Garage to be appropriate. Provided that Lessee has not defaulted under this Lease Agreement, Lessor agrees to allow Lessee to validate the parking ticket of Lessees visitors with a stamp or other means approved in advance by Lessor, and to bill Lessee for the parking charges so validated by Lessee on a monthly basis. Said visitor parking charges shall be due and payable to Lessor as Additional R",
+          "terms": null
+        },
+        "cam_opex": {
+          "excerpt": "component, if any, of the Base Rent attributable to Lessees pro rata share of Operating Expenses) payable by Lessee during the second Extended Term shall be. determined based on the then Prevailing Market Rate (as defined herein) for the Leased Premises (as determined in (3) below), and (ii) any terms, covenants and conditions that are expressly or by their nature inapplicable to the Extended Term (including, without limitation, this Section 2.C) shall be deemed void and of no further force and effect. No assignee of this Lease Agreement (other than a Permitted Transferee) or subtenant of any portion of the Leased Premises shall have any rights hereunder whatsoever. (4) Within thirty (30) days following Lessees exercise of the second Renewal Option, Lessor shall provide Lessee written notice of its good faith determination of the Prevailing Market Rate for the second Extended Term. Within fifteen (15) days after receipt of Lessors determination, Lessee shall notify Lessor in writing that Lessee (i) accepts Lessors determination of the Prevailing Market Rate for the second Extended Term, (ii) revokes its exercise of the Renewal Option in which event this Lease Agreement shall te",
+          "terms": null
+        },
+        "termination": {
+          "excerpt": "time such work is commenced, then in either event, Lessor shall have a right to terminate this Lease Agreement effective as of the date of casualty or destruction, and upon such termination, all Rent owed up to the time of such destruction or termination shall be paid by 19 Lessee. If, in Lessors reasonable estimation, restoration or rebuilding of the Leased Premises shall take more than twelve (12) months from the date of the fire or casualty, Lessee shall be entitled to terminate this Lease Agreement effective as of the date of casualty or destruction, and upon such termination, all Rent owed up to the time of such destruction or termination and any unamortized Broker commission and unamortized Lessee Allowance shall be paid by Lessee. Subject to reasonable delays for insurance adjustments, Lessor shall give Lessee written notice of its decisions, estimates or elections under this Section 13 within sixty (60) days after any such damage or destruction. If any portion of Rent is abated under this Section 13, Lessor may elect to extend the expiration date of the Term of this Lease Agreement for the period of the abatement. B.",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "lease-fedex-corp-fdx-2023",
+      "label": "Commercial lease, 2023 (FEDEX CORP  (FDX))",
+      "contract_family": "commercial_lease",
+      "company": "FEDEX CORP  (FDX)",
+      "buyer": null,
+      "year": 2023,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1048911/000095017023033201/fdx-ex10_16.htm",
+      "source_form": "EX-10.16",
+      "filing_date": "2023-07-17",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "rent_escalation": {
+          "excerpt": "of the Composite Lease Agreement. (b) As of the Effective Date, Tenant&#x2019;s annual rent (&#x201c;Sixteenth Amendment Annual Rent&#x201d;) will be increased by $599,525.04 for the addition of the Demised Premises. (c) Notwithstanding any provision to the contrary in the Composite Lease Agreement, the Sixteenth Amendment Annual Rent shall not be increased after the final rent adjusted stated in the subsection (b) above. COMPOSITE LEASE AGREEMENT: AMENDMENT #16 FEDERAL EXPRESS CORPORATION Memphis-Shelby County Airport Authority Memphis, Tennessee SECTION 3. Alterations and Improvements by Tenant Except with the prior written approval of the Authority, Tenant will not erect, maintain, or display any signs or any advertising at or on the Demised Premises and/or Entire Premises. SECTION 4. Maintenance; Insurance; Operating Expenses . (a) Tenant acknowledges that, from time to time, Authority may undertake construction, repair, or other activities related to the operation, maintenance, and repair of the Entire Premises, including the Demised Premises. Authority has the right to enter the Demised Premises at all times without notice in the event of an emergency or for the purpose of ma",
+          "terms": null
+        },
+        "cam_opex": {
+          "excerpt": "the Demised Premises and/or Entire Premises. SECTION 4. Maintenance; Insurance; Operating Expenses . (a) Tenant acknowledges that, from time to time, Authority may undertake construction, repair, or other activities related to the operation, maintenance, and repair of the Entire Premises, including the Demised Premises. Authority has the right to enter the Demised Premises at all times without notice in the event of an emergency or for the purpose of making emergency repairs; under all other circumstances, Authority will provide advance notice prior to entry. (b) With respect to the Entire Premises, the requirements as provided in &#x201c;Section 4.04&#x201d; of the Composite Lease Agreement shall remain in full force and effect but for: i. Authority shall procure and maintain a policy of property insurance for the structures on the Entire Premises. ii. Tenant shall procure and maintain a policy of property insurance for all Tenant installed fixtures and equipment. (c) The Tenant and Authority&#x2019;s respective maintenance rights and obligations are identified on Exhibit C attached hereto and incorporate herein by reference. (d) Expenses for the Common Areas shall be governed by ",
+          "terms": null
+        }
+      }
+    }
+  ]
+}

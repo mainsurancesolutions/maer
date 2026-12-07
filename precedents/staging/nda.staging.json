@@ -1,0 +1,417 @@
+{
+  "contract_family": "nda",
+  "schema": "v2",
+  "source": "SEC EDGAR public filings",
+  "generated_note": "STAGING — reviewed:false, not promoted to index.json",
+  "record_count": 10,
+  "deals": [
+    {
+      "id": "nda-nikola-corp-nkla-2022",
+      "label": "Confidentiality agreement, 2022 (Nikola Corp  (NKLA))",
+      "contract_family": "nda",
+      "company": "Nikola Corp  (NKLA)",
+      "buyer": null,
+      "year": 2022,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1731289/000119312522232754/d366604dex103.htm",
+      "source_form": "EX-10.3",
+      "filing_date": "2022-08-29",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "exclusions": {
+          "excerpt": "advisors), provided that , with respect to the Recipient, the term \"Associates\" shall not include the Recipients affiliates unless such affiliates receive Confidential Information from or on behalf of the Recipient or otherwise in connection with the Recipients consideration of the Potential Transaction. (b) \" Confidential Information \" means: (i) All non-public information, in whatever form, disclosed in connection with the Potential Transaction; and (ii) such portions of any memorandum, analysis, compilation, summary, interpretation, study, report or other document, record or material that is or has been prepared by or for the Recipient or any of its Associates and that contains, reflects, interprets or is based directly or indirectly upon any information of the type referred to in Section 2(b)(i) (collectively, \" Analyses \").",
+          "terms": null
+        },
+        "return_destruction": {
+          "excerpt": "r its disclosure of any Confidential Information governed by this Agreement. 5. Return or Destruction of Materials . 2 Promptly following the Recipients receipt of a written request by the Discloser, the Recipient shall, and shall direct its Associates to, at the Recipients option, deliver to the Discloser or destroy (and delete if in electronic form) any written Confidential Information and all copies or modifications thereof, as well as any tangible material containing any Confidential Information, except for that portion of the Confidential Information which consists of Analyses prepared by or for the Recipient or its Associates. That portion of the Confidential Information or any modification thereof which consists of Analyses prepared by or for the Recipient or its Associates and that is not returned to the Discloser shall be destroyed (or deleted if in electronic form). Promptly thereafter, a duly authorized officer of the Recipient shall confirm in writing to the Discloser that all written Confidential Information (including any Analyses) not delivered to the Discloser has been destroyed.",
+          "terms": null
+        },
+        "remedies": {
+          "excerpt": "he non-breaching party shall be entitled to seek specific performance and other injunctive relief against the continued breach of this Agreement or the threatened breach thereof without the necessity of proving actual damages or securing or posting a bond, and the breaching party agrees not to oppose specific performance and other injunctive relief on the basis that monetary damages would provide an adequate remedy. Such equitable remedies will not be the exclusive remedy for breach of this Agreement, but rather will be in addition to all other remedies available at law or in equity to the parties. 8 Confidential Mutual Non-Disclosure Agreement 14. No Third-Party Beneficiaries . Nothing in this Agreement, express or implied, is intended to confer on any person (other than the parties or their respective successors and permitted assigns) any rights, remedies, obligations or liabilities under or by reason of this Agreement. 15. Relationship . The relationship of the Parties shall be that of independent contractors and nothing contained herein shall be deemed to create any relationship of agency, joint venture or partnership. The Parties hereto shall not have any power to commit, cont",
+          "terms": null
+        },
+        "governing_law": {
+          "excerpt": "aches or violations unless, and to the extent, expressly set forth therein. 12. Governing Law and Jurisdiction . This Agreement shall be construed and enforced in accordance with, and all questions concerning the construction, validity, interpretation, inducement to enter and/or performance of this Agreement (whether related to breach of contract, tortious conduct or otherwise and whether now existing or hereafter arising) shall be governed by, the internal laws of the State of Delaware, without giving effect to any law that would cause the laws of any jurisdiction other than the State of Delaware to be applied. Each party: (a) irrevocably and unconditionally consents and submits to the exclusive jurisdiction of the state and federal courts located in the State of Delaware for purposes of any action, suit or proceeding arising out of or relating to this Agreement; (b) agrees that service of any process, summons, notice or document by U.S.",
+          "terms": null
+        },
+        "non_solicit": {
+          "excerpt": "lest extent possible, the applicability of all such privileges or doctrines. 7. Non-Solicitation of Employees . 3 The Recipient covenants and agrees that during the twelve (12) month period commencing as of the Effective Date, it shall not (and shall cause its controlled affiliates who have received Confidential Information not to), directly solicit for employment any of the Disclosers or its subsidiaries senior management-level employees or any other employees with whom the Recipient had direct contact during its consideration of a Potential Transaction or, solicit any such employees to terminate their employment with the Discloser or its subsidiaries; provided , however , that this Section 7 will not prevent the Recipient or its Associates from (a) causing to be placed any general advertisements in newspapers and/or other media of general circulation (including, without limitation, advertisements posted on the Internet) that is not targeted specifically at such employees of the Discloser or its subsidiaries and employing such persons who respond to such general advertisements, (b) engaging any recruiting firm or similar organization to identify and solicit such persons for empl",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "nda-allegro-microsystems-inc-2022",
+      "label": "Confidentiality agreement, 2022 (ALLEGRO MICROSYSTEMS, INC.  (ALGM))",
+      "contract_family": "nda",
+      "company": "ALLEGRO MICROSYSTEMS, INC.  (ALGM)",
+      "buyer": null,
+      "year": 2022,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/866291/000086629122000047/exhibit101sankensunset.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2022-10-03",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "definition_confidential": {
+          "excerpt": "d from a Proprietary Party to a Receiving Party. 3. CONFIDENTIAL INFORMATION a. \"Confidential Information\" shall be defined as any and all confidential and/or proprietary information owned, created, or possessed by the Proprietary Party that is: • in any form (including, but not limited to, oral, written, products and devices); • disclosed to or obtained or received by the Receiving Party in any manner (including, but not limited to observation or examination of the Disclosing Party's or the Proprietary Party's facilities or processes); • if in written or other tangible form reasonably capable of being marked, clearly marked as \"confidential\" or \"proprietary\" or other equivalent marking; and • if in a form that is not written or reasonably capable of being marked, indicated at the time of disclosure as being confidential and its summary reduced to a writing that is clearly marked as \"confidential\" or \"proprietary\" or other equivalent marking and that is delivered to the Receiving Party within thirty (30) days of such disclosure. b.",
+          "terms": null
+        },
+        "exclusions": {
+          "excerpt": "g Party within thirty (30) days of such disclosure. b. Confidential Information does not include information that: • was in the possession of the Receiving Party or an Associated Company of the Receiving Party before receipt hereunder; • is or becomes a matter of public knowledge through no fault of the Receiving Party or an Associated Company of the Receiving Party; • is rightfully received by Receiving Party or an Associated Company of the Receiving Party from a rightfully possessing third party without a duty of confidentiality; or • is independently developed by or on behalf of the Receiving Party or an Associated Company of the Receiving Party without access to any Confidential Information. 4. OBLIGATIONS OF THE RECEIVING PARTY a. General. The Receiving Party agrees: • not to disclose Confidential Information to any third party without prior written authorization from the Proprietary Party. • to disclose Confidential Information to its employees only on a need-to-know basis provided that such employees are bound by obligations sufficient to carry out the intent of this Agreement. • not to use Confidential Information for its own benefit or for the benefit of others, except in ",
+          "terms": null
+        },
+        "term_survival": {
+          "excerpt": "years from the Effective Date. b . The Receiving Party's obligations hereunder shall survive such termination for an additional period of three (3) years beyond such termination. 6. GENERAL TERMS a. No License or Warranty. No license to the Receiving Party under any patent or other property of the Proprietary Party is granted or implied by sharing Confidential Information. None of such Confidential Information shall constitute any representation, warranty, assurance, guaranty, or inducement with respect to the Confidential Information, including but not limited to non-infringement of patents or other proprietary rights of any third party. b. Export Control Laws. Each Party will adhere to all applicable export laws and regulations of the United States Export Administration. [XXX] Certain information in this document has been excluded pursuant to Regulation S-K, Item 601(b)(10). Such excluded information is not material and would likely cause competitive harm to the registrant if publicly disclosed. c. Waiver. Any delay or failure of a Party to exercise a right or remedy will not result in a waiver of that, or any other, right or remedy. d. Enforceability. If any provision of this Ag",
+          "terms": null
+        },
+        "permitted_disclosures": {
+          "excerpt": "l Information disclosed or received by a Party to this Agreement. c. Disclosure Required by Law. The Receiving Party may disclose Confidential Information if required in order to comply with a court order or other lawful governmental action, but only to the extent so ordered, and provided that the Receiving Party so ordered shall notify the Proprietary Party with enough prior notice to allow the Proprietary Party to obtain a protective order. d. Return of Confidential Information. The Receiving Party shall return to the Proprietary Party or destroy the Confidential Information in tangible form in the Receiving Party's possession (including all copies) at any time upon request of the Disclosing Party or the Proprietary Party. Confidential information contained in system-backup media, such as for example email backup tapes, need not be returned or destroyed so long as the backup media are maintained in confidence, are not readily accessible to users and are overwritten in the normal course of business. 5. LENGTH OF OBLIGATIONS a. This Agreement shall come into force on (\"Effective Date\") and shall terminate five (5) years from the Effective Date. b . The Receiving Party's obligations",
+          "terms": null
+        },
+        "governing_law": {
+          "excerpt": "greement shall otherwise remain in full force and effect. e. Law and Venue. The Governing Law shall be the laws of the State of Delaware, except that its conflict of laws principles shall not be used. The Parties agree to the exclusive jurisdiction of the courts located in the State of Delaware. f. Entire Agreement. This Agreement sets forth the entire agreement and understanding between the Parties as to the subject matter hereof, and this Agreement may not be amended or modified except by a written instrument signed by all Parties. The Parties agree that facsimile or electronic signatures shall be binding for the purposes of executing this Agreement. 7. SIGNATURES SANKEN ELECTRIC CO., LTD.",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "nda-jack-in-the-box-inc-jack-2024",
+      "label": "Confidentiality agreement, 2024 (JACK IN THE BOX INC  (JACK))",
+      "contract_family": "nda",
+      "company": "JACK IN THE BOX INC  (JACK)",
+      "buyer": null,
+      "year": 2024,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/807882/000080788224000052/ex102232024-gordonconsulti.htm",
+      "source_form": "EX-10.2 23",
+      "filing_date": "2024-11-21",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "term_survival": {
+          "excerpt": "in such intellectual property rights. 8. Confidential Information . During the Term of this Agreement, the Parties shall comply with and abide by the terms of the Mutual Non-Disclosure Agreement previously entered into between the Parties. In addition, this Agreement shall be considered Confidential Information per the terms of the Mutual Non-Disclosure Agreement. Client may be required to sign additional documents in order to receive access to Client's systems in order to facilitate Consultant's performance of the Services. If so, then Consultant agrees to sign such documents as reasonably requested and required by Client. 9. Indemnification . Consultant shall defend, indemnify, and hold Client, and its officers, directors, shareholders, franchisees, members, affiliates, subsidiaries, employees, contractors, agents, representatives, and assigns, harmless from any third-party claims, demands, actions, damages, losses, liabilities, costs, and expenses, including, without limitation, reasonable attorneys' fees and costs (collectively, \"Claims\"), that arise from or relate to: (a) a material breach by Consultant of any provision of this Agreement; or (b) any negligence or willful misco",
+          "terms": null
+        },
+        "governing_law": {
+          "excerpt": "arty shall be entitled to recover its reasonable attorneys' fees and costs. 17. Governing Law . This Agreement is to be governed by and construed in accordance with the laws of the State of California without giving effect to its laws regarding conflicts of law that could result in the application of the laws of any other jurisdiction. 18. Publicity; Use of Marks . During the Term of this Agreement, Consultant shall not use or reference Client's (or any affiliate) name, logo, or any other designation relating to Client without the Client's prior written approval. 19. Entire Agreement . This Agreement constitutes the sole and entire agreement of the Parties relating to the subject matter hereof. The provisions of this Agreement may not be amended, modified, waived or changed in any manner other than by the written agreement of the Parties hereto. 20. Waiver . No covenant, provision, or condition of this Agreement shall be waived except by written waiver of the Party in whose favor it shall run. All waivers must be in writing and shall be effective only to the extent specifically set forth in such writing. The forbearance or indulgence of any Party in any regard whatsoever shall not ",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "nda-mersana-therapeutics-inc-2020",
+      "label": "Confidentiality agreement, 2020 (Mersana Therapeutics, Inc.  (MRSN))",
+      "contract_family": "nda",
+      "company": "Mersana Therapeutics, Inc.  (MRSN)",
+      "buyer": null,
+      "year": 2020,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1442836/000162828020012099/exhibit10110-qfy2020q2.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2020-08-07",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "definition_confidential": {
+          "excerpt": "OA shall supersede the Mutual Non-Disclosure Agreement in all respects, and all \"Confidential Information\" (as defined in the Mutual Non-Disclosure Agreement) exchanged by the Parties thereunder shall be deemed to be Confidential Information hereunder and be subject only to the provisions of this Article 6 and CLOA as of and after the Effective Date. The foregoing obligations will not apply to any portion of Confidential Information to the extent that it can be established by competent proof that such portion of the Confidential Information: (a) was already known to the recipient or its Representatives, other than under an obligation of confidentiality, at the time of disclosure; (b) was generally available to the public or was otherwise part of the public domain at the time of its disclosure to the recipient or its Representatives; (c) became generally available to the public or otherwise becomes part of the public domain after its disclosure and other than through any act or omission of the recipient in breach of this CLOA; or (d) was subsequently lawfully disclosed to the recipient or its Representatives by a Third Party other than in contravention of a confidentiality obligatio",
+          "terms": null
+        },
+        "exclusions": {
+          "excerpt": "twithstanding the foregoing, if the Indemnifying Party believes that any of the exceptions to its obligation of indemnification of the Indemnitees set forth in Section 8.1 or Section 8.2 may apply, the Indemnifying Party shall promptly notify the Indemnitees, which shall then have the right to be represented in any such action or proceeding by separate counsel at their expense; provided that the Indemnifying Party shall be responsible for payment of such expenses if the Indemnitees are ultimately determined to be entitled to indemnification from the Indemnifying Party. The Indemnifying Party shall not effect any settlement of any such claims without the consent of the Indemnitee, which consent shall not be unreasonably withheld or delayed, unless such settlement involves only the payment of money and includes a complete and unconditional release of the Indemnified Party from all liability with respect thereto. 35 Exhibit 10.1 CERTAIN CONFIDENTIAL INFORMATION CONTAINED IN THIS DOCUMENT, MARKED BY [***], HAS BEEN OMITTED BECAUSE IT IS NOT MATERIAL AND WOULD LIKELY CAUSE COMPETITIVE HARM TO MERSANA THERAPEUTICS, INC. IF PUBLICLY DISCLOSED 8.4 Insurance .",
+          "terms": null
+        },
+        "term_survival": {
+          "excerpt": "the period covered by such records and books of account, which obligation shall survive termination of this CLOA. MERSANA must direct its Affiliates and Sublicensees to provide reports and keep records in a manner consistent with this Section 3.9. MERSANA shall provide reports received from any Affiliates and Sublicensees to SNFX with its applicable payments hereunder. 3.10. Taxes . MERSANA may withhold from any payment made to SNFX under this CLOA any tax liability of SNFX required to be withheld by MERSANA under the Laws of the United States or any other country or jurisdiction where MERSANA has Commercialized Products. If any tax is required by Law to be withheld by MERSANA, MERSANA shall provide SNFX receipts or other evidence of such withholding and payment to the appropriate tax authorities on a timely basis following such tax payment. Each Party agrees to cooperate with the other Party in claiming refunds or exemptions from such deductions or withholdings under any relevant agreement or treaty which is in effect. The Parties shall discuss applicable mechanisms for minimizing such taxes to the extent possible in compliance with applicable Law.",
+          "terms": null
+        },
+        "permitted_disclosures": {
+          "excerpt": "Party in such country for which monetary value has been received following, if required by Law to sell such Product, Regulatory Approval and Pricing Approval, but excluding the sale of any Product for use in any Clinical Trial or for compassionate, named patient (paid or unpaid) use. 1.27 \" Good Clinical Practices \" or \" GCP \" means the then-current standards for designing, conducting, recording, and reporting trials that involve the participation of human subjects as are required by applicable Regulatory Authorities or Law in the relevant jurisdiction. In the United States, GCP shall be based on Good Clinical Practices established through FDA guidances (including Guideline for Good Clinical Practice – ICH Harmonized Tripartite Guideline (ICH E6)), and, outside the United States, GCP shall be based on Guideline for Good 4 Exhibit 10.1 CERTAIN CONFIDENTIAL INFORMATION CONTAINED IN THIS DOCUMENT, MARKED BY [***], HAS BEEN OMITTED BECAUSE IT IS NOT MATERIAL AND WOULD LIKELY CAUSE COMPETITIVE HARM TO MERSANA THERAPEUTICS, INC. IF PUBLICLY DISCLOSED Clinical Practice – ICH Harmonized Tripartite Guideline (ICH E6), as each may be amended and/or updated from time to time. 1.28 \" Good Labo",
+          "terms": null
+        },
+        "remedies": {
+          "excerpt": "ble relief from a court of competent jurisdiction in the context of prospective irreparable harm. 11.17 Counterparts . This CLOA may be executed in two (2) or more counterparts (including by facsimile or electronic signature), each of which shall be deemed an original and all of which together shall constitute one instrument. [ Signature Page Follows ] 42 Exhibit 10.1 CERTAIN CONFIDENTIAL INFORMATION CONTAINED IN THIS DOCUMENT, MARKED BY [***], HAS BEEN OMITTED BECAUSE IT IS NOT MATERIAL AND WOULD LIKELY CAUSE COMPETITIVE HARM TO MERSANA THERAPEUTICS, INC. IF PUBLICLY DISCLOSED IN WITNESS WHEREOF, the Parties have executed this CLOA in duplicate originals by their duly authorized representatives as of the Effective Date. SYNAFFIX B.V. MERSANA THERAPEUTICS, INC. (\" SNFX \") (\" MERSANA \") By: /s/ Peter van de Sande By: /s/ Anna Protopapas Name: Peter van de Sande Name: Anna Protopapas Title: Chief Executive Officer Title: Chief Executive Officer [ Signature Page of Non-Exclusive License Agreement ] Exhibit 10.1 CERTAIN CONFIDENTIAL INFORMATION CONTAINED IN THIS DOCUMENT, MARKED BY [***], HAS BEEN OMITTED BECAUSE IT IS NOT MATERIAL AND WOULD LIKELY CAUSE COMPETITIVE HARM TO MERSANA THE",
+          "terms": null
+        },
+        "governing_law": {
+          "excerpt": "1.11. Dispute Resolution 41 11.12. Submission to Court for Resolution 42 11.13. Governing Law 42 11.14. Headings 42 11.15. Severability 42 11.16. Equitable Relief 42 11.17. Counterparts 42 2 Exhibit 10.1 CERTAIN CONFIDENTIAL INFORMATION CONTAINED IN THIS DOCUMENT, MARKED BY [***], HAS BEEN OMITTED BECAUSE IT IS NOT MATERIAL AND WOULD LIKELY CAUSE COMPETITIVE HARM TO MERSANA THERAPEUTICS, INC. IF PUBLICLY DISCLOSED COMMERCIAL LICENSE AND OPTION AGREEMENT This Commercial License and Option Agreement (the \" CLOA \") is executed as of January 3, 2019 (the \" Effective Date \") by and between Synaffix B.V., with an office at Pivot Park Oss, Noord-Brabant, Kloosterstraat 9, 5349 AB, Oss, The Netherlands (\" SNFX \") and Mersana Therapeutics, Inc., with an office at 840 Memorial Drive, Cambridge, Massachusetts 02139, USA (\" MERSANA \").",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "nda-mersana-therapeutics-inc-2022",
+      "label": "Confidentiality agreement, 2022 (Mersana Therapeutics, Inc.  (MRSN))",
+      "contract_family": "nda",
+      "company": "Mersana Therapeutics, Inc.  (MRSN)",
+      "buyer": null,
+      "year": 2022,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1442836/000162828022004101/exhibit101510kfy2021.htm",
+      "source_form": "EX-10.15",
+      "filing_date": "2022-02-28",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "definition_confidential": {
+          "excerpt": "OA shall supersede the Mutual Non-Disclosure Agreement in all respects, and all \"Confidential Information\" (as defined in the Mutual Non-Disclosure Agreement) exchanged by the Parties thereunder shall be deemed to be Confidential Information hereunder and be subject only to the provisions of this Article 6 and CLOA as of and after the Effective Date. The foregoing obligations will not apply to any portion of Confidential Information to the extent that it can be established by competent proof that such portion of the Confidential Information: (a) was already known to the recipient or its Representatives, other than under an obligation of confidentiality, at the time of disclosure; (b) was generally available to the public or was otherwise part of the public domain at the time of its disclosure to the recipient or its Representatives; (c) became generally available to the public or otherwise becomes part of the public domain after its disclosure and other than through any act or omission of the recipient in breach of this CLOA; or (d) was subsequently lawfully disclosed to the recipient or its Representatives by a Third Party other than in contravention of a confidentiality obligatio",
+          "terms": null
+        },
+        "exclusions": {
+          "excerpt": "twithstanding the foregoing, if the Indemnifying Party believes that any of the exceptions to its obligation of indemnification of the Indemnitees set forth in Section 8.1 or Section 8.2 may apply, the Indemnifying Party shall promptly notify the Indemnitees, which shall then have the right to be represented in any such action or proceeding by separate counsel at their expense; provided that the Indemnifying Party shall be responsible for payment of such expenses if the Indemnitees are ultimately determined to be entitled to indemnification from the Indemnifying Party. The Indemnifying Party shall not effect any settlement of any such claims without the consent of the Indemnitee, which consent shall not be unreasonably withheld or delayed, unless such settlement involves only the payment of money and includes a complete and unconditional release of the Indemnitee from all liability with respect thereto. 8.4. Insurance . Each Party shall procure and maintain insurance, or shall self-insure, in each case, in a manner adequate to cover its obligations hereunder and consistent with normal business practices of prudent companies similarly situated at all times during which any Product i",
+          "terms": null
+        },
+        "term_survival": {
+          "excerpt": "the period covered by such records and books of account, which obligation shall survive termination of this CLOA. MERSANA must direct its Affiliates and Sublicensees to provide reports and keep records in a manner consistent with this Section 3.10. MERSANA shall provide reports received from any Affiliates and Sublicensees to SNFX with its applicable payments hereunder. 3.11. Taxes . MERSANA may withhold from any payment made to SNFX under this CLOA any tax liability of SNFX required to be withheld by MERSANA under the Laws of the United States or any other country or jurisdiction where MERSANA has Commercialized Products. If any tax is required by Law to be withheld by MERSANA, MERSANA shall provide SNFX receipts or other evidence of such withholding and payment to the appropriate tax authorities on a timely basis following such tax payment. Each Party agrees to cooperate with the other Party in claiming refunds or exemptions from such deductions or withholdings under any relevant agreement or treaty which is in effect. The Parties shall discuss applicable mechanisms for minimizing such taxes to the extent possible in compliance with applicable Law.",
+          "terms": null
+        },
+        "permitted_disclosures": {
+          "excerpt": "Party in such country for which monetary value has been received following, if required by Law to sell such Product, Regulatory Approval and Pricing Approval, but excluding the sale of any Product for use in any Clinical Trial or for compassionate, named patient (paid or unpaid) use. 1.31 \" Good Clinical Practices \" or \" GCP \" means the then-current standards for designing, conducting, recording, and reporting trials that involve the participation of human subjects as are required by applicable Regulatory Authorities or Law in the relevant jurisdiction. In the United States, GCP shall be based on Good Clinical Practices established through FDA guidances (including Guideline for Good Clinical Practice – ICH Harmonized Tripartite Guideline (ICH E6)), and, outside the United States, GCP shall be based on Guideline for Good Clinical Practice – ICH Harmonized Tripartite Guideline (ICH E6), as each may be amended or updated from time to time. 1.32 \" Good Laboratory Practices \" or \" GLP \" means the then-current good laboratory practice standards promulgated or endorsed by the FDA, as defined in U.S. 21 C.F.R. Part 58 (or such other comparable regulatory standards in jurisdictions outside ",
+          "terms": null
+        },
+        "remedies": {
+          "excerpt": "ble relief from a court of competent jurisdiction in the context of prospective irreparable harm. 11.17. Counterparts . This CLOA may be executed in two (2) or more counterparts (including by facsimile or electronic signature), each of which shall be deemed an original and all of which together shall constitute one instrument. [ Signature Page Follows ] IN WITNESS WHEREOF, the Parties have executed this CLOA in duplicate originals by their duly authorized representatives as of the Amendment Date. SYNAFFIX B.V. MERSANA THERAPEUTICS, INC.",
+          "terms": null
+        },
+        "governing_law": {
+          "excerpt": "1.11. Dispute Resolution 48 11.12. Submission to Court for Resolution 48 11.13. Governing Law 48 11.14. Headings 48 11.15. Severability 48 11.16. Equitable Relief 49 11.17. Counterparts 49 AMENDED AND RESTATED COMMERCIAL LICENSE AND OPTION AGREEMENT This Amended and Restated Commercial License and Option Agreement (the \" CLOA \") is effective as of November 22, 2021 (the \" Amendment Date \"), by and between Synaffix B.V., with an office at Pivot Park Oss, Noord-Brabant, Kloosterstraat 9, 5349 AB, Oss, The Netherlands (\" SNFX \") and Mersana Therapeutics, Inc., with an office at 840 Memorial Drive, Cambridge, Massachusetts 02139, USA (\" MERSANA \"). SNFX and MERSANA are each referred to herein by name or, individually, as a \" Party \" or, collectively, as \" Parties .\" This CLOA amends and restates in its entirety that certain Commercial License and Option Agreement, dated as of January 3, 2019 (the \" Effective Date \"), by and between the Parties (the \" Original Agreement \"), pursuant to Section 11.2 thereof.",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "nda-ondas-holdings-inc-onds-2022",
+      "label": "Confidentiality agreement, 2022 (Ondas Holdings Inc.  (ONDS))",
+      "contract_family": "nda",
+      "company": "Ondas Holdings Inc.  (ONDS)",
+      "buyer": null,
+      "year": 2022,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1646188/000121390022058127/ea166152ex99-4_ondas.htm",
+      "source_form": "EX-99.4",
+      "filing_date": "2022-09-23",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "exclusions": {
+          "excerpt": "reto that are subject in some cases to exceptions and qualifications (including exceptions to the effect that there have been, and would not reasonably be expected to be, a &#x201c; Material Adverse Effect &#x201d;). See the definition of &#x201c;Material Adverse Effect&#x201d; below. The representations and warranties made by each party under the Merger Agreement relate to, among other thing the followings: &#x2022; &#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0; due organization, valid existence, qualification and subsidiaries; &#x2022; &#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0; capitalization; &#x2022; &#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0; corporate authorization of the Merger Agreement and the transactions contemplated by the Merger Agreement and the valid and binding nature of the Merger Agreement; &#x2022; &#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0; accuracy of information supplied or to be supplied in connection with the prospectus, the ISA Exemption Application (as defined below), and/or the Israel Prospectus (as defined below); &#x2022; &#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x00a0;&#x",
+          "terms": null
+        },
+        "term_survival": {
+          "excerpt": "d by the Exchange Agent, in each case for the benefit of such payment recipient for a period of 365&#x00a0;days from the Closing Date or an earlier date required in writing by such payment recipient (the &#x201c; Withholding Drop Date &#x201d;), during which time unless requested otherwise by the ITA, no payments shall be made by the Exchange Agent to any payment recipient and no amounts for Israeli taxes shall be withheld from the payments or other consideration deliverable pursuant to the Merger Agreement, except as provided below and during which time each payment recipient may obtain a Valid Tax Certificate. If a payment recipient delivers, no later than three&#x00a0;business days prior to the Withholding Drop Date a Valid Tax Certificate to the Exchange Agent, determining tax liability, such shareholder shall transfer the tax liability amount to the Exchange Agent, the deduction and withholding of any Israeli taxes shall be made only in accordance with the provisions of such Valid Tax Certificate and the balance of the applicable Merger Consideration shall be paid and issued to such person.",
+          "terms": null
+        },
+        "permitted_disclosures": {
+          "excerpt": "reement. 28 To the extent not prohibited by Applicable Law or by the applicable Governmental Authority, each party has agreed to consult and cooperate with one another, and consider in good faith the views of one another, in connection with any analyses, appearances, presentations, letters, white papers, memoranda, briefs, arguments, opinions or proposals made or submitted by or on behalf of either such party in connection with the proceedings under or relating to any foreign, national, federal or state antitrust, anticompetition or fair trade law. Each of the parties to the Merger Agreement will promptly inform the other of any material communication between such party and any national, federal, foreign or state antitrust or competition Governmental Entity regarding the transactions contemplated by the Merger Agreement.",
+          "terms": null
+        },
+        "return_destruction": {
+          "excerpt": "rminate data room access of all such Third Parties and shall request the prompt return or destruction of all confidential information previously furnished in connection therewith. Airobotics shall (i)&#x00a0;notify Ondas in writing of any Third Party Acquisition Proposal received after the date of the Merger Agreement (including the material terms and conditions of any such Third Party Acquisition Proposal and the identity of the Person making it), within forty -eight (48)&#x00a0;hours of the receipt thereof, and (ii)&#x00a0;keep Ondas informed of the status and details of any such Third Party Acquisition Proposal and any material developments with respect to such Third Party Acquisition Proposal or request for information or other inquiry (including any material changes thereto). Without derogating from the mechanism described above with respect to a Superior Proposal, during the Interim Period, Airobotics shall not terminate, amend, modify or waive any provision of any confidentiality or standstill contracts to which it or any of its subsidiaries is a party (i)&#x00a0;with any Third Party that has made or has indicated that it is considering making a Third Party Acquisition Propo",
+          "terms": null
+        },
+        "remedies": {
+          "excerpt": "y. Accordingly, each party to the Merger Agreement consented to the issuance of injunctive relief by any court of competent jurisdiction to compel performance of such party&#x2019;s obligations and to the granting by any court of the remedy of specific performance of its obligations thereunder, without the necessity of posting a bond or other security or proving irreparable harm and without regard to the adequacy of any remedy at Applicable Law. A party&#x2019;s right to specific performance and injunctive relief shall be in addition to all other legal or equitable remedies available to such party to the Merger Agreement.",
+          "terms": null
+        },
+        "governing_law": {
+          "excerpt": "he separate corporate existence of Merger Sub shall cease, (ii)&#x00a0;shall be governed by the laws of the State of Israel; (iii)&#x00a0;shall maintain a registered office in the State of Israel; and (iv)&#x00a0;shall succeed to and assume all of the rights, properties, and obligations of Merger Sub and Airobotics in accordance with the ICL.&#x00a0;The articles of association of Merger Sub shall be identical to the articles of association of Airobotics in effect at the Closing, except that they shall (a)&#x00a0;exempt the Merger Sub from appointing an external auditor pursuant to Section&#x00a0;158 of the ICL, (b)&#x00a0;cancel such existing definitions and articles derived from the fact Airobotics is publicly traded, and (c)&#x00a0;include such other adjustments, if mandatory under Applicable Law. Merger Consideration At the Effective Time, upon the terms and subject to the conditions set forth in the Merger Agreement, each ordinary share of Airobotics, par value NIS 0.01 per share, issued and outstanding immediately prior to the Effective Time (other than shares owned by Airobotics or its subsidiaries (dormant or otherwise) or by Ondas or Merger Sub) shall be exchanged for and c",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "nda-tilt-holdings-inc-tlltf-2023",
+      "label": "Confidentiality agreement, 2023 (TILT Holdings Inc.  (TLLTF))",
+      "contract_family": "nda",
+      "company": "TILT Holdings Inc.  (TLLTF)",
+      "buyer": null,
+      "year": 2023,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1761510/000155837023015525/tilt-20230901xex10d1.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2023-09-07",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "exclusions": {
+          "excerpt": "her or not patentable). Notwithstanding the foregoing, Confidential Information shall not include any data or information that (x) has been voluntarily disclosed to the general public by the Parties or their Affiliates, (y) has been independently developed and ​ 13 ​ disclosed to the general public by others, or (z) otherwise enters the public domain through lawful means. \" Contracts ,\" when described as being those of or applicable to any Person, means any and all contracts, agreements, commitments, franchises, understandings, arrangements, leases, licenses, registrations, authorizations, easements, servitudes, rights of way, mortgages, bonds, notes, guaranties, Liens, indebtedness, approvals or other instruments or undertakings to which such Person is a party or to which or by which such Person or the assets of such Person is subject or bound, excluding any Permits. \" Damages \" means any and all damages, liabilities, obligations, fines, judgments, administrative orders, remediation requirements, enforcement actions, claims, deficiencies, losses, costs, penalties, charges, liquidated damages, reasonable expenses, assessments, income and other Taxes, interest and penalties, includi",
+          "terms": null
+        },
+        "term_survival": {
+          "excerpt": "and warranties of the Seller Parties and the Buyer set forth in this Agreement shall survive the Closing for a period of one (1) years from ​ 8 ​ the Closing Date, provided, however, that the representations and warranties set forth in Sections 3.1(a), (b), (c), (d) and (h) and 3.2(a), (b), (c) and (e) shall survive indefinitely. Notwithstanding anything to the contrary in the previous sentence, all representations and warranties shall survive beyond the survival periods specified above if a claim for indemnification is properly made hereunder claiming a breach of, or inaccuracy in, such representation and warranty prior to the expiration of the survival period for such representation and warranty set forth above, in which case such representation and warranty shall survive as to such claim until such claim has been finally resolved. 6.2 Costs and Expenses . The Seller shall be responsible for and shall discharge all of the fees, costs and expenses (including investment bankers and financial advisors, attorneys' and accountants' fees, costs and expenses) incurred or to be incurred by the Seller in connection with this Agreement and the transactions contemplated hereby.",
+          "terms": null
+        },
+        "permitted_disclosures": {
+          "excerpt": "filiates is pending or, to such Seller Party's knowledge, threatened before any Governmental Authority (a) seeking to prohibit it from entering into this Agreement, (b) seeking to prohibit the Closing and/or (c) seeking Damages against such Seller Party as a result of the consummation of the transactions contemplated by this Agreement. (h) Brokers and Finders . All negotiations relating to this Agreement and the Ancillary Agreements and the transactions contemplated hereby and thereby have been carried out without the intervention of any Person acting on behalf of either Seller Party or any of its respective Affiliates in such a manner as to give rise to any valid claim against the Buyer or any of Buyer's Affiliates for any investment banker, brokerage or finder's commission, fee or similar compensation. 3.2 Buyer Representations . The Buyer hereby represents and warrants to the Seller that: (a) Corporate Existence and Qualification . It is a limited liability company duly organized, validly existing and in good standing under the laws of the jurisdiction of its organization. It has the power to own, manage, lease and hold its assets and to carry on its business as and where such a",
+          "terms": null
+        },
+        "remedies": {
+          "excerpt": "a Party or any of its respective Affiliates of Section 4.4(a) or (b) may cause irreparable harm and damage to another Party in a monetary amount that may be virtually impossible to ascertain. As a result, each Party recognizes and hereby acknowledges that another Party may seek an injunction from any court of competent jurisdiction enjoining and restraining any breach or violation of any or all of the covenants set forth in Section 4.4 (a) or (b) by such Party or any of its Affiliates, and that any such injunction shall be cumulative and in addition to whatever other rights or remedies a Party and its Affiliates may possess hereunder, at law or in equity. Nothing contained in this Section 4.4(c) shall be construed to prevent a Party from seeking and recovering from another Party or its Affiliates Damages sustained by it as a result of any breach or violation of any of the covenants or agreements contained herein. ARTICLE V Tax Matters 5.1 Tax Matters . The Seller Parties shall be responsible for any Taxes with respect to the Interests that relate to any period prior to the Closing Time, including but not limited to any amount reported on a Schedule K-1 provided to a Seller Party wi",
+          "terms": null
+        },
+        "governing_law": {
+          "excerpt": "and as to all other Persons to whom copies are provided above to be given. 6.4 Governing Law . The provisions of this Agreement and the documents delivered pursuant hereto shall be governed by and construed in accordance with the laws of the state of Delaware (excluding any conflict of law rule or principle that would refer to the laws of another jurisdiction). Each party hereto irrevocably submits to the jurisdiction of the Circuit Court of the state of Delaware in any action or proceeding arising out of or relating to this Agreement or any of the Ancillary Agreements, and each party hereby irrevocably agrees that all claims in respect of any such action or proceeding must be brought and/or defended in such court; provided , however , that matters which are under the exclusive jurisdiction of the federal courts shall be brought in the Federal District Court for the District of Delaware. Each party hereto consents to service of process by any means authorized by the applicable law of the forum in any action brought under or arising out of this Agreement or any of the Ancillary Agreements, and each party irrevocably waives, to the fullest extent each may effectively do so, the defen",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "nda-tauriga-sciences-inc-2020",
+      "label": "Confidentiality agreement, 2020 (TAURIGA SCIENCES, INC.)",
+      "contract_family": "nda",
+      "company": "TAURIGA SCIENCES, INC.",
+      "buyer": null,
+      "year": 2020,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1142790/000149315220024378/ex10-1.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2020-12-29",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "definition_confidential": {
+          "excerpt": "ary information belonging to Client, relating to and used in Client's business (\"Confidential Information\"). CSTI acknowledges that, unless otherwise available to the public, Confidential Information includes, but is not limited to, the following categories of Client-related confidential or proprietary information and material that is made available, disclosed, or otherwise made known to CSTI or generated by CSTI on Client's behalf in connection with any potential or actual services under this Agreement, whether written or verbal, tangible or intangible: financial statements and information related to the financial condition of the Client; budgets, forecasts and projections; business and strategic plans; marketing, advertising, sales and distribution strategies and plans; research and development projects; specifications; records relating to any intellectual property developed by, owned by, controlled or maintained by the Client; techniques, systems, works of authorship, data, databases and processes; customer lists; and any and all information relating to the Client's operation which the Client may from time to time designate as confidential or proprietary in writing.",
+          "terms": null
+        },
+        "exclusions": {
+          "excerpt": "er Services Agreement Between and CSTI and Tauriga Inc Confidential Information does not include any of the following: (1) Information, which at the time of disclosure by Client hereunder to CSTI or at the time of generation by CSTI, is in the public domain or readily ascertainable by the public. (2) Information, which after disclosure by Client to CSTI or generation by CSTI, is published or otherwise becomes part of the public domain or readily ascertainable by the public through no fault of CSTI, but only after it is so published or so becomes part of the public domain. (3) Information received by CSTI from a third party who is legally in possession of the same and not under an obligation of confidentiality with respect thereto. (4) Information that was already in CSTI's possession at the time of receipt from Client. (b) Confidentiality and Non-Disclosure . CSTI agrees to hold in trust and confidence all Confidential Information, and not to disclose any Confidential Information to any person or entity, except as necessary in the course of performing services for Client or as authorized in writing by Client. CSTI further agrees not to use any Confidential Information for CSTI's ow",
+          "terms": null
+        },
+        "term_survival": {
+          "excerpt": "ions of the parties contained in Sections 3 through 12 and 18 through 25 hereof shall survive the termination of this Agreement. 20. Entire Agreement. This Agreement contains the entire understanding of the parties with respect to the subject matter herein, and supersedes all prior and contemporaneous agreements between the parties, including any prior Mutual Non-Disclosure Agreement, provided, however, that the obligations of confidentiality, non-disclosure and nonuse attaching to confidential information that has been disclosed pursuant to said Mutual Non-Disclosure Agreement will not be relieved. The parties, from time to time during the term of this Agreement, may modify any of the provisions hereof only by an instrument in writing duly executed by the parties. 21. Assignment. This Agreement will be binding upon and will inure to the benefit of each of the parties hereto, and to their respective heirs, representatives, successors and assigns. This Agreement may not be assigned in whole or in part by either party without written consent of the other, except that Client may assign this Agreement to a party who acquires the business of Client to which this Agreement relates throug",
+          "terms": null
+        },
+        "permitted_disclosures": {
+          "excerpt": "mited to for review by their attorneys, financial or tax advisors, or as may be required by law. Page 4 of 10 Master Services Agreement Between and CSTI and Tauriga Inc 8. Indemnification. Client will indemnify and hold CSTI and its affiliates, employees, officers, directors and representatives harmless from and against any loss, damage, action, suit, claim, demand, liability, bodily injury, death, property damage, cost, judgment, or other expense, including without limitation, reasonable attorneys' fees, (collectively, a \"Loss\") that may be brought, instituted, or may arise against or be incurred by such persons, to the extent such Loss is based on or arises out of any acts or omissions of Client or Client's agents, provided, however, that the foregoing indemnification shall not apply to any Loss to the extent such Loss is caused by the gross negligence or willful misconduct of CSTI. 9. Termination. This Agreement may be terminated by either party at any time, for any or no reason, by providing the other party sixty (60) days' prior written notice.",
+          "terms": null
+        },
+        "governing_law": {
+          "excerpt": "on or before the date of assignment. 22. Governing Law. This Agreement shall be governed by the laws of the state of North Carolina without regard to its conflicts of law rules. CSTI and Client agree that any litigation arising out of or related to this Agreement or CSTI's engagement by Client will be brought exclusively in any state or federal court in Durham County, North Carolina. Each party (i) consents to the personal jurisdiction of said courts, (ii) waives any venue or inconvenient forum defense to any proceeding maintained in such courts and (iii) agrees not to bring any proceeding arising out of or relating to this Agreement or CSTI's engagement by Client in any other court. Page 8 of 10 Master Services Agreement Between and CSTI and Tauriga Inc 23. Severability. The provisions and clauses of this Agreement are separate and independent covenants, and the invalidity or unenforceability of one or more of the provisions or clauses hereof will not affect the validity or enforceability of the remaining provisions or clauses. Moreover, if one or more of the provisions contained in this Agreement will for any reason be held to be excessively broad as to scope, activity, or subjec",
+          "terms": null
+        },
+        "non_solicit": {
+          "excerpt": "or for Client on behalf of CSTI during the term of this Agreement; and (c) will not solicit, induce, or attempt to solicit or induce any CSTI employee or any independent contractor (who is then engaged by CSTI or was engaged by CSTI in the prior six (6) months) to terminate his or her employment or engagement with CSTI or to accept employment or engagement with any person or entity engaging in a competing business within the geographic territories in which CSTI provides services. Page 6 of 10 Master Services Agreement Between and CSTI and Tauriga Inc 13. Force Majeure. In the event CSTI shall be delayed or hindered in or prevented from the performance of any act required hereunder by reasons of restrictive government or judicial orders, or decrees, compliance with any law or regulation, riots, insurrection, war, fire, terrorist act, pandemic event, accident, lock out, power failure, acts of God, inclement weather, or other similar reason or cause beyond CSTI's reasonable control, then performance of such act shall be excused for the period of such delay. CSTI shall keep Client advised of any delays that affect the completion date of any required act. 14. Compensation. As compensati",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "nda-fifth-wall-acquisition-c-2021",
+      "label": "Confidentiality agreement, 2021 (Fifth Wall Acquisition Corp. I  (SMRT))",
+      "contract_family": "nda",
+      "company": "Fifth Wall Acquisition Corp. I  (SMRT)",
+      "buyer": null,
+      "year": 2021,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1837014/000110465921088291/tm2115682d5_ex10-23.htm",
+      "source_form": "EX-10.23",
+      "filing_date": "2021-07-01",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "definition_confidential": {
+          "excerpt": "ber. All other rights that do not include or incorporate Client confidential or proprietary information, including, but not limited to, the residual memory of any methods, discoveries, developments, improvements, know-how, ideas, insights, analytical concepts and skills directly inherent to, or reasonably required for, the competent execution of FLG Member's profession as a chief financial officer are reserved in their entirety by FLG and FLG Member; provided , that nothing contained herein will be interpreted to assign, transfer or convey to FLG or the FLG Member any confidential information or other information or property of Client, all of which is and shall remain the exclusive property of Client. 10. Miscellaneous. A. Any notice required or permitted to be given by either party hereto under this Agreement shall be in writing and shall be personally delivered or sent by a reputable courier mail service (e.g., Federal Express) or by facsimile confirmed by reputable courier mail service, to the other party as set forth in this Paragraph 10(A). Notices will be deemed effective two (2) days after deposit with a reputable courier service or upon confirmation of receipt by the recipi",
+          "terms": null
+        },
+        "term_survival": {
+          "excerpt": "signature being thereafter required. M. Survivability. The following Paragraphs shall survive the termination of this Agreement: 6 (\"Disclaimers and Limitation of Liability\"); 7 (\"Indemnification\"); 8 (\"Representations and Warranties\"); 9 (\"Work Product License\"); and 10 (\"Miscellaneous\"). IN WITNESS WHEREOF , the parties hereto have executed this Agreement as of the Effective Date. CLIENT: FLG: SmartRent.com, Inc., FLG Partners, LLC, a Delaware corporation. a California limited liability company. By: Lucas Haldeman By: Jeffrey S. Kuhn Signed: /s/ Lucas Haldeman Signed: /s/ Jeffrey S. Kuhn Title: Chief Executive Officer Title: Administrative Partner Address: 18835 N. Thompson Peak Pkwy., Effective Date: August 13, 2020 Suite 300 Scottsdale, Arizona 85255 [***] Page 4 of 5 CONFIDENTIAL CONSULTING AGREEMENT EXHIBIT A 1. Description of Services : CFO level services typical for a venture-backed, privately held corporation. 2. FLG Member : Jonathan R. Wolter 3. Fees : $425 per hour, subject to any hourly maximums that Client may establish from time to time. 4. Additional Compensation : None. 5. Deposit : $5,000. 6. Term : Indefinite, and terminable pursuant to Paragraph 4 of the Agreeme",
+          "terms": null
+        },
+        "remedies": {
+          "excerpt": "restrict either party from applying to any court of competent jurisdiction for injunctive relief. Page 3 of 5 CONFIDENTIAL CONSULTING AGREEMENT D. FLG may not assign its rights or delegate its obligations hereunder, either in whole or in part, whether by operation of law or otherwise, without the prior written consent of Client; provided, however, that FLG may assign its rights and delegate its obligations hereunder to any affiliate of FLG. The rights and liabilities of the parties under this Agreement will bind and inure to the benefit of the parties' respective successors and permitted assigns. E. If any provision of this Agreement, or the application thereof, shall for any reason and to any extent be invalid or unenforceable, the remainder of this Agreement and application of such provision to other persons or circumstances shall be interpreted so as best to reasonably effect the intent of the parties. The parties further agree to replace such void or unenforceable provision of this Agreement with a valid and enforceable provision that will achieve, to the extent possible, the economic, business and other purposes of the void or unenforceable provision. F.",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "nda-xwell-inc-xwel-2024",
+      "label": "Confidentiality agreement, 2024 (XWELL, Inc.  (XWEL))",
+      "contract_family": "nda",
+      "company": "XWELL, Inc.  (XWEL)",
+      "buyer": null,
+      "year": 2024,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1410428/000110465924097147/tm2423402d1_ex10-1.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2024-09-05",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "definition_confidential": {
+          "excerpt": "l materials, trade secrets or other information, including, without limitation, proprietary information and materials regarding a Party's technology, products, business information and objectives, financial information, forecasts, strategies, projections, licenses, agreements and analyses which the Disclosing Party provides to the Receiving Party, whether or not marked, designated, or otherwise identified as \"confidential\" or \"proprietary.\" The term Confidential Information shall not include information that: (i) is or becomes generally available to the public other than as a result of a disclosure by the Receiving Party in breach of this Agreement; (ii) was already known by the Receiving Party or its Representatives (as hereinafter defined) prior to its receiving such information from the Disclosing Party; (iii) is received by or available to the Receiving Party or its Representatives on a non-confidential basis from a source other than the Disclosing Party that is not, to Receiving Party's knowledge, prohibited from disclosing such information; (iv) is independently developed by the Receiving Party or its Representatives without reference to the Disclosing Party's Confidential In",
+          "terms": null
+        },
+        "exclusions": {
+          "excerpt": "dentified as \"confidential\" or \"proprietary.\" The term Confidential Information shall not include information that: (i) is or becomes generally available to the public other than as a result of a disclosure by the Receiving Party in breach of this Agreement; (ii) was already known by the Receiving Party or its Representatives (as hereinafter defined) prior to its receiving such information from the Disclosing Party; (iii) is received by or available to the Receiving Party or its Representatives on a non-confidential basis from a source other than the Disclosing Party that is not, to Receiving Party's knowledge, prohibited from disclosing such information; (iv) is independently developed by the Receiving Party or its Representatives without reference to the Disclosing Party's Confidential Information; or (v) is disclosed by the Disclosing Party to a third party without restriction. 2. Confidentialit y. The Receiving Party shall not at any time during the term of this Agreement (i) use the Confidential Information for any purpose other than for the purposes of evaluating, discussing and/or negotiating a potential business relationship between the Parties and/or their affiliates or (i",
+          "terms": null
+        },
+        "term_survival": {
+          "excerpt": "nt Period is terminated for any reason, the NDA and Sections 8 , 9 and 11 shall survive termination of this Agreement. (g) The headings contained in this Agreement are for convenience of reference only and shall not affect in any way the meaning or interpretation of this Agreement. (h) All notices, requests, demands and other communications required or permitted to be given hereunder shall be in writing and shall be deemed to have been duly given when personally delivered, sent by registered or certified mail, return receipt requested, postage prepaid, or by reputable national overnight delivery service (e.g. FedEx) for overnight delivery to the party at the address set forth in the preamble to this Agreement, or to such other address as either party may hereafter give the other party notice of in accordance with the provisions hereof. Notices shall be deemed given on the sooner of the date actually received or the third business day after deposited in the mail or one business day after deposited with an overnight delivery service for overnight delivery. (i) This Agreement shall be governed by and construed in accordance with the internal laws of the State of New York without refer",
+          "terms": null
+        },
+        "permitted_disclosures": {
+          "excerpt": "se Benefits Plans without Executive's written consent, unless such reduction is required by law. Executive shall also be entitled to coverage under such directors and officers, error and omissions, fiduciary liability and other similar insurance coverages, that the Company makes available to its directors and executives and shall enter into its/their standard indemnification agreement with Executive. 7. Vacation . The Company has an unlimited paid time off (\" PTO \") policy. PTO shall be taken at such times as are mutually convenient to Executive and the Company. PTO is not earned and does not accrue. Therefore, there will be no unused PTO to be paid upon termination of employment. 3 8. Termination of Employment . (a) General . The Employment Period and Executive's employment hereunder shall terminate upon the earliest to occur of: (i) Executive's death, (ii) a termination by reason of Executive's Disability, (iii) a termination by the Company with or without Cause, (iv) a termination by Executive with or without Good Reason, or (v) the last day of the Employment Period. The parties agree that, upon the termination of Executive's employment (regardless of reason), Executive shall be",
+          "terms": null
+        },
+        "return_destruction": {
+          "excerpt": "and other equitable relief. 8. Return of Informatio n. The Receiving Party will return or destroy all tangible material embodying Confidential Information at any such time as the Disclosing Party may so request. Notwithstanding the foregoing, Receiving Party (x) shall not be obligated to delete copies of emails or instant messages located on back-up tapes and similar storage mediums containing Confidential Information, (y) may retain copies of Confidential Information (i) to the extent required by the laws, rules and regulations of any governmental agency or self-regulatory organization to which the Receiving Party (or its affiliates) are subject, including without limitation, FINRA and the Securities and Exchange Commission, and/or (ii) in accordance with Receiving Party's established internal compliance or document retention policies, and (z) may keep notes of what Confidential Information was provided for the sole purpose of any dispute that may arise under this Agreement; provided, however, that any Confidential Information retained and/or disclosed shall be subject to the terms and conditions of this Agreement. 9. Notice .",
+          "terms": null
+        },
+        "remedies": {
+          "excerpt": "such restriction shall be limited to the extent permitted by law. The remedy of injunctive relief herein set forth shall be in addition to, and not in lieu of, any other rights or remedies that the Company may have at law or in equity. (b) Executive may not assign or delegate any of his rights or duties under this Agreement without the express written consent of the Company. The Company will require any successor (whether direct or indirect by purchase, merger, consolidation or otherwise) to all or substantially all of the business and/or assets of the Company to expressly assume and agree to perform this Agreement in the same manner and to the same extent that the Company would be required to perform it if no such succession had taken place. As used in this Agreement, the \"Company\" shall mean the Company as hereinbefore defined and any successor to its business and/or assets as aforesaid which executes and delivers the agreement provided for in this subsection (b) or which otherwise becomes bound by all of the terms and provisions of this Agreement by operation of law.",
+          "terms": null
+        },
+        "governing_law": {
+          "excerpt": "ll monies paid by Company in consideration for my signing this Release. C 2 10. Governing Law and Interpretation . This Release shall be governed by and construed in accordance with the laws of the State of New York without regard to its conflict of laws provisions. If any portion of this Release is declared to be unenforceable by a court of competent jurisdiction in any action in which I participate or join, I agree that all consideration paid to me under the Employment Agreement shall be offset against any monies that I may receive in connection with any such action. 11. Entire Agreement . I acknowledge that I have not relied on any representations, promises, or agreements of any kind made to me in connection with my decision to sign this Release, except for those set forth in the Employment Agreement. 12. Amendment . This Release may not be amended except by a written agreement signed by both parties which specifically refers to this Release. 13. Right to Revoke . I understand that I have the right to revoke this Release at any time during the seven (7) day period following the date on which I first sign the Release. If I want to revoke, I must make a revocation in writing which",
+          "terms": null
+        },
+        "non_solicit": {
+          "excerpt": "e is not a party to or bound by any employment agreement, noncompete agreement, non-solicitation agreement, covenants agreement, or confidentiality agreement with any other person or entity, (iii) Executive shall not use any confidential information or trade secrets of any third party in connection with the performance of Executive's duties hereunder and (iv) this Agreement constitutes the valid and binding obligation of Executive, enforceable against Executive in accordance with its terms. Executive hereby acknowledges and represents that Executive has had the opportunity to consult with independent legal counsel regarding Executive's rights and obligations under this Agreement and that Executive fully understands the terms and conditions contained herein. 11. Dispute Resolution . (a) In the event of a breach or anticipated breach of the Agreement by either Party, the non-breaching Party shall inform the breaching Party by letter of the suspected or anticipated breach. The breaching Party shall have ten (10) days to cure said breach, if curable. In the event the breach has not been cured within ten (10) days, if curable, then, except as otherwise provided in Section 13(a) , the no",
+          "terms": null
+        }
+      }
+    }
+  ]
+}

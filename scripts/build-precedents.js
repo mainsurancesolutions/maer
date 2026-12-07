@@ -1,375 +1,354 @@
-// ContractsCompare Precedent Library Builder — CURATED approach.
-// Deal sizes are provided manually (verified); the script's job is to locate
-// each target's merger-agreement exhibit on EDGAR and extract clause text.
+// ContractsCompare Precedent Library — STAGING ingest (schema v2, family-aware).
+//
+// This tool ONLY writes to precedents/staging/. It NEVER writes precedents/index.json
+// — promotion from staging to the live library is a separate, human-reviewed step.
+//
+// Sources: public SEC EDGAR filings only (full-text search + Archives). Every HTTP
+// request carries the research User-Agent and the whole run is throttled to stay
+// well under SEC's rate limit (<=5 requests/second). Terms are never guessed:
+// structured fields are left null unless the filing states them explicitly.
+//
+// Usage:
+//   node scripts/build-precedents.js            # pilot: up to 10 leases + 10 NDAs
+//   node scripts/build-precedents.js --family commercial_lease --max 10
+//   node scripts/build-precedents.js --family nda --max 5
+//
 const https = require('https')
 const fs = require('fs')
 const path = require('path')
+const engine = require('../lib/precedents')
 
-const CURATED_DEALS = [
-  // Healthcare
-  {company: "Checkmate Pharmaceuticals", cik: "1651431", year: 2022, size_mm: 250, buyer: "Regeneron", industry: "Healthcare"},
-  {company: "Turning Point Therapeutics", cik: "1679363", year: 2022, size_mm: 4100, buyer: "Bristol Myers Squibb", industry: "Healthcare"},
-  {company: "Invacare Corporation", cik: "742112", year: 2023, size_mm: 265, buyer: "Investor Group", industry: "Healthcare"},
+const USER_AGENT = 'ContractsCompare research kirk@rwpolicy.com'
+const STAGING_DIR = path.join(__dirname, '..', 'precedents', 'staging')
+const INDEX_PATH = path.join(__dirname, '..', 'precedents', 'index.json')
+const DATE_START = '2019-01-01'
+const DATE_END = '2024-12-31'
+const REQUEST_SPACING_MS = 250 // ~4 req/s, safely under the 5/s cap
+const MAX_CANDIDATES_PER_FAMILY = 36 // bound total fetches
 
-  // Financial Services
-  {company: "Home Point Capital", cik: "1830197", year: 2023, size_mm: 324, buyer: "Mr. Cooper Group", industry: "Financial Services"},
-  {company: "Investors Bancorp", cik: "1281761", year: 2022, size_mm: 1400, buyer: "Citizens Financial", industry: "Financial Services"},
-
-  // Technology
-  {company: "Veoneer", cik: "1733186", year: 2022, size_mm: 3800, buyer: "Qualcomm", industry: "Technology"},
-  {company: "Cvent Holding", cik: "1539830", year: 2023, size_mm: 4600, buyer: "Blackstone", industry: "Technology"},
-
-  // Energy
-  {company: "Roan Resources", cik: "1326428", year: 2019, size_mm: 508, buyer: "Citizen Energy", industry: "Energy"},
-  {company: "Bonanza Creek Energy", cik: "1408675", year: 2021, size_mm: 375, buyer: "Civitas Resources", industry: "Energy"},
-
-  // Real Estate
-  {company: "Cole Credit Property Trust III", cik: "1498547", year: 2021, size_mm: 270, buyer: "CIM Real Estate", industry: "Real Estate"},
-
-  // Manufacturing
-  {company: "Thermon Group Holdings", cik: "1472501", year: 2022, size_mm: 280, buyer: "Investor Group", industry: "Manufacturing"},
-
-  // Consumer
-  {company: "Primo Water Corporation", cik: "1286043", year: 2021, size_mm: 350, buyer: "BlueTriton", industry: "Consumer"},
-
-  // Media/Telecom
-  {company: "Vonage Holdings", cik: "1282266", year: 2022, size_mm: 6200, buyer: "Ericsson", industry: "Media/Telecom"},
-
-  // Additional deals verified in-range from filing evidence (SC TO-T candidates)
-  {company: "Stemline Therapeutics", cik: "1264587", year: 2020, size_mm: 677, buyer: "Menarini Group", industry: "Healthcare"},
-  {company: "Ruth's Hospitality Group", cik: "1324272", year: 2023, size_mm: 715, buyer: "Darden Restaurants", industry: "Consumer"},
-]
-
-const CLAUSE_PATTERNS = {
-  // Regex tolerates the quote style (straight/smart), spaces the HTML introduces
-  // around the quoted term, and "means"/"shall mean"; targets the (Company)
-  // definition and excludes "Parent Material Adverse Effect".
-  MAE: [
-    /["“]\s*(?:Company )?Material Adverse Effect\s*["”]\s+(?:means|shall mean)/i,
-    /(?:Company )?Material Adverse Effect\s+(?:means|shall mean)\s+any/i
-  ],
-  indemnification: [
-    'shall not exceed',
-    'Indemnification Cap',
-    'maximum aggregate liability',
-    'aggregate liability of the Seller',
-    'liability of Seller shall not exceed'
-  ],
-  termination_fee: [
-    'Company Termination Fee" means',
-    'Parent Termination Fee" means',
-    'Termination Fee" means',
-    'termination fee equal to',
-    'termination fee of $'
-  ],
-  closing_conditions: [
-    'Conditions to the Obligations of Each Party',
-    'Conditions to the Obligation of Parent',
-    'Conditions to Closing',
-    'Additional Conditions to the Obligations'
-  ],
-  non_compete: [
-    'shall not, directly or indirectly, engage',
-    'non-competition covenant',
-    'Restricted Period',
-    'Noncompetition; Nonsolicitation'
-  ],
-  purchase_price_adjustment: [
-    'Closing Working Capital',
-    'Working Capital Target',
-    'Working Capital Adjustment',
-    'Post-Closing Adjustment'
-  ],
-  reps_warranties: [
-    'REPRESENTATIONS AND WARRANTIES OF THE COMPANY',
-    'Representations and Warranties of the Company',
-    'Company represents and warrants to Parent'
-  ]
+// ── Family ingest configuration ──────────────────────────────────────────────
+function markerCount(text, markers) {
+  const l = text.toLowerCase()
+  return markers.reduce((n, m) => n + (l.includes(m) ? 1 : 0), 0)
 }
 
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)) }
-
-function decodeHtmlEntities(text) {
-  return text
-    .replace(/&#8220;|&#147;|&ldquo;/g, '"')
-    .replace(/&#8221;|&#148;|&rdquo;/g, '"')
-    .replace(/&#8216;|&lsquo;/g, "'")
-    .replace(/&#8217;|&rsquo;/g, "'")
-    .replace(/&#160;|&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&#(\d+);/g, (match, dec) => String.fromCharCode(dec))
-    .replace(/&[a-z]+;/g, ' ')
-}
-
-// Find where the operative agreement starts (skip cover page + table of contents).
-function findBodyStart(text) {
-  let markers = [
-    'NOW, THEREFORE, in consideration of',
-    'NOW THEREFORE, in consideration of',
-    'WITNESSETH:',
-    'W I T N E S S E T H',
-    'RECITALS',
-    'The parties agree as follows',
-    'ARTICLE I\nDEFINITIONS',
-    'ARTICLE I\r\nDEFINITIONS',
-    'Section 1.1'
-  ]
-  let searchFrom = Math.floor(text.length * 0.05)
-  let bestIdx = Math.floor(text.length * 0.4)
-  for(let marker of markers) {
-    let idx = text.indexOf(marker, searchFrom)
-    if(idx !== -1 && idx < bestIdx) bestIdx = idx
-  }
-  return bestIdx
-}
-
-function extractClause(text, patterns, windowSize = 2000) {
-  let clean = text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
-  let body = clean.substring(findBodyStart(clean))
-  for(let pattern of patterns) {
-    let idx
-    if(pattern instanceof RegExp) {
-      let m = pattern.exec(body)
-      idx = m ? m.index : -1
-    } else {
-      idx = body.toLowerCase().indexOf(pattern.toLowerCase())
+const FAMILY_CONFIG = {
+  commercial_lease: {
+    queries: ['"Lease Agreement"', '"Office Lease"', '"Agreement of Lease"', '"Deed of Lease"'],
+    exhibitRe: /^EX-10/i,
+    labelNoun: 'Commercial lease',
+    // Must look like a real lease (Landlord/Tenant/Premises/Rent), not a mention.
+    gate(text) {
+      const hits = markerCount(text, ['landlord', 'tenant', 'premises', 'base rent',
+        'minimum rent', 'term of this lease', 'demised'])
+      if (hits < 3) return { ok: false, reason: 'not a lease (only ' + hits + ' markers)' }
+      if (text.length < 3000) return { ok: false, reason: 'too short (' + text.length + ' chars)' }
+      return { ok: true }
     }
-    if(idx === -1) continue
-    let start = Math.max(0, idx - 50)
-    let end = Math.min(body.length, idx + windowSize)
-    let excerpt = body.substring(start, end).trim()
-    let lastPeriod = excerpt.lastIndexOf('. ')
-    if(lastPeriod > windowSize / 2) excerpt = excerpt.substring(0, lastPeriod + 1)
-    // TOC/index guard: real operative language is long-form
-    if(excerpt.length < 200) continue
-    return excerpt.substring(0, 1500)
+  },
+  nda: {
+    queries: ['"Mutual Non-Disclosure Agreement"', '"Non-Disclosure Agreement"',
+      '"Confidentiality Agreement"', '"Mutual Confidentiality Agreement"'],
+    exhibitRe: /^EX-(10|99|2)/i,
+    labelNoun: 'Confidentiality agreement',
+    gate(text) {
+      const l = text.toLowerCase()
+      if (!l.includes('confidential information'))
+        return { ok: false, reason: 'no "confidential information"' }
+      const party = ['receiving party', 'disclosing party', 'recipient', 'the parties']
+        .some(p => l.includes(p))
+      if (!party) return { ok: false, reason: 'no disclosing/receiving party structure' }
+      // Reject investor decks / press releases that merely mention an NDA.
+      if (text.length < 1800) return { ok: false, reason: 'too short (' + text.length + ' chars)' }
+      // Reject full merger agreements (huge) that only contain a confidentiality section.
+      if (l.includes('agreement and plan of merger') && text.length > 120000)
+        return { ok: false, reason: 'merger agreement, not a standalone NDA' }
+      return { ok: true }
+    }
   }
-  return null
 }
+
+// ── HTTP (polite, throttled, retrying) ───────────────────────────────────────
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)) }
 
 function rawFetch(url) {
   return new Promise((resolve, reject) => {
     https.get(url, {
-      headers: {
-        'User-Agent': 'ContractsCompare Research kirk@contractscompare.com',
-        'Accept': '*/*'
-      },
-      timeout: 25000
+      headers: { 'User-Agent': USER_AGENT, 'Accept': '*/*',
+        'Accept-Encoding': 'identity' },
+      timeout: 30000
     }, (res) => {
-      if(res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
         return rawFetch(res.headers.location).then(resolve).catch(reject)
       }
-      if(res.statusCode !== 200) { res.resume(); return resolve({ __status: res.statusCode }) }
+      if (res.statusCode !== 200) { res.resume(); return resolve({ __status: res.statusCode }) }
       let data = ''
-      res.on('data', chunk => data += chunk)
-      res.on('end', () => { try { resolve(JSON.parse(data)) } catch(e) { resolve(data) } })
-    }).on('error', reject).on('timeout', function() { this.destroy(); reject(new Error('timeout')) })
+      res.on('data', c => data += c)
+      res.on('end', () => { try { resolve(JSON.parse(data)) } catch (e) { resolve(data) } })
+    }).on('error', reject).on('timeout', function () { this.destroy(); reject(new Error('timeout')) })
   })
 }
 
-// Polite fetch: global ~300ms spacing between SEC requests + retry on 503.
 let _lastReq = 0
+let _rateLimitHits = 0
 async function fetchUrl(url) {
-  for(let attempt = 0; attempt < 3; attempt++) {
-    let wait = Math.max(0, _lastReq + 300 - Date.now())
-    if(wait) await sleep(wait)
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const wait = Math.max(0, _lastReq + REQUEST_SPACING_MS - Date.now())
+    if (wait) await sleep(wait)
     _lastReq = Date.now()
     let r
     try { r = await rawFetch(url) }
-    catch(e) { if(attempt < 2) { await sleep(1000); continue } throw e }
-    if(r && r.__status === 503) { await sleep(1500 * (attempt + 1)); continue }
+    catch (e) { if (attempt < 2) { await sleep(1000); continue } return { __error: e.message } }
+    if (r && (r.__status === 503 || r.__status === 429)) {
+      _rateLimitHits++
+      await sleep(1500 * (attempt + 1)); continue
+    }
     return r
   }
   return { __status: 503 }
 }
 
-// Normalize a company name for loose matching (drops "(CIK ...)", punctuation, case).
-function normName(s) {
-  return (s || '').toLowerCase().replace(/\(cik[^)]*\)/i, '').replace(/[^a-z0-9]/g, '')
+// ── HTML -> text ─────────────────────────────────────────────────────────────
+function decodeEntities(t) {
+  return t
+    .replace(/&#8220;|&#147;|&ldquo;/g, '"').replace(/&#8221;|&#148;|&rdquo;/g, '"')
+    .replace(/&#8216;|&lsquo;/g, "'").replace(/&#8217;|&rsquo;/g, "'")
+    .replace(/&#160;|&nbsp;/g, ' ').replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&#(\d+);/g, (m, d) => String.fromCharCode(parseInt(d, 10)))
+    .replace(/&[a-z]+;/g, ' ')
+}
+function htmlToText(html) {
+  return decodeEntities(String(html)
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
 }
 
-// Look up the correct CIK for a company by name via EDGAR full-text search.
-// Returns { cik, name } from the first filing whose filer name matches, else null.
-async function lookupCIK(companyName) {
-  let q = encodeURIComponent('"' + companyName + '"')
-  let url = `https://efts.sec.gov/LATEST/search-index?q=${q}&forms=SC+TO-T,DEFM14A,8-K`
-  let r
-  try { r = await fetchUrl(url) } catch(e) { return null }
-  let hits = (r && r.hits && r.hits.hits) || []
-  let target = normName(companyName)
-  let key = target.slice(0, 12)
-  for(let h of hits) {
-    let names = h._source.display_names || []
-    let ciks = h._source.ciks || []
-    for(let i = 0; i < names.length; i++) {
-      let nm = normName(names[i])
-      if(nm.startsWith(key) || nm.includes(key)) {
-        return { cik: ciks[i], name: names[i].replace(/\s*\(cik[^)]*\)/i, '').trim() }
-      }
-    }
+// Locate a clause of `clauseType` within cleaned text using the family's signal
+// phrases (highest-weight phrase first). Returns an excerpt (<=1200) or null.
+function extractClauseExcerpt(cleanText, family, clauseType) {
+  const signals = (engine.SIGNALS_BY_FAMILY[family] || {})[clauseType] || []
+  const phrases = signals.slice().sort((a, b) => b[1] - a[1]).map(x => x[0])
+  const lower = cleanText.toLowerCase()
+  for (const p of phrases) {
+    const idx = lower.indexOf(p)
+    if (idx === -1) continue
+    const start = Math.max(0, idx - 80)
+    const end = Math.min(cleanText.length, idx + 1400)
+    let ex = cleanText.substring(start, end).trim()
+    const lastPeriod = ex.lastIndexOf('. ')
+    if (lastPeriod > 400) ex = ex.substring(0, lastPeriod + 1)
+    if (ex.length < 200) continue
+    return ex.substring(0, 1200)
   }
   return null
 }
 
-// Locate the merger-agreement exhibit via ONE full-text-search query scoped to
-// the target's CIK. Returns the EX-2.x document URL, or null (e.g. tender offers,
-// where the agreement is filed under the acquirer's CIK instead).
-async function findAgreement(cik10, dealYear) {
-  let url = `https://efts.sec.gov/LATEST/search-index?q=%22Agreement+and+Plan+of+Merger%22&ciks=${cik10}&forms=8-K,DEFM14A,SC+TO-T`
-  let r
-  try { r = await fetchUrl(url) } catch(e) { return null }
-  let hits = (r && r.hits && r.hits.hits) || []
-  let exRe = /ex[-_]?0?2[._d-]?\d*\.htm$/i
-  let best = null, bestScore = -1
-  for(let h of hits) {
-    let fn = (h._id.split(':')[1] || '')
-    let ft = (h._source.file_type || '')
-    let isEx2 = /^EX-2/i.test(ft) || exRe.test(fn)
-    if(!isEx2) continue
-    // year-constrained: only agreements filed within ±1 year of the deal
-    if(dealYear) {
-      let fy = parseInt((h._source.file_date || '').slice(0, 4))
-      if(fy && Math.abs(fy - dealYear) > 1) continue
+// ── EDGAR full-text search ───────────────────────────────────────────────────
+async function searchCandidates(family) {
+  const cfg = FAMILY_CONFIG[family]
+  const seen = new Set()
+  const candidates = []
+  for (const q of cfg.queries) {
+    for (const from of [0, 10, 20]) {
+      if (candidates.length >= MAX_CANDIDATES_PER_FAMILY) break
+      const url = 'https://efts.sec.gov/LATEST/search-index?q=' + encodeURIComponent(q) +
+        '&forms=10-K,10-Q,8-K,S-1,S-4,S-11' +
+        '&dateRange=custom&startdt=' + DATE_START + '&enddt=' + DATE_END +
+        '&from=' + from
+      const r = await fetchUrl(url)
+      const hits = (r && r.hits && r.hits.hits) || []
+      if (!hits.length) break
+      for (const h of hits) {
+        const src = h._source || {}
+        const fileType = src.file_type || ''
+        if (!cfg.exhibitRe.test(fileType)) continue
+        if (seen.has(h._id)) continue
+        seen.add(h._id)
+        const adsh = (h._id.split(':')[0] || '')
+        const fn = h._id.split(':')[1] || ''
+        const cik = (src.ciks && src.ciks[0]) || ''
+        const cikNum = parseInt(cik, 10)
+        if (!cikNum || !fn) continue
+        candidates.push({
+          id: h._id,
+          url: 'https://www.sec.gov/Archives/edgar/data/' + cikNum + '/' +
+            adsh.replace(/-/g, '') + '/' + fn,
+          fileType,
+          form: Array.isArray(src.root_forms) ? src.root_forms[0] : (src.form || null),
+          fileDate: src.file_date || null,
+          filer: ((src.display_names || [])[0] || '').replace(/\s*\(CIK[^)]*\)\s*$/i, '').trim(),
+          cik: cikNum, query: q
+        })
+        if (candidates.length >= MAX_CANDIDATES_PER_FAMILY) break
+      }
     }
-    // prefer EX-2.1 exactly, then larger file
-    let score = (/^EX-2\.1$/i.test(ft) || /ex[-_]?0?2[._d-]?0?1\.htm$/i.test(fn) ? 1e12 : 0) + (parseInt(h._source.size) || 0)
-    if(score > bestScore) { bestScore = score; best = h }
   }
-  if(!best) return null
-  let adsh = best._id.split(':')[0].replace(/-/g, '')
-  let fn = best._id.split(':')[1]
-  let cikNum = parseInt(cik10).toString()
-  return {
-    url: `https://www.sec.gov/Archives/edgar/data/${cikNum}/${adsh}/${fn}`,
-    form: best._source.form
-  }
+  return candidates
 }
 
-async function processDeal(deal) {
-  let log = { company: deal.company, providedCik: deal.cik, cikUsed: deal.cik,
-    cikCorrected: null, cikVerified: false, entityName: null,
-    filingFound: false, form: null, clauseCount: 0, errors: [] }
+function slug(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24)
+}
 
-  // 0. Look up the correct CIK by company name; override the provided one on match.
-  let looked = null
-  try { looked = await lookupCIK(deal.company) } catch(e) {}
-  let cik = deal.cik
-  let nameMatchedViaLookup = false
-  if(looked && looked.cik) {
-    cik = looked.cik
-    nameMatchedViaLookup = true
-    if(looked.cik.replace(/^0+/, '') !== deal.cik.replace(/^0+/, '')) {
-      log.cikCorrected = `${deal.cik} -> ${looked.cik}`
+// ── Ingest one family into staging ───────────────────────────────────────────
+async function ingestFamily(family, maxRecords) {
+  const cfg = FAMILY_CONFIG[family]
+  const taxonomy = engine.taxonomyFor(family)
+  const stats = {
+    family, candidates: 0, fetched: 0, accepted: 0, rejected: 0,
+    rejections: {}, fetchErrors: 0, parseFailures: 0,
+    clauseCounts: Object.fromEntries(taxonomy.map(t => [t, 0])),
+    clausesPerRecord: []
+  }
+  const records = []
+  const idSeen = new Set()
+
+  console.log('\n=== Ingesting family: ' + family + ' (target up to ' + maxRecords + ') ===')
+  const candidates = await searchCandidates(family)
+  stats.candidates = candidates.length
+  console.log('  candidate exhibits found: ' + candidates.length)
+
+  for (const c of candidates) {
+    if (records.length >= maxRecords) break
+    stats.fetched++
+    const doc = await fetchUrl(c.url)
+    if (doc && doc.__error) { stats.fetchErrors++; continue }
+    if (doc && doc.__status) { if (doc.__status === 503 || doc.__status === 429) stats.fetchErrors++; continue }
+    if (typeof doc !== 'string' || doc.length < 1000) { stats.parseFailures++; continue }
+
+    const text = htmlToText(doc)
+    if (!text || text.length < 800) { stats.parseFailures++; continue }
+
+    const gate = cfg.gate(text)
+    if (!gate.ok) {
+      stats.rejected++
+      stats.rejections[gate.reason] = (stats.rejections[gate.reason] || 0) + 1
+      continue
     }
-  } else {
-    log.errors.push('name lookup found no match; using provided CIK ' + deal.cik)
-  }
-  log.cikUsed = cik
-  let cik10 = cik.padStart(10, '0')
 
-  // 1. Verify CIK via submissions API
-  let sub
-  try { sub = await fetchUrl(`https://data.sec.gov/submissions/CIK${cik10}.json`) }
-  catch(e) { log.errors.push('submissions fetch failed: ' + e.message); return { log, deal: null } }
-  if(!sub || !sub.filings || !sub.filings.recent) {
-    log.errors.push('no submissions data (CIK may be wrong)')
-    return { log, deal: null }
-  }
-  log.cikVerified = true
-  log.entityName = sub.name
+    // Extract clauses by this family's taxonomy.
+    const clauses = {}
+    for (const clauseType of taxonomy) {
+      const ex = extractClauseExcerpt(text, family, clauseType)
+      if (!ex) continue
+      const clause = { excerpt: ex, terms: null }
+      // M&A indemnity terms extraction wired in (not used by lease/NDA, but ready).
+      if (family === 'ma' && clauseType === 'indemnification') {
+        const terms = engine.extractIndemnityTerms(ex)
+        clause.terms = engine.hasAnyTerm(terms) ? terms : null
+      }
+      clauses[clauseType] = clause
+      stats.clauseCounts[clauseType]++
+    }
+    const clauseKeys = Object.keys(clauses)
+    if (!clauseKeys.length) {
+      stats.rejected++
+      stats.rejections['no clauses extracted'] = (stats.rejections['no clauses extracted'] || 0) + 1
+      continue
+    }
 
-  // Name-match guard. lookupCIK already matched the filing-time name (handles
-  // post-acquisition renames like Veoneer->Arriver). Only guard on the current
-  // entity name when we fell back to the provided CIK.
-  if(!nameMatchedViaLookup) {
-    let a = normName(deal.company), b = normName(sub.name)
-    if(!(b.includes(a.slice(0, 10)) || a.includes(b.slice(0, 10)))) {
-      log.errors.push(`name mismatch: expected "${deal.company}" but CIK ${cik} is "${sub.name}" — skipping`)
-      return { log, deal: null }
+    const year = c.fileDate ? parseInt(c.fileDate.slice(0, 4), 10) : null
+    let id = family.replace('commercial_', '') + '-' + slug(c.filer || c.cik) + '-' + (year || 'x')
+    let n = 2
+    let base = id
+    while (idSeen.has(id)) { id = base + '-' + n; n++ }
+    idSeen.add(id)
+
+    records.push({
+      id,
+      label: cfg.labelNoun + (year ? ', ' + year : '') + (c.filer ? ' (' + c.filer + ')' : ''),
+      contract_family: family,
+      company: c.filer || null,
+      buyer: null,
+      year,
+      industry: null,
+      deal_size_mm: null,
+      deal_type: null,
+      has_rwi: null,
+      source_url: c.url,
+      source_form: c.fileType || c.form || null,
+      filing_date: c.fileDate,
+      source_type: 'SEC EDGAR',
+      license: 'SEC EDGAR public filing (public record)',
+      reviewed: false,
+      clauses
+    })
+    stats.accepted++
+    stats.clausesPerRecord.push(clauseKeys.length)
+    console.log('  + accepted ' + id + ' [' + clauseKeys.join(', ') + ']')
+  }
+
+  // Write to staging ONLY (guarded).
+  const outPath = path.join(STAGING_DIR, family + '.staging.json')
+  writeStagingOnly(outPath, {
+    contract_family: family,
+    schema: 'v2',
+    source: 'SEC EDGAR public filings',
+    generated_note: 'STAGING — reviewed:false, not promoted to index.json',
+    record_count: records.length,
+    deals: records
+  })
+  console.log('  wrote ' + records.length + ' record(s) -> ' +
+    path.relative(path.join(__dirname, '..'), outPath))
+  return { stats, records }
+}
+
+// Hard guard: refuse to write anywhere except under precedents/staging/, and never
+// to index.json.
+function writeStagingOnly(filePath, obj) {
+  const resolved = path.resolve(filePath)
+  if (resolved === path.resolve(INDEX_PATH))
+    throw new Error('refusing to write index.json from the staging ingest')
+  if (!resolved.startsWith(path.resolve(STAGING_DIR) + path.sep))
+    throw new Error('refusing to write outside precedents/staging/: ' + resolved)
+  fs.mkdirSync(path.dirname(resolved), { recursive: true })
+  fs.writeFileSync(resolved, JSON.stringify(obj, null, 2) + '\n')
+}
+
+function printReport(results) {
+  console.log('\n======================= PILOT YIELD REPORT =======================')
+  for (const { stats } of results) {
+    console.log('\nFamily: ' + stats.family)
+    console.log('  candidate exhibits found : ' + stats.candidates)
+    console.log('  documents fetched        : ' + stats.fetched)
+    console.log('  accepted (usable docs)   : ' + stats.accepted)
+    console.log('  rejected by content gate : ' + stats.rejected)
+    console.log('  fetch errors / rate-limit: ' + stats.fetchErrors)
+    console.log('  parse failures           : ' + stats.parseFailures)
+    const usableClauses = Object.entries(stats.clauseCounts).filter(([, n]) => n > 0)
+    console.log('  usable clauses by type   : ' +
+      (usableClauses.length ? usableClauses.map(([t, n]) => t + '=' + n).join(', ') : '(none)'))
+    const totalClauses = Object.values(stats.clauseCounts).reduce((a, b) => a + b, 0)
+    console.log('  total clause excerpts    : ' + totalClauses)
+    if (Object.keys(stats.rejections).length) {
+      console.log('  rejection reasons:')
+      for (const [r, n] of Object.entries(stats.rejections)) console.log('    - ' + r + ': ' + n)
     }
   }
-
-  // 2. Locate the merger-agreement EX-2.x exhibit via one CIK-scoped FTS query
-  let found
-  try { found = await findAgreement(cik10, deal.year) } catch(e) { log.errors.push('agreement search failed: ' + e.message); return { log, deal: null } }
-  if(!found) {
-    log.errors.push('no EX-2.x agreement filed under this CIK (e.g. tender offer / non-merger)')
-    return { log, deal: null }
-  }
-  log.filingFound = true
-  log.form = found.form
-  let exhibitUrl = found.url
-  let usedForm = found.form
-
-  // 3. Fetch the exhibit and extract clauses
-  let doc
-  try { doc = await fetchUrl(exhibitUrl) } catch(e) { log.errors.push('exhibit fetch failed: ' + e.message); return { log, deal: null } }
-  if(typeof doc !== 'string' || doc.length < 5000) {
-    log.errors.push('exhibit too short or missing')
-    return { log, deal: null }
-  }
-
-  let decoded = decodeHtmlEntities(doc)
-  let clauses = {}
-  for(let [clauseType, patterns] of Object.entries(CLAUSE_PATTERNS)) {
-    let extracted = extractClause(decoded, patterns)
-    if(extracted) clauses[clauseType] = extracted
-  }
-  log.clauseCount = Object.keys(clauses).length
-
-  let record = {
-    company: deal.company,
-    buyer: deal.buyer,
-    cik: cik,
-    entity_name: sub.name,
-    year: deal.year,
-    industry: deal.industry,
-    deal_size_mm: deal.size_mm,
-    form: usedForm,
-    source_url: exhibitUrl,
-    clauses: clauses
-  }
-  return { log, deal: record }
+  console.log('\n  global rate-limit backoffs: ' + _rateLimitHits)
+  console.log('==================================================================')
 }
 
 async function main() {
-  console.log('ContractsCompare Precedent Library Builder (curated)')
-  console.log('====================================================')
-  let test = process.argv.includes('--test')
-  let list = test ? CURATED_DEALS.slice(0, 3) : CURATED_DEALS
-  console.log(`Processing ${list.length} deal(s)${test ? ' [--test]' : ''}\n`)
+  const argv = process.argv.slice(2)
+  const famArg = (argv.includes('--family') ? argv[argv.indexOf('--family') + 1] : null)
+  const maxArg = (argv.includes('--max') ? parseInt(argv[argv.indexOf('--max') + 1], 10) : null)
 
-  let deals = []
-  for(let d of list) {
-    console.log(`=== ${d.company} (CIK ${d.cik}, ${d.year}, $${d.size_mm}M, ${d.industry}) ===`)
-    let out
-    try { out = await processDeal(d) }
-    catch(e) { console.log('  FATAL: ' + e.message + '\n'); continue }
-    let L = out.log
-    console.log(`  CIK lookup: used ${L.cikUsed}${L.cikCorrected ? ' [corrected ' + L.cikCorrected + ']' : (L.cikUsed === L.providedCik ? ' (matches provided)' : '')}`)
-    console.log(`  CIK verified on EDGAR: ${L.cikVerified ? 'yes (' + (L.entityName || '') + ')' : 'NO'}`)
-    console.log(`  Filing found: ${L.filingFound ? 'yes — ' + L.form : 'no'}`)
-    console.log(`  Clauses extracted: ${L.clauseCount}${L.clauseCount ? ' [' + Object.keys(out.deal.clauses).join(', ') + ']' : ''}`)
-    if(L.errors.length) console.log('  Errors: ' + L.errors.join('; '))
-    if(out.deal) deals.push(out.deal)
-    console.log('')
-    await sleep(300)
-  }
+  const plan = famArg
+    ? [[famArg, maxArg || 10]]
+    : [['commercial_lease', 10], ['nda', 10]]
 
-  let output = {
-    version: '1.0',
-    last_updated: new Date().toISOString().slice(0, 10),
-    source: 'curated',
-    deal_count: deals.length,
-    deals: deals
+  console.log('ContractsCompare STAGING ingest (schema v2) — writes to precedents/staging/ only')
+  console.log('User-Agent: ' + USER_AGENT + ' | throttle: ~' + (1000 / REQUEST_SPACING_MS) + ' req/s')
+
+  const results = []
+  for (const [family, max] of plan) {
+    if (!FAMILY_CONFIG[family]) { console.log('  (skipping unknown family: ' + family + ')'); continue }
+    results.push(await ingestFamily(family, max))
   }
-  let outPath = path.join(__dirname, '..', 'precedents', 'index.json')
-  fs.writeFileSync(outPath, JSON.stringify(output, null, 2))
-  console.log('====================================================')
-  console.log(`Completed: ${deals.length}/${list.length} deals produced clause data`)
-  console.log(`Saved to ${outPath}`)
+  printReport(results)
 }
 
-main().catch(console.error)
+main().catch(e => { console.error('FATAL:', e.message); process.exit(1) })

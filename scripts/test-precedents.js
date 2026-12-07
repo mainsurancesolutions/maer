@@ -116,6 +116,76 @@ check('no-match context cites nothing', noneCtx.cited.length === 0, 'cited ' + n
 check('no-match context tells model there is no comparable clause',
   /no comparable clause|did not match any clause type/i.test(noneCtx.promptText))
 
+// ── 5. Contract families: taxonomy + detection + validation ─────────────────
+console.log('\nContract families:')
+check('three contract families defined',
+  engine.CONTRACT_FAMILIES.length === 3 &&
+  ['ma', 'commercial_lease', 'nda'].every(f => engine.CONTRACT_FAMILIES.includes(f)))
+check('lease taxonomy has the expected 8 clause types', engine.TAXONOMIES.commercial_lease.length === 8)
+check('nda taxonomy has the expected 9 clause types', engine.TAXONOMIES.nda.length === 9)
+
+const LEASE_RENT = 'Tenant shall pay Base Rent and Minimum Rent; the annual rent shall ' +
+  'increase based on the Consumer Price Index each year.'
+const LEASE_ASSIGN = 'Tenant shall not assign this Lease or sublease the Premises without ' +
+  'Landlord consent. Assignment and subletting are restricted.'
+const NDA_DEF = 'Confidential Information means any proprietary information disclosed by a ' +
+  'party. Confidential Information shall not include information that is publicly available.'
+const NDA_REMEDIES = 'The parties agree monetary damages are inadequate and that injunctive ' +
+  'relief and equitable relief are appropriate given the risk of irreparable harm.'
+check('lease rent clause detects rent_escalation',
+  engine.detectClauseTypes(LEASE_RENT, 'commercial_lease')[0] === 'rent_escalation',
+  engine.detectClauseTypes(LEASE_RENT, 'commercial_lease').join(','))
+check('lease assignment clause detects assignment_subletting',
+  engine.detectClauseTypes(LEASE_ASSIGN, 'commercial_lease')[0] === 'assignment_subletting',
+  engine.detectClauseTypes(LEASE_ASSIGN, 'commercial_lease').join(','))
+check('nda definition clause detects definition_confidential',
+  engine.detectClauseTypes(NDA_DEF, 'nda')[0] === 'definition_confidential',
+  engine.detectClauseTypes(NDA_DEF, 'nda').join(','))
+check('nda remedies clause detects remedies',
+  engine.detectClauseTypes(NDA_REMEDIES, 'nda')[0] === 'remedies',
+  engine.detectClauseTypes(NDA_REMEDIES, 'nda').join(','))
+check('M&A detection unchanged by default (no family arg)',
+  engine.detectClauseTypes(SAMPLES[3][1])[0] === 'mae')
+
+// Family-aware validation: a lease and an NDA staging record validate; a bad clause
+// key for the family is rejected; the real M&A index.json still validates.
+function staged(id, family, clauseKey){
+  return { id, label: id + ' label', contract_family: family,
+    source_url: 'https://www.sec.gov/x', source_form: 'EX-10.1',
+    filing_date: '2022-01-01', reviewed: false,
+    clauses: { [clauseKey]: { excerpt: 'Some operative clause text for testing.', terms: null } } }
+}
+check('a valid lease record validates',
+  engine.validateLibrary({ deals: [staged('lease-1', 'commercial_lease', 'rent_escalation')] }).ok)
+check('a valid NDA record validates',
+  engine.validateLibrary({ deals: [staged('nda-1', 'nda', 'definition_confidential')] }).ok)
+check('a clause key outside the family taxonomy is rejected',
+  !engine.validateLibrary({ deals: [staged('lease-bad', 'commercial_lease', 'mae')] }).ok)
+check('an unknown contract_family is rejected',
+  !engine.validateLibrary({ deals: [staged('x', 'franchise', 'rent_escalation')] }).ok)
+
+// ── 6. M&A indemnity terms extraction ───────────────────────────────────────
+console.log('\nIndemnity terms extraction (extractIndemnityTerms):')
+const INDEM = 'Subject to the limitations herein, the Sellers shall indemnify the Buyer for ' +
+  'Losses. The Sellers shall not be liable until the aggregate Losses exceed a deductible of ' +
+  '0.75% of the Purchase Price. The aggregate liability of the Sellers for indemnification ' +
+  'shall not exceed 10% of the Purchase Price. The representations shall survive for eighteen ' +
+  '(18) months after the Closing. An amount equal to 5% of the Purchase Price shall be held in ' +
+  'escrow. Nothing herein shall limit claims arising from fraud.'
+const T = engine.extractIndemnityTerms(INDEM)
+check('extracts cap_pct_of_price = 10', T.cap_pct_of_price === 10, 'got ' + T.cap_pct_of_price)
+check('extracts basket deductible 0.75%',
+  T.basket_type === 'deductible' && T.basket_pct_of_price === 0.75,
+  T.basket_type + '/' + T.basket_pct_of_price)
+check('extracts survival_months = 18', T.survival_months === 18, 'got ' + T.survival_months)
+check('extracts escrow_pct_of_price = 5', T.escrow_pct_of_price === 5, 'got ' + T.escrow_pct_of_price)
+check('extracts fraud_carveout = true', T.fraud_carveout === true, 'got ' + T.fraud_carveout)
+check('quotes a source sentence for each extracted value',
+  Object.keys(T.sources).length >= 4 && Object.values(T.sources).every(s => typeof s === 'string' && s.length > 0))
+const T0 = engine.extractIndemnityTerms('The Paying Agent will pay the Merger Consideration ' +
+  'to holders in exchange for their Certificates.')
+check('non-indemnity text yields no terms', engine.hasAnyTerm(T0) === false)
+
 // ── Summary ─────────────────────────────────────────────────────────────────
 console.log('\n' + passed + ' passed, ' + failed + ' failed')
 process.exit(failed === 0 ? 0 : 1)
