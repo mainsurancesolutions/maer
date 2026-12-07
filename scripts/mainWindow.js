@@ -395,7 +395,9 @@ async function runComparison(singleMode = false){
 	document.getElementById('sidebar').style.display = 'flex'
 	//Phase 2: reveal the AI Analysis toggle once a comparison is on screen
 	document.getElementById('ai-toggle-btn').style.display = 'inline-block'
-	document.getElementById('restart-btn').style.display = 'inline-block'
+	//Restart is now the clickable logo (no button); guard the legacy reference.
+	let _restartBtn = document.getElementById('restart-btn')
+	if(_restartBtn) _restartBtn.style.display = 'inline-block'
 	document.getElementById('save-session-btn').style.display = 'inline-block'
 	//Hide the upload instructions so only the documents show
 	let uploadInstructions = document.getElementById('upload-instructions')
@@ -693,21 +695,32 @@ document.getElementById('sidebar-collapse-btn').addEventListener('click', () => 
 	}
 })
 
-//Restart / new session button — reloads the page after confirmation
-document.getElementById('restart-btn').addEventListener('click', async () => {
-	let hasDocs = docs.some(d => d !== null)
-	if(hasDocs) {
-		let choice = confirm(
-			'Save your current session before starting over?\n\n' +
-			'Click OK to save first, or Cancel to discard and restart.')
-		if(choice) {
-			await saveSession()
-			setTimeout(() => window.location.reload(), 1000)
-			return
-		}
+//Restart / "Start over" — reloads the page. Triggered by clicking the logo (the
+//old Restart button has been removed; this remains the single restart function).
+//If a deal is loaded, confirm first; if nothing is loaded, restart immediately.
+function restartApp(){
+	let hasDeal = docs.some(d => d !== null)
+	if(hasDeal){
+		let ok = window.confirm(
+			'Start over? This clears the versions currently loaded. ' +
+			'Save your session first if you want to keep it.')
+		if(!ok) return // Cancel does nothing
 	}
 	window.location.reload()
-})
+}
+
+//The logo acts as Start over: click, or keyboard Enter/Space.
+;(function wireLogoRestart(){
+	let logo = document.getElementById('app-title')
+	if(!logo) return
+	logo.addEventListener('click', restartApp)
+	logo.addEventListener('keydown', (e) => {
+		if(e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){
+			e.preventDefault()
+			restartApp()
+		}
+	})
+})()
 
 //The image button that activates the input field to upload files
 let inputFileButtons = document.getElementsByClassName('file-button')
