@@ -700,7 +700,7 @@ TREND carefully:
 - Which party has made more concessions
 - Whether the current position is favorable or unfavorable
 - What leverage exists based on the negotiation history
-- What a realistic next position would be
+- What language the lawyer may wish to consider next
 
 Structure your response with EXACTLY these four headers:
 
@@ -714,11 +714,13 @@ If no history: why this clause matters for this position]
 
 **MARKET CONTEXT**
 [What is typical in comparable negotiations]
-When precedent clauses from real transactions are provided, reference them specifically by company name and year to ground your Market Context and Recommended Next Position in actual negotiated outcomes.
+When precedent clauses from real transactions are provided, reference them specifically by company name and year to ground your Market Context and Suggested Position in actual negotiated outcomes.
 
-**RECOMMENDED NEXT POSITION**
-[Actual contract language to propose next, no preamble,
-no asterisks, just the language itself]
+**SUGGESTED POSITION**
+[Lead with one sentence of rationale ending in a colon, then
+suggest language the lawyer may wish to consider — after the
+colon, give just the language itself, no asterisks and no
+further preamble.]
 
 Be direct. You are advising a sophisticated attorney.
 Under 500 words total.`

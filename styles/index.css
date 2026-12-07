@@ -1739,21 +1739,78 @@ p.ai-selected {
   }
 }
 
-/* ── "Print analysis" button in the AI side label ── */
+/* ── Prominent "Print analysis" button: own row above the tabs, left aligned ── */
 .print-analysis-btn {
-  float: right;
-  margin-left: 10px;
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  background: var(--navy);
+  color: var(--white);
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
   font-family: Arial, sans-serif;
-  background: none;
-  border: 1px solid var(--gray-light);
-  color: var(--navy);
-  border-radius: 4px;
-  padding: 2px 8px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.2s;
 }
-.print-analysis-btn:hover { border-color: var(--gold); }
+.print-analysis-btn:hover { background: var(--navy-light); }
+.print-analysis-btn svg { width: 14px; height: 14px; fill: currentColor; display: block; }
+
+/* ── Top-bar "Log in" text link (shown when logged out) ── */
+#login-link {
+  background: none;
+  border: none;
+  color: var(--white);
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 7px 6px;
+  margin-right: 2px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#login-link:hover { color: var(--gold); }
+
+/* ── In-modal tab switch line (bottom of Sign up / Log in tabs) ── */
+.auth-switch {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--text-mid);
+  text-align: center;
+}
+.auth-switch-link {
+  background: none;
+  border: none;
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 13px;
+  font-family: Arial, sans-serif;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+
+/* ── "Already have an account? Log in" under the AI sign-up card button ── */
+.ai-gate-login {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--gray-dark);
+  font-family: Arial, sans-serif;
+}
+.ai-gate-login button {
+  background: none;
+  border: none;
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 12px;
+  font-family: Arial, sans-serif;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
 
 /* ── Print options modal (Corporate Navy, like the auth modal) ── */
 #print-options-modal { position: fixed; inset: 0; z-index: 2100; }

@@ -52,6 +52,7 @@
         style="display:none">
         Re-Compare
       </button>
+      <button id="login-link" type="button">Log in</button>
       <div id="account-wrap">
         <button id="account-btn" class="nav-btn">Start free trial</button>
         <div id="account-menu" style="display:none">
@@ -165,6 +166,8 @@
                   signup needed.</p>
                   <button id="ai-signup-btn" class="ai-gate-btn">
                     Create free account</button>
+                  <p class="ai-gate-login">Already have an account?
+                    <button type="button" id="ai-login-link">Log in</button></p>
                 </div>
                 <!-- Trial ended -->
                 <div id="ai-welcome-expired" class="ai-gate-card" style="display:none">
@@ -280,6 +283,9 @@
         <div class="auth-error" id="su-error"></div>
         <div class="auth-msg" id="su-msg"></div>
         <button type="submit" class="auth-submit">Start my 30-day free trial</button>
+        <p class="auth-switch">Already have an account?
+          <button type="button" class="auth-switch-link"
+            data-switch="login">Log in</button></p>
       </form>
 
       <!-- Log in -->
@@ -294,6 +300,9 @@
         </label>
         <div class="auth-error" id="li-error"></div>
         <button type="submit" class="auth-submit">Log in</button>
+        <p class="auth-switch">New here?
+          <button type="button" class="auth-switch-link"
+            data-switch="signup">Start your free trial</button></p>
       </form>
 
       <!-- Forgot password -->

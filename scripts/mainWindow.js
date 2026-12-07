@@ -1297,8 +1297,10 @@ function displayAnalysis(analysisText, clauseText, sideUsed, preferredTabLabel =
     'WHAT THIS CLAUSE MEANS': 'Meaning',
     'NEGOTIATION ANALYSIS': window.singleDocMode ? 'Draft Review' : 'Negotiation',
     'MARKET CONTEXT': 'Market',
-    'RECOMMENDED NEXT POSITION': 'Next Position',
-    'SUGGESTED LANGUAGE': 'Next Position'
+    // The suggestion section — new header + legacy headers all map to one tab.
+    'SUGGESTED POSITION': 'Suggestion',
+    'RECOMMENDED NEXT POSITION': 'Suggestion',
+    'SUGGESTED LANGUAGE': 'Suggestion'
   }
 
   // Split by the bold headers Claude uses
@@ -1313,8 +1315,9 @@ function displayAnalysis(analysisText, clauseText, sideUsed, preferredTabLabel =
     let label = tabLabels[header] || header
     let paneHtml = ''
 
-    if(header === 'SUGGESTED LANGUAGE' ||
-       header === 'RECOMMENDED NEXT POSITION'){
+    if(header === 'SUGGESTED POSITION' ||
+       header === 'RECOMMENDED NEXT POSITION' ||
+       header === 'SUGGESTED LANGUAGE'){
       // Generate a visual redline diff between the original clause and the suggestion
       let diffed = htmldiff(
         '<span>' + clauseText + '</span>',
@@ -1342,11 +1345,15 @@ function displayAnalysis(analysisText, clauseText, sideUsed, preferredTabLabel =
   // Small label above the tabs stating which side this analysis is for. Built from
   // sideUsed (the side the request ran with), so it always matches the result shown.
   let sideUsedLabel = sideUsed === 'sellside' ? 'Sell-Side' : 'Buy-Side'
+  // Side label, then a prominent "Print analysis" button on its own row above the
+  // tabs (left aligned, primary navy with a small printer icon).
+  let printerSvg = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M6 9V3h12v6h-2V5H8v4H6zm13 2H5a2 2 0 0 0-2 2v6h4v2h10v-2h4v-6a2 2 ' +
+    '0 0 0-2-2zm-3 8H8v-4h8v4zm2-5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>'
   let analysisHtml = '<div class="ai-side-label">Analysis for: ' +
-    sideUsedLabel +
+    sideUsedLabel + '</div>' +
     '<button id="print-analysis-btn" class="print-analysis-btn" type="button">' +
-    'Print analysis</button>' +
-    '</div>'
+    printerSvg + '<span>Print analysis</span></button>'
 
   // Remember the full clause + mode so "Print analysis" can build a complete,
   // print-only document (the on-screen clause quote is truncated to 200 chars).
@@ -1853,14 +1860,17 @@ function showAiGate(forceCode){
 function updateAccountUI(){
   const btn = document.getElementById('account-btn')
   const menu = document.getElementById('account-menu')
+  const loginLink = document.getElementById('login-link')
   const u = window.authUser
   if(!btn) return
   if(!u){
     btn.innerText = 'Start free trial'
+    if(loginLink) loginLink.style.display = ''   // show "Log in" when logged out
     if(menu) menu.style.display = 'none'
     return
   }
   btn.innerText = 'My Account'
+  if(loginLink) loginLink.style.display = 'none' // hidden when logged in
   const emailEl = document.getElementById('account-email')
   const statusEl = document.getElementById('account-status')
   const usesEl = document.getElementById('account-uses')
@@ -1977,6 +1987,12 @@ function setAuthMsg(id, msg){
     })
   }
 
+  // Top-bar "Log in" text link → auth modal on the Log in tab.
+  const loginLink = document.getElementById('login-link')
+  if(loginLink) loginLink.addEventListener('click', (e) => {
+    e.stopPropagation(); openAuthModal('login')
+  })
+
   // Modal open/close
   const closeBtn = document.getElementById('auth-modal-close')
   if(closeBtn) closeBtn.addEventListener('click', closeAuthModal)
@@ -1985,9 +2001,15 @@ function setAuthMsg(id, msg){
   document.querySelectorAll('.auth-tab').forEach(t =>
     t.addEventListener('click', () => switchAuthTab(t.getAttribute('data-tab'))))
 
-  // AI welcome signup button
+  // In-modal switch links at the bottom of the Sign up / Log in tabs.
+  document.querySelectorAll('.auth-switch-link').forEach(l =>
+    l.addEventListener('click', () => switchAuthTab(l.getAttribute('data-switch'))))
+
+  // AI welcome signup button + "Already have an account? Log in" link
   const aiSignupBtn = document.getElementById('ai-signup-btn')
   if(aiSignupBtn) aiSignupBtn.addEventListener('click', () => openAuthModal('signup'))
+  const aiLoginLink = document.getElementById('ai-login-link')
+  if(aiLoginLink) aiLoginLink.addEventListener('click', () => openAuthModal('login'))
 
   // ── Sign up ──
   const signupForm = document.getElementById('auth-signup')
