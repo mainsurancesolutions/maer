@@ -921,6 +921,14 @@ body.drag-over #upload-zone {
 }
 
 /* ── Responsive ── */
+/* Keep the top-bar's right-hand controls compact on narrower windows (≈900–1150px)
+   so nothing wraps or overlaps — reduce spacing/padding rather than hiding items. */
+@media (max-width: 1150px) {
+  #top-bar { padding: 0 14px; }
+  #top-bar-right { gap: 6px; }
+  #top-bar-right .nav-btn { padding: 7px 10px; }
+}
+
 @media (max-width: 768px) {
   #top-bar-center { display: none; }
   .doc-block { min-width: 85vw; }
@@ -1768,16 +1776,33 @@ p.ai-selected {
 .print-analysis-btn:hover { background: var(--navy-light); }
 .print-analysis-btn svg { width: 12px; height: 12px; fill: currentColor; display: block; }
 
-/* ── Top-bar subtle "Help" link (opens the marketing Help page in a new tab) ── */
-#help-link {
+/* ── Top-bar round "?" Help icon (far right; opens the Help page in a new tab) ── */
+#help-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.35);
   color: rgba(255,255,255,0.6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: Arial, sans-serif;
   font-size: 13px;
+  font-weight: 700;
   text-decoration: none;
-  padding: 7px 6px;
-  margin-right: 2px;
+  line-height: 1;
 }
-#help-link:hover { color: var(--gold); }
+#help-icon:hover { color: var(--gold); border-color: var(--gold); }
+
+/* "Help" row inside the My Account dropdown */
+#account-menu .account-help {
+  display: block;
+  text-decoration: none;
+  color: var(--navy);
+  font-weight: 600;
+}
+#account-menu .account-help:hover { color: var(--gold); }
 
 /* ── Top-bar "Log in" text link (shown when logged out) ── */
 #login-link {
