@@ -12,19 +12,25 @@
   <div id="top-bar">
     <div id="top-bar-left">
       <span id="app-title">ContractsCompare</span>
-      <button id="restart-btn" class="nav-btn" style="display:none">
-        Restart
-      </button>
+      <div id="more-wrap">
+        <button id="more-btn" class="nav-btn" type="button"
+          aria-label="More actions" title="More">&#8943;</button>
+        <div id="more-group">
+          <button id="restart-btn" class="nav-btn" style="display:none">
+            Restart
+          </button>
+          <button id="def-button" class="nav-btn" style="display:none">
+            Definitions
+          </button>
+          <button id="print-button" class="nav-btn" disabled
+            title="Load a document first">
+            Print
+          </button>
+        </div>
+      </div>
       <button id="save-session-btn" class="nav-btn"
         style="display:none">
-        ↓ Save Session
-      </button>
-      <button id="def-button" class="nav-btn" style="display:none">
-        Definitions
-      </button>
-      <button id="print-button" class="nav-btn" disabled
-        title="Load a document first">
-        Print
+        <span class="btn-ico">&#8595;</span>Save Session
       </button>
     </div>
     <div id="top-bar-center">
@@ -36,10 +42,10 @@
     <div id="top-bar-right">
       <span id="patent-badge">Pat. No. US-11227107-B2</span>
       <button id="ai-toggle-btn" class="nav-btn ai-btn" style="display:none">
-        ⚡ AI Analysis
+        <span class="btn-ico">&#9889;</span>AI Analysis
       </button>
       <button id="add-button" class="nav-btn" style="display:none">
-        + Add Version
+        <span class="btn-ico">+</span>Add Version
       </button>
       <button id="single-doc-btn" class="nav-btn primary"
         style="display:none">

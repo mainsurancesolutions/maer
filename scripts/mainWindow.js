@@ -1879,11 +1879,13 @@ function updateAccountUI(){
   if(!btn) return
   if(!u){
     btn.innerText = 'Start free trial'
+    btn.classList.add('primary')                 // Primary style when logged out
     if(loginLink) loginLink.style.display = ''   // show "Log in" when logged out
     if(menu) menu.style.display = 'none'
     return
   }
   btn.innerText = 'My Account'
+  btn.classList.remove('primary')                // Secondary style when logged in
   if(loginLink) loginLink.style.display = 'none' // hidden when logged in
   const emailEl = document.getElementById('account-email')
   const statusEl = document.getElementById('account-status')
@@ -2467,4 +2469,25 @@ function closePrintOptions(){
     window.print()
   })
   updatePrintButton()
+})()
+// ── "More" overflow menu (Restart / Definitions / Print) ──
+// Below 1150px these collapse into a dropdown toggled by the ⋯ button. The buttons
+// keep their ids and handlers; only the container is restyled via CSS/this class.
+;(function wireMoreMenu(){
+  const moreBtn = document.getElementById('more-btn')
+  const moreGroup = document.getElementById('more-group')
+  if(!moreBtn || !moreGroup) return
+  moreBtn.addEventListener('click', (e) => {
+    e.stopPropagation()
+    moreGroup.classList.toggle('open')
+  })
+  // Close when clicking away, or after choosing an action inside it.
+  document.addEventListener('click', (e) => {
+    if(!moreGroup.classList.contains('open')) return
+    const wrap = document.getElementById('more-wrap')
+    if(wrap && !wrap.contains(e.target)) moreGroup.classList.remove('open')
+  })
+  moreGroup.addEventListener('click', (e) => {
+    if(e.target.closest('.nav-btn')) moreGroup.classList.remove('open')
+  })
 })()

@@ -42,12 +42,18 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
   padding: 0 24px;
   box-shadow: var(--shadow-md);
   z-index: 100;
   flex-shrink: 0;
 }
 
+/* ──────────────────────────────────────────────────────────────────────────
+   UNIFIED TOP-TOOLBAR BUTTON SYSTEM
+   One height (36px), one font (14px/600 Arial), one radius (6px), no wrapping.
+   Three styles: Secondary (.nav-btn), Accent (.ai-btn), Primary (.primary).
+   ────────────────────────────────────────────────────────────────────────── */
 #top-bar-left {
   display: flex;
   align-items: center;
@@ -60,6 +66,7 @@ body {
   font-size: 20px;
   font-weight: 700;
   letter-spacing: 0.5px;
+  white-space: nowrap;
 }
 
 #top-bar-center {
@@ -67,53 +74,47 @@ body {
   align-items: center;
 }
 
-#side-toggle {
-  display: flex;
-  background: var(--navy-light);
-  border-radius: 20px;
-  padding: 3px;
-}
-
-.side-btn {
-  padding: 6px 20px;
-  border: none;
-  border-radius: 17px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-  background: transparent;
-  color: var(--gray-mid);
-}
-
-.side-btn.active {
-  background: var(--gold);
-  color: var(--navy);
-  font-weight: 600;
-}
-
 #top-bar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
-/* ── Buttons ── */
-.nav-btn {
-  padding: 7px 14px;
-  border-radius: var(--radius);
-  border: 1px solid rgba(255,255,255,0.2);
-  background: transparent;
-  color: var(--white);
-  font-size: 13px;
-  cursor: pointer;
-  transition: all 0.2s;
+/* Shared sizing for every bar control so they line up at exactly 36px. */
+.nav-btn,
+#side-toggle,
+.side-btn,
+#login-link,
+#help-icon,
+#more-btn {
+  height: 36px;
+  box-sizing: border-box;
+  border-radius: 6px;
   font-family: Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
+/* Icon inside a button: 14px glyph, 6px gap before the label. */
+.nav-btn { gap: 6px; }
+.btn-ico { font-size: 14px; line-height: 1; display: inline-flex; }
+
+/* Secondary (default) */
+.nav-btn {
+  padding: 0 14px;
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.06);
+  color: var(--white);
+  cursor: pointer;
+  transition: all 0.15s;
+}
 .nav-btn:hover {
-  background: rgba(255,255,255,0.1);
-  border-color: rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.14);
+  border-color: rgba(255,255,255,0.35);
 }
 
 /* Disabled nav buttons (e.g. Compare with only one version loaded) */
@@ -122,6 +123,18 @@ body {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* Primary (solid gold) — Compare, Re-Compare, Analyze Single Doc, Start free trial */
+.nav-btn.primary {
+  background: var(--gold);
+  color: var(--navy);
+  border-color: var(--gold);
+  font-weight: 700;
+}
+.nav-btn.primary:hover {
+  background: var(--gold-light);
+  border-color: var(--gold-light);
+}
 /* Keep the disabled Compare button its base gold on hover (no lighten) */
 .nav-btn.primary:disabled:hover,
 .nav-btn.primary.disabled:hover {
@@ -129,45 +142,43 @@ body {
   border-color: var(--gold);
 }
 
-.nav-btn.primary {
-  background: var(--gold);
-  color: var(--navy);
-  border-color: var(--gold);
-  font-weight: 600;
-}
-
-.nav-btn.primary:hover {
-  background: var(--gold-light);
-  border-color: var(--gold-light);
-}
-
 /* Pulse the Re-Compare button when it appears so it isn't missed */
 .nav-btn.primary#re-compare-button {
   animation: pulse-gold 1.5s ease-in-out 3;
 }
-
 @keyframes pulse-gold {
   0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0.6); }
   50% { box-shadow: 0 0 0 8px rgba(201,168,76,0); }
 }
 
-/* Restart + Definitions: subtle, secondary actions on the left of the nav */
-#restart-btn, #def-button {
+/* Segmented Buy-Side / Sell-Side toggle (fits its content width). */
+#side-toggle {
+  padding: 0;
+  overflow: hidden;
   background: transparent;
-  border: 1px solid rgba(255,255,255,0.2);
-  color: rgba(255,255,255,0.7);
-  font-size: 13px;
-  font-family: Arial, sans-serif;
-  padding: 7px 14px;
-  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.25);
+}
+.side-btn {
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 0;
   cursor: pointer;
-  transition: all 0.2s;
-}
-#restart-btn:hover, #def-button:hover {
+  transition: all 0.15s;
+  background: transparent;
   color: var(--white);
-  border-color: rgba(255,255,255,0.5);
-  background: rgba(255,255,255,0.08);
 }
+.side-btn + .side-btn { border-left: 1px solid rgba(255,255,255,0.25); }
+.side-btn.active {
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* "More" overflow group (Restart / Definitions / Print) — inline by default. */
+#more-wrap { position: relative; display: inline-flex; align-items: center; }
+#more-group { display: inline-flex; align-items: center; gap: 8px; }
+#more-btn { display: none; padding: 0 12px; cursor: pointer; }
 
 /* ── Main layout ── */
 #main-layout {
@@ -921,12 +932,45 @@ body.drag-over #upload-zone {
 }
 
 /* ── Responsive ── */
-/* Keep the top-bar's right-hand controls compact on narrower windows (≈900–1150px)
-   so nothing wraps or overlaps — reduce spacing/padding rather than hiding items. */
+/* Toolbar responsive compaction: reduce spacing first, then collapse the
+   Restart/Definitions/Print group into a "More" dropdown, then scroll. Nothing
+   wraps to a second line between 900px and 2560px. */
+@media (max-width: 1300px) {
+  #top-bar { padding: 0 10px; }
+  #top-bar-left, #top-bar-right, #more-group { gap: 6px; }
+  .nav-btn { padding: 0 10px; }
+  .side-btn { padding: 0 10px; }
+}
+
 @media (max-width: 1150px) {
-  #top-bar { padding: 0 14px; }
-  #top-bar-right { gap: 6px; }
-  #top-bar-right .nav-btn { padding: 7px 10px; }
+  /* Collapse Restart / Definitions / Print behind a "More" (⋯) button. */
+  #more-btn { display: inline-flex; }
+  #more-group {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    min-width: 170px;
+    background: var(--navy-mid);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    padding: 6px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    z-index: 120;
+    display: none;
+  }
+  #more-group.open { display: flex; }
+  #more-group .nav-btn { width: 100%; justify-content: flex-start; }
+}
+
+@media (max-width: 1000px) {
+  /* Last resort: let the bar scroll horizontally instead of wrapping/overlapping.
+     The dropdowns switch to fixed positioning so the scroll container can't clip them. */
+  #top-bar { overflow-x: auto; }
+  #account-menu { position: fixed; top: 52px; right: 10px; left: auto; }
+  #more-group.open { position: fixed; top: 52px; left: 10px; }
 }
 
 @media (max-width: 768px) {
@@ -1341,19 +1385,14 @@ body.drag-over #upload-zone {
 }
 
 /* AI toggle button */
+/* Accent style — AI Analysis only: transparent with a gold border, gold fill on
+   hover/active. */
 .nav-btn.ai-btn {
-  background: rgba(201,168,76,0.15);
-  border-color: rgba(201,168,76,0.4);
+  background: transparent;
+  border: 1px solid var(--gold);
   color: var(--gold);
-  font-weight: 600;
 }
-
-.nav-btn.ai-btn:hover {
-  background: var(--gold);
-  color: var(--navy);
-  border-color: var(--gold);
-}
-
+.nav-btn.ai-btn:hover,
 .nav-btn.ai-btn.active {
   background: var(--gold);
   color: var(--navy);
@@ -1776,24 +1815,25 @@ p.ai-selected {
 .print-analysis-btn:hover { background: var(--navy-light); }
 .print-analysis-btn svg { width: 12px; height: 12px; fill: currentColor; display: block; }
 
-/* ── Top-bar round "?" Help icon (far right; opens the Help page in a new tab) ── */
+/* ── Top-bar round "?" Help icon (far right; opens the Help page in a new tab).
+   36px circle in the Secondary border style; glyph at 16px. ── */
 #help-icon {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.35);
-  color: rgba(255,255,255,0.6);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: Arial, sans-serif;
-  font-size: 13px;
-  font-weight: 700;
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.06);
+  color: var(--white);
+  font-size: 16px;
   text-decoration: none;
   line-height: 1;
 }
-#help-icon:hover { color: var(--gold); border-color: var(--gold); }
+#help-icon:hover {
+  background: rgba(255,255,255,0.14);
+  border-color: rgba(255,255,255,0.4);
+  color: var(--gold);
+}
 
 /* "Help" row inside the My Account dropdown */
 #account-menu .account-help {
@@ -1804,16 +1844,13 @@ p.ai-selected {
 }
 #account-menu .account-help:hover { color: var(--gold); }
 
-/* ── Top-bar "Log in" text link (shown when logged out) ── */
+/* ── Top-bar "Log in" text-link (shown when logged out): 36px tall, 14px ── */
 #login-link {
   background: none;
   border: none;
   color: var(--white);
-  font-family: Arial, sans-serif;
-  font-size: 13px;
   cursor: pointer;
-  padding: 7px 6px;
-  margin-right: 2px;
+  padding: 0 8px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
