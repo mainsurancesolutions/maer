@@ -995,10 +995,19 @@
       </div>
       <div class="contact-card">
         <form action="/contact" method="POST">
-          <!-- Honeypot: hidden from humans, catches bots that fill every field -->
+          <!-- Honeypots: hidden from humans, catch bots that fill every field -->
           <input type="text" name="website"
             style="display:none" tabindex="-1"
             autocomplete="off"/>
+          <div aria-hidden="true"
+            style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden">
+            <label>Company website
+              <input type="text" name="company_website"
+                tabindex="-1" autocomplete="off"/>
+            </label>
+          </div>
+          <!-- Signed timestamp minted on page load (time trap) -->
+          <input type="hidden" name="form_token" id="form_token"/>
           <input type="hidden" name="g-recaptcha-response"
             id="g-recaptcha-response"/>
           <div class="form-group">
@@ -1157,6 +1166,17 @@
       if(e) e.style.display = 'block'
       history.replaceState({}, '', '/')
     }
+  })()
+
+  // Fetch a signed time-token when the page loads (powers the server time trap).
+  ;(function(){
+    fetch('/contact-token', { cache: 'no-store' })
+      .then(function(r){ return r.json() })
+      .then(function(d){
+        var el = document.getElementById('form_token')
+        if(el && d && d.t) el.value = d.t
+      })
+      .catch(function(){ /* leave empty; server will drop as a bot */ })
   })()
 
   document.querySelector('#contact form')
