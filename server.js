@@ -115,7 +115,13 @@ const EVENT_NAMES = [
   'print_click', 'print_analysis',
   'signup', 'email_verified', 'login'
 ]
-const ALLOWED_EVENTS = new Set(EVENT_NAMES)
+// Demand signal: when a user's clause matches NO clause type in the library, we
+// record ONLY the detected contract family (or 'unknown') — never any clause text —
+// so we can see which contract types to build next. Shown separately on /admin/stats.
+const DEMAND_EVENTS = [
+  'demand_ma', 'demand_commercial_lease', 'demand_nda', 'demand_unknown'
+]
+const ALLOWED_EVENTS = new Set([...EVENT_NAMES, ...DEMAND_EVENTS])
 
 // stats shape: { "YYYY-MM-DD": { "page_load": n, "compare_run": n, ... } }
 let stats = {}
@@ -266,6 +272,30 @@ app.get('/admin/stats', (req, res) => {
   let headCells = ''
   for(const ev of EVENT_NAMES) headCells += '<th>' + ev + '</th>'
 
+  // Demand (unmatched clauses) — totals over the same 30 days. Counts only; the
+  // recorded value is just the detected contract family (or unknown).
+  const demandLabels = { demand_ma: 'M&A', demand_commercial_lease: 'Commercial lease',
+    demand_nda: 'NDA', demand_unknown: 'Unknown' }
+  const demandTotals = {}
+  for(const ev of DEMAND_EVENTS) demandTotals[ev] = 0
+  for(const day of days){
+    const d = stats[day] || {}
+    for(const ev of DEMAND_EVENTS) demandTotals[ev] += (d[ev] || 0)
+  }
+  const demandGrand = DEMAND_EVENTS.reduce((a, ev) => a + demandTotals[ev], 0)
+  let demandRows = ''
+  for(const ev of DEMAND_EVENTS){
+    demandRows += '<tr><th scope="row">' + demandLabels[ev] + '</th><td>' + demandTotals[ev] + '</td></tr>'
+  }
+  const demandHtml = '<h2 style="color:#c9a84c;font-size:16px;margin:28px 0 4px">' +
+    'Demand &mdash; unmatched clauses</h2>' +
+    '<p class="sub">Clauses with no matching library clause type (last 30 days). ' +
+    'Counts only &mdash; the detected contract family or &ldquo;unknown&rdquo;; never clause text.</p>' +
+    '<table style="max-width:360px"><thead><tr><th scope="col">Contract family</th>' +
+    '<th scope="col">Count</th></tr></thead><tbody>' + demandRows +
+    '<tr class="totals"><th scope="row">Total</th><td>' + demandGrand + '</td></tr>' +
+    '</tbody></table>'
+
   const jsonHref = '/admin/stats?token=' +
     encodeURIComponent(provided) + '&format=json'
 
@@ -297,7 +327,7 @@ app.get('/admin/stats', (req, res) => {
     '<table><thead><tr><th scope="col">Date</th>' + headCells +
     '</tr></thead><tbody>' + rows +
     '<tr class="totals"><th scope="row">Total</th>' + totalCells + '</tr>' +
-    '</tbody></table></body></html>'
+    '</tbody></table>' + demandHtml + '</body></html>'
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
   return res.send(html)
@@ -632,6 +662,13 @@ app.post('/api/analyze-clause', async (req, res) => {
       citedPrecedents = ctx.cited
       libraryCount = ctx.libraryCount
       precedentPrimaryType = ctx.primary
+      // Demand log: no clause type matched → record only the detected contract
+      // family (or 'unknown'). Never records any clause text.
+      if(!ctx.primary){
+        const fam = precedents.inferContractFamily(clauseText)
+        const famKey = ['ma', 'commercial_lease', 'nda'].includes(fam) ? fam : 'unknown'
+        recordEvent('demand_' + famKey)
+      }
     } catch(e) {
       console.error('Precedent fetch error:', e)
     }

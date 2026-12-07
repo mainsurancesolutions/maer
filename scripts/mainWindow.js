@@ -1400,6 +1400,14 @@ function displayAnalysis(analysisText, clauseText, sideUsed, preferredTabLabel =
         'setTimeout(()=>this.innerText=\'Copy language\',2000)})"' +
         '>Copy language</button>'
     } else {
+      // When no precedents matched this clause type, lead the Market tab with a
+      // clear notice so the reader knows the commentary is NOT grounded in data.
+      if(header === 'MARKET CONTEXT' &&
+         (!Array.isArray(precedentsUsed) || precedentsUsed.length === 0)){
+        paneHtml += '<div class="market-limited" style="margin:0 0 10px;padding:8px 12px;' +
+          'background:#fdf6e3;border:1px solid #e8d8a8;border-radius:6px;color:#8a6d1a;' +
+          'font-size:13px;font-weight:600;">⚠ Limited market data for this contract type</div>'
+      }
       paneHtml += '<p>' + content + '</p>'
       // After the Market text, append the subtle "Precedents used" line so the
       // reader can see exactly which real deals grounded the analysis.

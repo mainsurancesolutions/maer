@@ -186,6 +186,53 @@ const T0 = engine.extractIndemnityTerms('The Paying Agent will pay the Merger Co
   'to holders in exchange for their Certificates.')
 check('non-indemnity text yields no terms', engine.hasAnyTerm(T0) === false)
 
+// ── 7. Section-heading-aware extraction & family inference ──────────────────
+console.log('\nSection-anchored extraction:')
+const LEASE_DOC = [
+  '4. Base Rent. Tenant shall pay to Landlord base rent in the amount of $10,000 per ' +
+  'month, which shall increase by three percent (3%) on each anniversary of the ' +
+  'Commencement Date during the Term of this Lease.',
+  '5. Security Deposit. Tenant shall deposit with Landlord a security deposit of $20,000 ' +
+  'to secure Tenant\'s faithful performance of the terms, covenants and conditions of this ' +
+  'Lease, which deposit shall be returned within thirty days after expiration of the Term.',
+  '18. Right of First Refusal. If Landlord receives a bona fide offer to purchase the ' +
+  'Premises, Tenant shall have a right of first refusal to purchase the Premises on the ' +
+  'same terms, and the fixed rent during any such holdover period shall be as stated in ' +
+  'the third-party offer delivered to Tenant.'
+].join('\n')
+
+check('classifyHeading maps "Base Rent" -> rent_escalation',
+  engine.classifyHeading('Base Rent', 'commercial_lease') === 'rent_escalation')
+check('classifyHeading maps "Additional Rent" -> cam_opex (longest match wins)',
+  engine.classifyHeading('Additional Rent', 'commercial_lease') === 'cam_opex')
+check('classifyHeading returns null for a non-clause heading (ROFR)',
+  engine.classifyHeading('Right of First Refusal', 'commercial_lease') === null)
+
+const rentEx = engine.extractClauseBySection(LEASE_DOC, 'commercial_lease', 'rent_escalation')
+check('rent excerpt comes from the Base Rent section',
+  !!rentEx && /base rent/i.test(rentEx), rentEx)
+check('rent excerpt does NOT come from the ROFR/estoppel section',
+  !!rentEx && !/right of first refusal/i.test(rentEx), rentEx)
+check('security deposit excerpt comes from its own section',
+  /security deposit/i.test(engine.extractClauseBySection(LEASE_DOC, 'commercial_lease', 'security_deposit') || ''))
+
+// "fixed rent" appears only inside a ROFR section -> no cross-section fallback.
+const ROFR_ONLY = '18. Right of First Refusal. The fixed rent during any such period shall ' +
+  'be as stated in the third-party offer delivered to Tenant, and Tenant may elect to ' +
+  'purchase the Premises on the same terms within ten business days of such notice.'
+check('no rent excerpt when "rent" only appears in a contradicting section',
+  engine.extractClauseBySection(ROFR_ONLY, 'commercial_lease', 'rent_escalation') === null)
+
+console.log('\nContract family inference (for demand logging):')
+check('infers commercial_lease',
+  engine.inferContractFamily('The Landlord and Tenant agree the Base Rent and common area maintenance charges.') === 'commercial_lease')
+check('infers nda',
+  engine.inferContractFamily('Confidential Information means any proprietary information; injunctive relief applies.') === 'nda')
+check('infers ma',
+  engine.inferContractFamily('"Material Adverse Effect" means any change; the parties make representations and warranties.') === 'ma')
+check('returns unknown when nothing scores',
+  engine.inferContractFamily('The sky is blue and the grass is green today.') === 'unknown')
+
 // ── Summary ─────────────────────────────────────────────────────────────────
 console.log('\n' + passed + ' passed, ' + failed + ' failed')
 process.exit(failed === 0 ? 0 : 1)

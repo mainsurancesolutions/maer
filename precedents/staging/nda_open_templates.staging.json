@@ -1,0 +1,92 @@
+{
+  "contract_family": "nda",
+  "pilot": "nda_open_templates",
+  "schema": "v2",
+  "source": "open-license templates",
+  "generated_note": "STAGING — source_type=open_template (CC BY 4.0, license-verified); REFERENCE ONLY, never market precedents",
+  "record_count": 2,
+  "deals": [
+    {
+      "id": "tmpl-commonpaper-mutual-nda",
+      "label": "Common Paper Standard Mutual NDA",
+      "contract_family": "nda",
+      "company": "Common Paper",
+      "buyer": null,
+      "year": null,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://commonpaper.com/standards/mutual-nda/",
+      "source_form": null,
+      "filing_date": null,
+      "source_type": "open_template",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_verified": true,
+      "attribution": "Common Paper Standard Mutual NDA, © Common Paper, licensed CC BY 4.0",
+      "reviewed": false,
+      "clauses": {
+        "definition_confidential": {
+          "excerpt": "Use and Protection of Confidential Information. The Receiving Party shall: (a) use Confidential Information solely for the Purpose; (b) not disclose Confidential Information to third parties without the Disclosing Party’s prior written approval, except that the Receiving Party may disclose Confidential Information to its employees, agents, advisors, contractors and other representatives having a reasonable need to know for the Purpose, provided these representatives are bound by confidentiality obligations no less protective of the Disclosing Party than the applicable terms in this MNDA and the Receiving Party remains responsible for their compliance with this MNDA; and (c) protect Confidential Information using at least the same protections the Receiving Party uses for its own similar information but no less than a reasonable standard of care.",
+          "terms": null
+        },
+        "exclusions": {
+          "excerpt": "Exceptions. that it can demonstrate: (a) is or becomes publicly available through no fault of the Receiving Party; (b) it rightfully knew or possessed prior to receipt from the Disclosing Party without confidentiality restrictions; (c) it rightfully obtained from a third party without confidentiality restrictions; or (d) it independently developed without using or referencing the Confidential Information.",
+          "terms": null
+        },
+        "term_survival": {
+          "excerpt": "Term and Termination. This MNDA commences on the Effective Date and expires at the end of the MNDA Term. Either party may terminate this MNDA for any or no reason upon written notice to the other party. The Receiving Party’s obligations relating to Confidential Information will survive for the Term of Confidentiality, despite any expiration or termination of this MNDA.",
+          "terms": null
+        },
+        "governing_law": {
+          "excerpt": "Governing Law and Jurisdiction. accordance with, the laws of the State of Governing Law, without regard to the conflict of laws provisions of such Governing Law. Any legal suit, action, or proceeding relating to this MNDA must be instituted in the federal or state courts located in Jurisdiction. Each party irrevocably submits to the exclusive jurisdiction of such Jurisdiction in any such suit, action, or proceeding.",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "tmpl-bonterms-mutual-nda",
+      "label": "Bonterms Mutual NDA (v1.0)",
+      "contract_family": "nda",
+      "company": "Bonterms",
+      "buyer": null,
+      "year": null,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://bonterms.com/forms/bonterms-mutual-nda-v1",
+      "source_form": null,
+      "filing_date": null,
+      "source_type": "open_template",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_verified": true,
+      "attribution": "Bonterms Mutual NDA v1.0, © Bonterms, licensed CC BY 4.0",
+      "reviewed": false,
+      "clauses": {
+        "definition_confidential": {
+          "excerpt": "Confidential Information. “Confidential Information” means information (including technical or business information, product designs or roadmaps, requirements, pricing, security and compliance documentation, technology, inventions or know-how) disclosed by or on behalf of Discloser to Recipient in connection with the Purpose, in any form, which (a) Discloser identifies to Recipient as “confidential” or “proprietary” or (b) should be reasonably understood as confidential or proprietary due to its nature and the circumstances of its disclosure.",
+          "terms": null
+        },
+        "exclusions": {
+          "excerpt": "Exceptions. that it can document: (a) is or becomes publicly available through no fault of Recipient, (b) it rightfully knew or possessed prior to receipt from Discloser without confidentiality restrictions, (c) it rightfully received from a third party without confidentiality restrictions or (d) it independently developed without using or referencing Confidential Information.",
+          "terms": null
+        },
+        "term_survival": {
+          "excerpt": "Term and Termination. This NDA starts on the Effective Date and expires at the end of the Term of NDA. Either party may terminate this NDA for any or no reason upon notice to the other party. Recipient’s obligations relating to Confidential Information will survive for the Confidentiality Period, despite expiration or termination of this NDA.",
+          "terms": null
+        },
+        "permitted_disclosures": {
+          "excerpt": "Permitted Disclosures. prospective investors, lenders or acquirers. (b) _Required by Law_. Recipient may disclose Confidential Information to the extent required by law, subpoena or court order, provided (to the extent legally permitted) it provides Discloser reasonable advance notice of the required disclosure and reasonably cooperates, at Discloser’s expense, with Discloser’s efforts to obtain confidential treatment for the Confidential Information.",
+          "terms": null
+        },
+        "governing_law": {
+          "excerpt": "Governing Law and Courts. The Governing Law governs this NDA and any action arising out of or relating to this NDA, without reference to conflict of law rules. The parties will adjudicate any such action in the Courts and each party consents to the exclusive jurisdiction and venue of the Courts for these purposes. Nonetheless, either party may seek equitable relief or enforcement of a judgment in any court of competent jurisdiction.",
+          "terms": null
+        }
+      }
+    }
+  ]
+}

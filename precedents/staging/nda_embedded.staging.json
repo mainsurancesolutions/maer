@@ -1,0 +1,86 @@
+{
+  "contract_family": "nda",
+  "pilot": "nda_embedded",
+  "schema": "v2",
+  "source": "SEC EDGAR public filings",
+  "generated_note": "STAGING — confidentiality sections embedded in other agreements; source_type=embedded; NOT market precedents",
+  "record_count": 2,
+  "deals": [
+    {
+      "id": "nda-jfrog-ltd-frog-2024",
+      "label": "Confidentiality agreement, 2024 (JFrog Ltd  (FROG))",
+      "contract_family": "nda",
+      "company": "JFrog Ltd  (FROG)",
+      "buyer": null,
+      "year": 2024,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1800667/000095017024015873/frog-ex10_19.htm",
+      "source_form": "EX-10.19",
+      "filing_date": "2024-02-15",
+      "source_type": "embedded",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "definition_confidential": {
+          "excerpt": "Use of Confidential Information. Recipient shall: (i) protect Discloser’s Confidential Information using the same degree of care Recipient uses to protect its own confidential information of a similar nature, but in no event less than a reasonable degree of care; (ii) use, copy, retain and disclose Confidential Information solely for the Purpose or as permitted in this Agreement; (iii) only disclose Confidential Information to its Affiliates, employees, officers, directors, agents, contractors, professional advisors, service providers or consultants (collectively, “ Representatives ”) who (A) “need to know” the Confidential Information in connection with the Purpose and (B) are bound by confidentiality obligations no less stringent than those in this Agreement; and (iv) not reverse engineer, disassemble, decompile nor remove proprietary markings from Confidential Information without Discloser’s prior written consent.",
+          "terms": null
+        },
+        "term_survival": {
+          "excerpt": "TERM AND TERMINATION. 5.1 Term . The term of this Agreement shall commence on January 1, 2024 and shall continue through December 31, 2024. 5.2 Termination . The Company may terminate this Agreement upon giving Consultant fourteen (14) days prior written notice of such termination pursuant to Section 7.8 of this Agreement. The Company may terminate this Agreement immediately and without prior notice if Consultant refuses to or is unable to perform the Services or is in breach of any material provision of this Agreement. 5.3 Effect of Termination . Upon the expiration or termination of this Agreement, each party shall be released from all obligations hereunder except those arising under Articles Two, Six and Seven. Upon the termination of this Agreement, Executive shall promptly surrender and deliver to the Company all documents and materials of any nature provided to Executive by the Company and any other documents or materials of any nature from any source pertaining to Executive’s performance of Services hereunder.",
+          "terms": null
+        },
+        "permitted_disclosures": {
+          "excerpt": "Compelled Disclosure. or a court of competent jurisdiction (“ Compelled Disclosure ”), provided that Recipient (i) gives prompt written notice to Discloser of such Compelled Disclosure when legally permissible; (ii) reasonably cooperates with Discloser in seeking a protective order or otherwise preventing or restricting such disclosure; and (iii) only discloses that portion of Confidential Information required to comply with the Compelled Disclosure.",
+          "terms": null
+        },
+        "return_destruction": {
+          "excerpt": "Return of Confidential Information. and as directed by Discloser, promptly return or destroy all documents and materials containing Confidential Information in its possession or under its control, including all copies, notes and extracts thereof, and confirm in writing such destruction or return. Notwithstanding the foregoing, Recipient may maintain a copy of the Confidential Information as required for legal or regulatory purposes or as part of its standard archival or computer back-up systems, provided that such Confidential Information shall continue to be subject to the terms of this Agreement.",
+          "terms": null
+        },
+        "governing_law": {
+          "excerpt": "Governing Law and Jurisdiction. table: If Counterparty is domiciled in Governing law, excluding any conflict of laws principles or rules and without regard to the United Nations Convention on Contracts for the International Sale of Goods Courts with exclusive and sole jurisdiction (including non-contractual) JFrog entity entering into this Agreement I The USA; a country in North America, Central America, South America or the Caribbean State of California, USA The competent state or federal courts located in San Francisco, California JFrog, Inc.",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "nda-sobr-safe-inc-sobr-2026",
+      "label": "Confidentiality agreement, 2026 (SOBR Safe, Inc.  (SOBR))",
+      "contract_family": "nda",
+      "company": "SOBR Safe, Inc.  (SOBR)",
+      "buyer": null,
+      "year": 2026,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": null,
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1425627/000147793226005700/sobr_ex21.htm",
+      "source_form": "EX-2.1",
+      "filing_date": "2026-09-18",
+      "source_type": "embedded",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "exclusions": {
+          "excerpt": "Exclusions. Notwithstanding anything contained in this Termination Agreement to the contrary, (i) it is the express intention of the Parties that the Released Claims released pursuant to Sections 9 and 10 of this Termination Agreement do not include claims, if any, based upon a breach of this Termination Agreement or a breach of the Non-Disclosure Agreement (as defined below), and (ii) nothing in this Termination Agreement releases, waives or otherwise limits any Party's obligations under this Termination Agreement or the right of any other Party to enforce the same in accordance with its terms. For the avoidance of doubt, neither the Released Claims nor the phrase \"all ancillary documents related to the Merger Agreement\" includes, and no Party (including Principal) releases, waives, discharges or covenants not to assert, any claim, right or remedy arising under, out of or relating to this Termination Agreement itself, including any claim to enforce the releases, covenants, representations or other promises made to such Party hereunder.",
+          "terms": null
+        },
+        "term_survival": {
+          "excerpt": "MUTUAL TERMINATION AGREEMENT AND RELEASE. This Mutual Termination Agreement and Release, dated as of September 17, 2026 (this \"Termination Agreement\") is entered into by and among SOBR Safe, Inc., a Delaware corporation (\"Parent\"), SOBR Safe Merger Sub, Inc., a Nevada corporation and wholly-owned subsidiary of Parent (\"Merger Sub\"), Clean World Ventures, Inc., a Nevada corporation (the \"Company\"), and Roy DiBenerdini (\"Principal\"). Parent, Merger Sub, the Company and Principal are herein referred to individually as a \"Party\" and collectively as the \"Parties.\" Principal executes this Termination Agreement in his individual capacity, subject to the limitations set forth in Section 14. WHEREAS , the Parties entered into that certain Agreement and Plan of Merger and Reorganization, dated as of April 24, 2026 (the \"Merger Agreement\"); and WHEREAS , the Parties wish to mutually terminate the Merger Agreement in accordance with the provisions thereof.",
+          "terms": null
+        },
+        "remedies": {
+          "excerpt": "Specific Performance. shall be entitled to specific performance, injunctive relief and other equitable remedies to prevent breaches hereof and to enforce the terms hereof, in addition to any other remedy available at law or in equity, without any requirement to post a bond or other security or to prove the inadequacy of monetary damages.",
+          "terms": null
+        },
+        "governing_law": {
+          "excerpt": "Choice of Law/Consent to Jurisdiction. by, and construed in accordance with, the Laws of the State of Delaware applicable to contracts executed in and to be performed in such State. Any action, claim, suit, arbitration, mediation, proceeding, or hearing (\"Action\") arising out of or relating to this Termination Agreement shall, to the fullest extent permitted by applicable Law, be heard and determined exclusively in the Court of Chancery of the State of Delaware; provided that if jurisdiction is not available in such court, then any such Action may be brought in any federal court located in the State of Delaware or any other Delaware state court. To the fullest extent permitted by applicable Law, the Parties hereby (a) irrevocably submit to the exclusive jurisdiction of the aforesaid courts for themselves and with respect to their respective properties for the purpose of any Action arising out of or relating to this Termination Agreement brought by any Party and (b) agree not to commence any such Action except in the courts described above in Delaware, other than any Action in any court of competent jurisdiction to enforce any judgment, decree or award rendered by any such court in ",
+          "terms": null
+        }
+      }
+    }
+  ]
+}

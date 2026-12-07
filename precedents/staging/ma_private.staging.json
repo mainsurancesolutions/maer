@@ -1,0 +1,210 @@
+{
+  "contract_family": "ma",
+  "pilot": "ma_private",
+  "schema": "v2",
+  "source": "SEC EDGAR public filings",
+  "generated_note": "STAGING — reviewed:false, not promoted to index.json",
+  "record_count": 6,
+  "deals": [
+    {
+      "id": "maprv-remark-holdings-inc-ma-2024",
+      "label": "Private-target acquisition (SPA), 2024 (REMARK HOLDINGS, INC.  (MARK))",
+      "contract_family": "ma",
+      "company": "REMARK HOLDINGS, INC.  (MARK)",
+      "buyer": null,
+      "year": 2024,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": "private_target_spa",
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1368365/000136836524000094/ex101stockpurchaseagreemen.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2024-10-31",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "reps_warranties": {
+          "excerpt": "Representations and Warranties of the Company. The Company represents and warrants to Buyer that each of the following is true and complete in all material respects as of the date of this Stock Purchase Agreement: (a) The Company is a corporation duly formed, validly existing and in good standing under the laws of the State of Delaware. The Company has all requisite power and authority to own and operate its properties and assets, to execute and deliver this Stock Purchase Agreement, the Subject Shares and any other agreements or instruments required hereunder. The Company is duly qualified and is authorized to do business and is in good standing as a foreign corporation in all jurisdictions in which the nature of its activities and of its properties (both owned and leased) makes such qualification necessary, except for those jurisdictions in which failure to do so would not have a material adverse effect on the Company or its business; (b) The issuance, sale and delivery of the Subject Shares in accordance with this Stock Purchase Agreement have been duly authorized by all necessary corporate action on the part of the Company. The Subject Shares, when issued, sold and delivered ag",
+          "terms": null
+        },
+        "indemnification": {
+          "excerpt": "Indemnity. Stock Purchase Agreement. Buyer agrees to indemnify and hold harmless the Company and its officers, directors and agents, and each other person, if any, who controls the Company within the meaning of Section 15 of the Securities Act, against any and all loss, liability, claim, damage and expense whatsoever (including, but not limited to, any and all reasonable attorneys' fees, including attorneys' fees on appeal) and expenses reasonably incurred in investigating, preparing or defending against any false representation or warranty or breach of failure by Buyer to comply with any covenant or agreement made by Buyer herein or in any other document furnished by Buyer to any of the foregoing in connection with the transaction contemplated hereby.",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "maprv-macrogenics-inc-mgnx-2023",
+      "label": "Private-target acquisition (APA), 2023 (MACROGENICS INC  (MGNX))",
+      "contract_family": "ma",
+      "company": "MACROGENICS INC  (MGNX)",
+      "buyer": null,
+      "year": 2023,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": "private_target_apa",
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1125345/000112534523000076/exhibit101driredactedagree.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2023-05-09",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "reps_warranties": {
+          "excerpt": "REPRESENTATIONS AND WARRANTIES OF THE SELLER. Disclosure Schedules, the Seller hereby represents and warrants to the Purchaser as of the date hereof as follows:",
+          "terms": null
+        },
+        "indemnification": {
+          "excerpt": "Indemnification by the Seller. The Seller agrees to indemnify and hold harmless the Purchaser and its Affiliates and any or all of their respective partners, directors, officers, managers, employees, agents, successors and direct and indirect owners (each, a \" Purchaser Indemnified Party \") from and against, and will pay to each Purchaser Indemnified Party the amount of, any and all Losses awarded against or incurred or suffered by such Purchaser Indemnified Party, whether or not involving a Third Party Claim, arising out of (a) any breach of any representation or warranty made by the Seller in any of the Transaction Documents, (b) any breach of or default under any covenant or agreement of the Seller in any of the Transaction Documents and (c) all liabilities and obligations of the Seller or any of its Affiliates that are retained by the Seller or any of its Affiliates as described in Section 2.3 ; provided , however , that the foregoing shall exclude any indemnification to any Purchaser Indemnified Party (i) that results from the bad faith, gross negligence or willful misconduct of any Purchaser Indemnified Party, (ii) that results from the failure of Provention to perform any of",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "maprv-ngl-energy-partners-lp-2021",
+      "label": "Private-target acquisition (SPA), 2021 (NGL Energy Partners LP  (NGL, NGL-PB, NGL-PC))",
+      "contract_family": "ma",
+      "company": "NGL Energy Partners LP  (NGL, NGL-PB, NGL-PC)",
+      "buyer": null,
+      "year": 2021,
+      "industry": null,
+      "deal_size_mm": 70,
+      "deal_type": "private_target_spa",
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1504461/000150446121000027/exhibit21membershipinteres.htm",
+      "source_form": "EX-2.1",
+      "filing_date": "2021-06-21",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "reps_warranties": {
+          "excerpt": "REPRESENTATIONS AND WARRANTIES OF SELLER 19. 3.1 Due Organization and Qualification of Seller 19 3.2 Authorization and Validity of Agreement 19 3.3 Non-Contravention 19 3.4 Capitalization; Subject Interests 20 3.5 Litigation 20 3.6 Finders; Brokers 20 3.7 Solvency; Bankruptcy 20",
+          "terms": null
+        },
+        "indemnification": {
+          "excerpt": "SURVIVAL; INDEMNIFICATION 40. 7.1 Survival 40 7.2 Indemnification by Seller 40 7.3 Indemnification by Buyer 42 7.4 Other Indemnification Matters 43 7.5 No Consequential Damages 43",
+          "terms": {
+            "basket_type": null,
+            "basket_pct_of_price": null,
+            "basket_amount_usd": null,
+            "cap_pct_of_price": null,
+            "cap_amount_usd": null,
+            "survival_months": null,
+            "escrow_pct_of_price": null,
+            "escrow_amount_usd": null,
+            "fraud_carveout": true,
+            "sources": {
+              "fraud_carveout": "The survival period set forth above for each such covenant, agreement, representation or warranty is referred to herein as the \" Survival Period .\" Except for claims made under the R&W Insurance Policy and except for claims involving fraud, no claim for Damages or other relief of any kind arising out of or relating to any breach of under this Agreement may be brought unless a written notice describing the nature of the claim, the theory of liability or the nature of the relief sought and the material factual assertions upon which the claim is based is given to the other party, before the termination of the applicable Survival Period."
+            }
+          }
+        }
+      },
+      "price_source": "purchase price for the Subject Interests shall be Seventy Million Dollars ($70,000,000"
+    },
+    {
+      "id": "maprv-connectm-technology-so-2024",
+      "label": "Private-target acquisition (SPA), 2024 (ConnectM Technology Solutions, Inc.  (CNTM))",
+      "contract_family": "ma",
+      "company": "ConnectM Technology Solutions, Inc.  (CNTM)",
+      "buyer": null,
+      "year": 2024,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": "private_target_spa",
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1895249/000110465924086132/tm2420938d1_ex2-1.htm",
+      "source_form": "EX-2.1",
+      "filing_date": "2024-08-06",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "reps_warranties": {
+          "excerpt": "Representations and Warranties Concerning the Company. The Seller represents and warrants to the Purchaser as follows, as of the date hereof, to the Seller's Knowledge: Organization and Existence. The Company is a limited liability company duly organized, validly existing and in good standing under the laws of Delaware. The Company has the power to own or lease its property and to carry on its business in the manner and at such locations as that business is currently being conducted. The books and records of the Company as have been made available to the Purchaser at the Closing by the Seller are, taken as a whole, complete and correct in all material respects.",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "maprv-comstock-mining-inc-lo-2021",
+      "label": "Private-target acquisition (SPA), 2021 (Comstock Mining Inc.  (LODE))",
+      "contract_family": "ma",
+      "company": "Comstock Mining Inc.  (LODE)",
+      "buyer": null,
+      "year": 2021,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": "private_target_spa",
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1120970/000112097021000069/comstockgenmatmajune24.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2021-06-28",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "reps_warranties": {
+          "excerpt": "Representations and Warranties Relating to the Seller. Seller represents and warrants to Buyer that the representations and warranties of Seller contained in this Section 3 shall be true, correct and complete in all material respects as of the Effective Date and as of each applicable Milestone Closing, except for such representations and warranties that speak to an earlier date, which shall remain true and correct as of such earlier date and except for changes resulting from any event approved by a Majority Vote of the Management Committee or the Members of Seller (as provided pursuant to the Operating Agreement), subject to and except as set forth in the Seller Disclosure Schedule delivered to Buyer on the date hereof and on the date of each Milestone Closing. Nothing in the Seller Disclosure Schedule shall be deemed adequate to disclose an exception to a representation or warranty made herein unless the Seller Disclosure Schedule identifies the exception with reasonable particularity and describes the relevant facts in reasonable detail. Without limiting the generality of the foregoing, the mere listing (or inclusion of a copy) of a document or other item shall not be deemed adeq",
+          "terms": null
+        },
+        "escrow_holdback": {
+          "excerpt": "Cash Basis Release From Escrow. issued in the name of Buyer and held in escrow at Closing, from which the Closing Units shall be released to Buyer based on the percentage of the total Initial Funding that Seller receives in cash, after accounting for the Closing Cash Payment and Net Sales Proceeds up to the Protected Amount; such that, for example, an amount of Closing Units equal to the Closing Cash Payment divided by the Initial Funding, times 15,000 shall be available for release at Closing.",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "maprv-swk-holdings-corp-swkh-2025",
+      "label": "Private-target acquisition (APA), 2025 (SWK Holdings Corp  (SWKH, SWKHL))",
+      "contract_family": "ma",
+      "company": "SWK Holdings Corp  (SWKH, SWKHL)",
+      "buyer": null,
+      "year": 2025,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": "private_target_apa",
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1089907/000162828025025955/swkh-soleuspurchaseandsale.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2025-05-15",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "reps_warranties": {
+          "excerpt": "REPRESENTATIONS AND WARRANTIES OF THE SELLER PARTIES. The Seller Parties, jointly and severally, hereby represent and warrant to the Purchaser as of the date hereof and as of the Closing Date as follows:",
+          "terms": null
+        },
+        "indemnification": {
+          "excerpt": "Indemnification by the Seller Parties. Parties, jointly and severally, agree to indemnify, defend and hold each of the Purchaser and its Affiliates and any and all of their respective partners, directors, managers, members, officers, employees, agents and controlling persons (each, a \" Purchaser Indemnified Party \") harmless from and against, and to pay to each Purchaser Indemnified Party the amount of, any and all Losses awarded against or ACTIVE/137471368.2 incurred or suffered by such Purchaser Indemnified Party, whether or not involving a third party claim, demand, action or proceeding, arising out of: (a) any breach of (i) any Fundamental Representation or (ii) any other representation or warranty made by the Seller Parties in this Purchase and Sale Agreement or in any certificate delivered hereunder; (b) any breach of or default under any covenant or agreement of the Seller Parties contained in any of the Transaction Documents; (c) any Excluded Obligations or any Excluded Assets; and (d) claims arising on or after the Closing Date and asserted against a Purchaser Indemnified Party relating to the transactions contemplated in any Transaction Document or the Assigned Royalty Co",
+          "terms": {
+            "basket_type": "deductible",
+            "basket_pct_of_price": null,
+            "basket_amount_usd": null,
+            "cap_pct_of_price": null,
+            "cap_amount_usd": null,
+            "survival_months": null,
+            "escrow_pct_of_price": null,
+            "escrow_amount_usd": null,
+            "fraud_carveout": true,
+            "sources": {
+              "basket": "Notwithstanding anything in this Purchase and Sale Agreement to the contrary, the Seller Parties shall not have any liability under Section 7.1(a)(ii) : (i) unless the aggregate liability for all Losses suffered by the Purchaser Indemnified Parties thereunder exceeds ***% of the Purchase Price, and then only to the extent of such excess; or (ii) in excess of ***% of the Purchase Price.",
+              "fraud_carveout": "Except in the case of fraud or willful and intentional breach and subject to the other limitations set forth in this Article VII , the Seller Parties will not have any liability under Section 7.1 in excess of the Purchase Price."
+            }
+          }
+        },
+        "survival": {
+          "excerpt": "Survival. set forth in Article III and Article IV shall survive for twelve (12) months after the Closing Date (other than the Fundamental Representations, which shall survive for a period of three years after the Closing Date). The covenants and agreements made by the parties hereto shall survive until fully performed, except as otherwise specifically provided in this Purchase and Sale Agreement.",
+          "terms": null
+        },
+        "covenants_interim": {
+          "excerpt": "Interim Operations; Further Assurances. (a) Prior to the Closing Date, the Seller Parties shall carry on and operate their business in the ordinary course consistent with past practice and, without limiting the foregoing, (i) use best efforts to preserve intact the Purchased Assets and to preserve the goodwill and relationships of the Seller Parties with the Royalty Sellers and Royalty Payors, and (ii) not amend, modify, terminate, or accelerate or delay payment or delivery under, or grant any waiver or concession under or otherwise modify, any Assigned Royalty Contract or Underlying Royalty Contract. (b) Subject to the terms and conditions of this Purchase and Sale Agreement, each party hereto will use its commercially reasonable efforts to take, or cause to be taken, all actions and to do, or cause to be done, all things necessary under Applicable Laws to consummate the transactions contemplated by the Transaction Documents to which the Seller Parties or the Purchaser, as applicable, is party, including to (i) perfect the sale, contribution, assignment, transfer, conveyance and granting of the Purchased Assets to the Purchaser pursuant to this Purchase and Sale Agreement, (ii) ex",
+          "terms": null
+        }
+      }
+    }
+  ]
+}
