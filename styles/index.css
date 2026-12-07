@@ -1221,11 +1221,43 @@ body.drag-over #upload-zone {
 }
 
 /* "Analysis for: Buy-Side/Sell-Side" line above the tabs */
+/* Side label + "Print analysis" share one row (label left, button right). */
+.ai-side-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
 .ai-side-label {
   font-size: 12px;
   color: var(--gray-dark);
   font-family: Arial, sans-serif;
-  margin-bottom: 10px;
+}
+
+/* Reference clause block at the top of the Suggestion tab. */
+.clause-block {
+  background: var(--off-white);
+  border-left: 3px solid var(--navy-light);
+  border-radius: 0 4px 4px 0;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+}
+.clause-block-head {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--navy);
+  font-family: Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 6px;
+}
+.clause-block-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-dark);
+  font-family: Georgia, serif;
 }
 
 /* Tab bar for the AI analysis panel */
@@ -1739,25 +1771,26 @@ p.ai-selected {
   }
 }
 
-/* ── Prominent "Print analysis" button: own row above the tabs, left aligned ── */
+/* ── "Print analysis" button: on the side-label row, right side, label-sized ── */
 .print-analysis-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin: 0 0 12px;
+  gap: 5px;
+  flex: none;
+  margin: 0;
   background: var(--navy);
   color: var(--white);
   border: none;
-  border-radius: 6px;
-  padding: 8px 14px;
-  font-size: 13px;
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-size: 12px;
   font-weight: 700;
   font-family: Arial, sans-serif;
   cursor: pointer;
   transition: background 0.2s;
 }
 .print-analysis-btn:hover { background: var(--navy-light); }
-.print-analysis-btn svg { width: 14px; height: 14px; fill: currentColor; display: block; }
+.print-analysis-btn svg { width: 12px; height: 12px; fill: currentColor; display: block; }
 
 /* ── Top-bar "Log in" text link (shown when logged out) ── */
 #login-link {
@@ -1911,6 +1944,22 @@ p.ai-selected {
   #analysis-print .suggested-language,
   #analysis-print .suggested-diff {
     background: transparent !important; border: 1px solid #999; padding: 8pt;
+  }
+  /* Reference clause block inside the Suggestion section of the printed analysis. */
+  #analysis-print .clause-block {
+    background: transparent !important;
+    border-left: 2px solid #000;
+    padding: 4pt 0 4pt 10pt;
+    margin: 0 0 10pt;
+  }
+  #analysis-print .clause-block-head {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9pt; font-weight: 700; color: #000;
+    text-transform: uppercase; margin-bottom: 4pt;
+  }
+  #analysis-print .clause-block-text {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 11pt; line-height: 1.5; color: #000;
   }
   #analysis-print .copy-btn { display: none !important; }
   #analysis-print .ap-foot {
