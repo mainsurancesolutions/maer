@@ -2005,3 +2005,11 @@ p.ai-selected {
     font-family: Arial, Helvetica, sans-serif; font-size: 9pt; color: #444;
   }
 }
+
+/* ── Billing: Subscribe / Manage buttons (My Account menu + AI gate cards) ── */
+#account-billing{ display:flex; flex-direction:column; gap:6px; }
+.acct-sub-btn, #account-manage-billing{ display:block; width:100%; text-align:center; }
+.acct-sub-btn{ font-size:12px; }
+.acct-price{ display:block; font-size:11px; opacity:0.8; font-weight:400; }
+.gate-subscribe{ display:block; width:100%; margin-top:8px; }
+.gate-subscribe-alt{ background:transparent; border:1px solid currentColor; }

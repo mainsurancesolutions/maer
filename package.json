@@ -16,6 +16,7 @@
     "mammoth": "^1.12.0",
     "node-htmldiff": "^0.9.3",
     "pg": "^8.23.1",
-    "string-similarity": "^3.0.0"
+    "string-similarity": "^3.0.0",
+    "stripe": "^23.2.0"
   }
 }

@@ -72,6 +72,31 @@ CREATE TABLE IF NOT EXISTS email_tokens (
 );
 ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_uses_month int DEFAULT 0;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS ai_month_start timestamptz;
+-- Stripe billing (test mode). No card data is ever stored — only Stripe IDs and
+-- the derived subscription state. plan stays the access tier (trial|paid|expired);
+-- subscription_status holds the granular Stripe state for display.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_customer_id text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_subscription_id text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS subscription_status text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_tier text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS current_period_end timestamptz;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_founding boolean DEFAULT false;
+CREATE INDEX IF NOT EXISTS idx_users_stripe_customer ON users(stripe_customer_id);
+CREATE INDEX IF NOT EXISTS idx_users_stripe_subscription ON users(stripe_subscription_id);
+-- Webhook idempotency: every processed Stripe event id is recorded once.
+CREATE TABLE IF NOT EXISTS stripe_events (
+  event_id text PRIMARY KEY,
+  type text,
+  received_at timestamptz DEFAULT now()
+);
+-- Billing email de-duplication (trial reminders, payment failed). kind encodes the
+-- dedup key (e.g. 'payment_failed:<period>') so each notice is sent at most once.
+CREATE TABLE IF NOT EXISTS billing_emails (
+  user_id uuid REFERENCES users(id) ON DELETE CASCADE,
+  kind text,
+  sent_at timestamptz DEFAULT now(),
+  PRIMARY KEY (user_id, kind)
+);
 `
 
 // ── Crypto helpers ───────────────────────────────────────────────────────────
@@ -443,7 +468,13 @@ async function meHandler(req, res){
       ai_uses_total: user.ai_uses_total,
       ai_cap: CFG.trialAiCap,
       monthly_cap: CFG.paidMonthlyCap,
-      ai_uses_month: paidMonthUsage(user)
+      ai_uses_month: paidMonthUsage(user),
+      // Billing (no card data) — granular Stripe state for the My Account UI.
+      subscription_status: user.subscription_status || null,
+      plan_tier: user.plan_tier || null,
+      current_period_end: user.current_period_end || null,
+      is_founding: !!user.is_founding,
+      has_stripe_customer: !!user.stripe_customer_id
     })
   } catch(e) {
     console.error('[auth] me error:', e.message)
@@ -594,7 +625,9 @@ async function listUsers(){
   if(!dbReady || !pool) return []
   const r = await pool.query(
     'SELECT id, email, email_verified_at, plan, trial_ends_at, ' +
-    'ai_uses_total, ai_uses_month, created_at FROM users ORDER BY created_at DESC LIMIT 1000')
+    'ai_uses_total, ai_uses_month, created_at, ' +
+    'subscription_status, plan_tier, current_period_end, is_founding, stripe_customer_id ' +
+    'FROM users ORDER BY created_at DESC LIMIT 1000')
   return r.rows
 }
 // action: mark_paid | extend_trial | expire_now. Parameterized; action whitelisted.
@@ -736,5 +769,9 @@ function mountAuth(app, opts){
 module.exports = {
   initAuth, mountAuth,
   getAuthUser, evaluateAiAccess, consumeAiUse,
-  listUsers, adminUpdateUser
+  listUsers, adminUpdateUser,
+  // Shared with billing.js (same DB + Resend setup; no second pool/migration).
+  getPool: () => pool,
+  isDbReady: () => dbReady,
+  sendEmail, emailShell
 }

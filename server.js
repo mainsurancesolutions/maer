@@ -12,6 +12,8 @@ const {
 // Precedent library engine (schema v2): clause detection, selection, and honest
 // sample-size accounting. Shared with scripts/test-precedents.js.
 const precedents = require('./lib/precedents');
+// Stripe billing (test mode only). Reads all config from env; see billing.js.
+const billing = require('./billing');
 
 // ── Trial / usage caps (single source of truth) ───────────────────────────────
 const TRIAL_DAYS = 30
@@ -407,10 +409,20 @@ app.get('/admin/users', async (req, res) => {
       '<input type="hidden" name="user_id" value="' + escHtml(u.id) + '">' +
       '<input type="hidden" name="action" value="' + action + '">' +
       '<button type="submit" class="act">' + label + '</button></form>'
+    const subStatus = u.subscription_status
+      ? escHtml(u.subscription_status) + (u.plan_tier ? ' (' + escHtml(u.plan_tier) + ')' : '')
+      : '—'
+    const periodEnd = u.current_period_end
+      ? new Date(u.current_period_end).toISOString().substring(0, 10) : '—'
+    // Stripe customer id only (never card data). Short-form for the table.
+    const custId = u.stripe_customer_id ? escHtml(u.stripe_customer_id) : '—'
     rows += '<tr>' +
       '<td class="l">' + escHtml(u.email) + '</td>' +
       '<td>' + verified + '</td>' +
       '<td>' + escHtml(u.plan) + '</td>' +
+      '<td>' + subStatus + '</td>' +
+      '<td>' + periodEnd + '</td>' +
+      '<td class="l">' + custId + '</td>' +
       '<td>' + trialEnds + '</td>' +
       '<td>' + (u.ai_uses_total || 0) + '</td>' +
       '<td>' + created + '</td>' +
@@ -419,7 +431,7 @@ app.get('/admin/users', async (req, res) => {
         mkForm('expire_now', 'Expire now') + '</td>' +
       '</tr>'
   }
-  if(!rows) rows = '<tr><td colspan="7" class="l">No users yet.</td></tr>'
+  if(!rows) rows = '<tr><td colspan="10" class="l">No users yet.</td></tr>'
 
   const html = '<!DOCTYPE html><html lang="en"><head>' +
     '<meta charset="utf-8">' +
@@ -441,6 +453,7 @@ app.get('/admin/users', async (req, res) => {
     '<p class="sub">Manual billing. Counts only; no password hashes or tokens shown.</p>' +
     '<table><thead><tr>' +
     '<th class="l">Email</th><th>Verified</th><th>Plan</th>' +
+    '<th>Subscription</th><th>Period end</th><th class="l">Stripe customer</th>' +
     '<th>Trial ends</th><th>Analyses</th><th>Created</th><th class="l">Actions</th>' +
     '</tr></thead><tbody>' + rows + '</tbody></table></body></html>'
 
@@ -475,6 +488,11 @@ mountAuth(app, {
     paidMonthlyCap: PAID_MONTHLY_CAP
   }
 })
+
+// Stripe billing routes. Mounted BEFORE the global 50kb JSON parser so the webhook
+// route can read the RAW request body for signature verification (checkout/portal
+// use their own 10KB JSON parser). All config is read from env inside billing.js.
+billing.mountBilling(app)
 
 app.use(express.json({ limit: '50kb' }))
 
@@ -893,5 +911,9 @@ app.listen(PORT, () => {
 });
 
 // Kick off the DB migration + pool in the background. If it fails, the app keeps
-// serving the free tool and auth endpoints return 503 (handled in auth.js).
-initAuth().catch((e) => console.error('[auth] init error:', e.message));
+// serving the free tool and auth endpoints return 503 (handled in auth.js). Once
+// the DB is ready, start the daily billing-email job (trial reminders, payment
+// failed) — it de-duplicates via the billing_emails table and no-ops without a DB.
+initAuth()
+  .then(() => { billing.startEmailJob() })
+  .catch((e) => console.error('[auth] init error:', e.message));

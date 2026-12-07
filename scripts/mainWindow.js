@@ -1928,7 +1928,7 @@ function showAiGate(forceCode){
   let w = document.getElementById('ai-welcome-state'); if(w) w.style.display = 'block'
   updateAiWelcome(forceCode)
   if(forceCode === 'monthly_cap'){
-    showToast('Monthly limit reached — contact info@contractscompare.com')
+    showToast('Monthly limit reached — it resets at the start of next month.')
   }
 }
 
@@ -1953,24 +1953,83 @@ function updateAccountUI(){
   const statusEl = document.getElementById('account-status')
   const usesEl = document.getElementById('account-uses')
   if(emailEl) emailEl.innerText = u.email || ''
+
+  const sub = u.subscription_status || null
+  const isActive = sub === 'active' || sub === 'trialing'
+  const tierLabel = planLabel(u.plan_tier)
   if(statusEl){
-    if(u.plan === 'paid') statusEl.innerText = 'Plan: Paid'
-    else if(u.plan === 'expired' ||
+    if(isActive){
+      statusEl.innerText = 'Plan: ' + (tierLabel ? tierLabel + ' ' : '') + '(active)'
+    } else if(sub === 'past_due'){
+      statusEl.innerText = 'Payment failed — please update your card'
+    } else if(sub === 'canceled' || sub === 'unpaid' || sub === 'incomplete_expired'){
+      statusEl.innerText = 'Subscription ended'
+    } else if(u.plan === 'expired' ||
             (u.trial_ends_at && new Date(u.trial_ends_at).getTime() <= Date.now())){
       statusEl.innerText = 'Trial: ended'
     } else {
-      statusEl.innerText = 'Trial: ' + (u.days_left != null ? u.days_left : 0) +
-        ' days left'
+      statusEl.innerText = 'Trial: ' + (u.days_left != null ? u.days_left : 0) + ' days left'
     }
   }
   if(usesEl){
-    if(u.plan === 'paid'){
+    if(isActive){
       usesEl.style.display = 'none'
     } else {
       usesEl.style.display = ''
-      usesEl.innerText = 'Analyses used: ' + (u.ai_uses_total || 0) +
-        ' of ' + (u.ai_cap || 100)
+      usesEl.innerText = 'Analyses used: ' + (u.ai_uses_total || 0) + ' of ' + (u.ai_cap || 100)
     }
+  }
+
+  // Billing controls: Subscribe (when not active) and Manage billing (when there's
+  // a Stripe customer). past_due keeps only Manage billing so the card can be fixed.
+  const billingWrap = document.getElementById('account-billing')
+  const subscribeWrap = document.getElementById('account-subscribe')
+  const manageBtn = document.getElementById('account-manage-billing')
+  const showSubscribe = !isActive && sub !== 'past_due'
+  const showManage = !!u.has_stripe_customer
+  if(billingWrap) billingWrap.style.display = (showSubscribe || showManage) ? '' : 'none'
+  if(subscribeWrap) subscribeWrap.style.display = showSubscribe ? '' : 'none'
+  if(manageBtn) manageBtn.style.display = showManage ? '' : 'none'
+}
+
+function planLabel(tier){
+  if(tier === 'annual') return 'Annual'
+  if(tier === 'monthly') return 'Monthly'
+  if(tier === 'founding') return 'Founding'
+  return ''
+}
+
+// ── Billing actions (Stripe Checkout / Portal are redirects) ──────────────────
+async function startCheckout(plan){
+  try {
+    const res = await fetch('/api/billing/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ plan: plan })
+    })
+    const data = await res.json().catch(() => ({}))
+    if(res.ok && data.url){ window.location.href = data.url; return }
+    if(res.status === 401){ openAuthModal('login'); return }
+    showToast(data.message || 'Could not start checkout. Please try again.')
+  } catch(e){
+    showToast('Could not start checkout. Please try again.')
+  }
+}
+async function openBillingPortal(){
+  try {
+    const res = await fetch('/api/billing/portal', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: '{}'
+    })
+    const data = await res.json().catch(() => ({}))
+    if(res.ok && data.url){ window.location.href = data.url; return }
+    if(res.status === 401){ openAuthModal('login'); return }
+    showToast(data.message || 'Could not open billing. Please try again.')
+  } catch(e){
+    showToast('Could not open billing. Please try again.')
   }
 }
 
@@ -2064,6 +2123,17 @@ function setAuthMsg(id, msg){
       showToast('Logged out')
     })
   }
+
+  // Subscribe buttons (account menu + trial-ended/cap gating cards) and Manage
+  // billing — delegated so dynamically-shown buttons are covered. Each Subscribe
+  // button carries data-plan (annual|monthly).
+  document.addEventListener('click', (e) => {
+    const t = e.target
+    if(!t || !t.closest) return
+    const subBtn = t.closest('.acct-sub-btn, .gate-subscribe')
+    if(subBtn){ e.preventDefault(); startCheckout(subBtn.getAttribute('data-plan') || 'annual'); return }
+    if(t.closest('#account-manage-billing')){ e.preventDefault(); openBillingPortal() }
+  })
 
   // Top-bar "Log in" text link → auth modal on the Log in tab.
   const loginLink = document.getElementById('login-link')
@@ -2249,8 +2319,31 @@ function setAuthMsg(id, msg){
       (params.toString() ? '?' + params.toString() : ''))
   }
 
+  // Returning from Stripe Checkout / Billing Portal, or an email "Open My Account".
+  const billingParam = params.get('billing')
+  const openAccount = params.get('account')
+  if(billingParam){
+    if(billingParam === 'success') showToast('Subscription active — thank you!')
+    else if(billingParam === 'cancel') showToast('Checkout canceled. No charge was made.')
+    params.delete('billing')
+    history.replaceState({}, '', window.location.pathname +
+      (params.toString() ? '?' + params.toString() : ''))
+  }
+  if(openAccount){
+    params.delete('account')
+    history.replaceState({}, '', window.location.pathname +
+      (params.toString() ? '?' + params.toString() : ''))
+  }
+
   await refreshAuth()
   updateAiWelcome()
+
+  // After auth state is known, open the account menu if we returned from billing or
+  // an email link, so the user lands on their plan/billing controls.
+  if((billingParam || openAccount) && window.authUser){
+    const menu = document.getElementById('account-menu')
+    if(menu) menu.style.display = 'block'
+  }
 })()
 
 // ──────────────────────────────────────────────────────────────────────────────

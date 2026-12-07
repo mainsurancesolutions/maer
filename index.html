@@ -63,6 +63,13 @@
           <div id="account-email" class="account-row account-email"></div>
           <div id="account-status" class="account-row"></div>
           <div id="account-uses" class="account-row account-muted"></div>
+          <div id="account-billing" class="account-row" style="display:none">
+            <div id="account-subscribe" style="display:none">
+              <button type="button" class="nav-btn acct-sub-btn" data-plan="annual">Subscribe — Annual <span class="acct-price">$99/mo, billed yearly</span></button>
+              <button type="button" class="nav-btn acct-sub-btn" data-plan="monthly">Subscribe — Monthly <span class="acct-price">$129/mo</span></button>
+            </div>
+            <button type="button" id="account-manage-billing" class="nav-btn" style="display:none">Manage billing</button>
+          </div>
           <a id="account-help" class="account-row account-help"
             href="https://www.contractscompare.com/help"
             target="_blank" rel="noopener">Help</a>
@@ -182,17 +189,19 @@
                 <div id="ai-welcome-expired" class="ai-gate-card" style="display:none">
                   <div class="ai-gate-icon">⏳</div>
                   <h3>Your free trial has ended</h3>
-                  <p>Contact
-                  <a href="mailto:info@contractscompare.com">info@contractscompare.com</a>
-                  to continue.</p>
+                  <p>Subscribe to keep full AI analysis. The free comparison tool
+                  stays free.</p>
+                  <button type="button" class="ai-gate-btn gate-subscribe" data-plan="annual">Subscribe — Annual ($99/mo, billed yearly)</button>
+                  <button type="button" class="ai-gate-btn gate-subscribe gate-subscribe-alt" data-plan="monthly">Subscribe — Monthly ($129/mo)</button>
                 </div>
                 <!-- Trial analysis cap reached -->
                 <div id="ai-welcome-cap" class="ai-gate-card" style="display:none">
                   <div class="ai-gate-icon">⏳</div>
                   <h3>Trial limit reached</h3>
-                  <p>You have used your 100 trial analyses. Contact
-                  <a href="mailto:info@contractscompare.com">info@contractscompare.com</a>
-                  to continue.</p>
+                  <p>You have used your 100 trial analyses. Subscribe to continue
+                  with AI analysis.</p>
+                  <button type="button" class="ai-gate-btn gate-subscribe" data-plan="annual">Subscribe — Annual ($99/mo, billed yearly)</button>
+                  <button type="button" class="ai-gate-btn gate-subscribe gate-subscribe-alt" data-plan="monthly">Subscribe — Monthly ($129/mo)</button>
                 </div>
               </div>
               <div id="ai-loading-state" style="display:none">
