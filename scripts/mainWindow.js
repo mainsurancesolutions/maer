@@ -1318,10 +1318,23 @@ function displayAnalysis(analysisText, clauseText, sideUsed, preferredTabLabel =
     if(header === 'SUGGESTED POSITION' ||
        header === 'RECOMMENDED NEXT POSITION' ||
        header === 'SUGGESTED LANGUAGE'){
-      // Generate a visual redline diff between the original clause and the suggestion
+      // The cleaned language is exactly what "Copy language" yields. Redline only
+      // against this, so the leading rationale never appears as inserted text.
+      let cleanLang = cleanSuggestedLanguage(content)
+      // The one-sentence rationale is the preamble cleanSuggestedLanguage strips
+      // (text up to and including the first colon). Show it as plain, non-redlined
+      // text above the redline (trailing colon dropped for readability).
+      let rationale = ''
+      let pre = content.match(/^[^“”"\*]*[:]\s*/s)
+      if(pre) rationale = pre[0].trim().replace(/:\s*$/, '')
+      if(rationale){
+        paneHtml += '<p class="suggestion-rationale">' + rationale + '</p>'
+      }
+      // Generate a visual redline diff between the original clause and the cleaned
+      // suggested language (not the raw content, which may lead with the rationale).
       let diffed = htmldiff(
         '<span>' + clauseText + '</span>',
-        '<span>' + content + '</span>'
+        '<span>' + cleanLang + '</span>'
       )
       paneHtml += '<div class="suggested-language suggested-diff">' +
         diffed + '</div>'
