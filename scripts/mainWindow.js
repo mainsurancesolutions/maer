@@ -1269,38 +1269,6 @@ function cleanSuggestedLanguage(text){
   return text.trim()
 }
 
-// Build the reference "clause as it stands" block for the Suggestion tab. Clones the
-// clicked paragraph (lastAnalyzedClause) so its comparison redline markup is preserved
-// verbatim — no re-diffing, nothing sent to the server. Falls back to plain text when
-// there are no changes or in single-document mode.
-function buildClauseBlock(clauseText){
-  const wrap = document.createElement('div')
-  wrap.className = 'clause-block'
-  const head = document.createElement('div')
-  head.className = 'clause-block-head'
-  const body = document.createElement('div')
-  body.className = 'clause-block-text'
-
-  let redlineClone = null
-  const el = lastAnalyzedClause
-  if(el && !window.singleDocMode){
-    const clone = el.cloneNode(true)
-    clone.querySelectorAll(
-      'input, button, .hide-article, .hide-paragraphs, .hide-section, .reveal-text')
-      .forEach(n => n.remove())
-    if(clone.querySelector('ins, del')) redlineClone = clone
-  }
-  if(redlineClone){
-    head.textContent = 'Clause as it stands (changes from the prior version marked)'
-    body.innerHTML = redlineClone.innerHTML // redline markup preserved as-is
-  } else {
-    head.textContent = 'Clause as drafted'
-    body.textContent = clauseText // plain text (no injection)
-  }
-  wrap.append(head, body)
-  return wrap
-}
-
 // sideUsed: the negotiation side the analysis was actually run for ('buyside'/'sellside')
 //   — rendered as the "Analysis for:" label so it can never disagree with the toggle.
 // preferredTabLabel: if set and present in the new tabs, that tab starts active.
@@ -1341,7 +1309,6 @@ function displayAnalysis(analysisText, clauseText, sideUsed, preferredTabLabel =
   // sections will be: ['', 'HEADER1', 'content1',
   //   'HEADER2', 'content2', ...]
   let tabs = [] // { label, html } one entry per section found
-  let suggestionTabIndex = -1 // which tab is the Suggestion tab (for the clause block)
   for(let i = 1; i < sections.length; i += 2){
     let header = sections[i].trim()
     let content = sections[i+1] ? sections[i+1].trim() : ''
@@ -1387,7 +1354,6 @@ function displayAnalysis(analysisText, clauseText, sideUsed, preferredTabLabel =
       paneHtml += '<p>' + content + '</p>'
     }
     tabs.push({ label: label, html: paneHtml })
-    if(isSuggestion) suggestionTabIndex = tabs.length - 1
   }
 
   // Small label above the tabs stating which side this analysis is for. Built from
@@ -1456,18 +1422,6 @@ function displayAnalysis(analysisText, clauseText, sideUsed, preferredTabLabel =
   if(suggestedContent !== null){
     let cleanDiv = document.querySelector('#ai-analysis .suggested-clean')
     if(cleanDiv) cleanDiv.innerText = cleanSuggestedLanguage(suggestedContent)
-  }
-
-  // Prepend the reference clause block (with its comparison redlines) to the top of
-  // the Suggestion tab. Built as a real DOM node AFTER the markdown pass so the
-  // cloned redline markup / plain clause text is never mangled, and it sits above
-  // the .suggested-clean node so "Copy language" never includes it.
-  if(suggestionTabIndex >= 0){
-    let sugPane = document.querySelector(
-      '#ai-analysis .ai-tab-pane[data-pane="' + suggestionTabIndex + '"]')
-    if(sugPane){
-      sugPane.insertBefore(buildClauseBlock(clauseText), sugPane.firstChild)
-    }
   }
 
   // Wire the "Print analysis" button (only exists while a result is rendered)
