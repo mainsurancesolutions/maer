@@ -9,6 +9,9 @@ const {
   getAuthUser, evaluateAiAccess, consumeAiUse,
   listUsers, adminUpdateUser
 } = require('./auth');
+// Precedent library engine (schema v2): clause detection, selection, and honest
+// sample-size accounting. Shared with scripts/test-precedents.js.
+const precedents = require('./lib/precedents');
 
 // ── Trial / usage caps (single source of truth) ───────────────────────────────
 const TRIAL_DAYS = 30
@@ -613,60 +616,20 @@ app.post('/api/analyze-clause', async (req, res) => {
     const sideLabel = negotiationSide === 'sellside'
       ? 'Sell-Side' : 'Buy-Side'
 
-    // Fetch relevant precedents from library
+    // Build the precedent context (schema v2): detect up to 2 clause types from the
+    // clause, select up to 5 reviewed-first precedents, and compute the honest
+    // sample size (N of library) that the model is required to state in MARKET
+    // CONTEXT. `citedPrecedents` / `libraryCount` are returned to the client so the
+    // UI can show a "Precedents used" line.
     let precedentSection = ''
+    let citedPrecedents = []
+    let libraryCount = 0
     try {
-      const precedentsPath = path.join(
-        __dirname, 'precedents', 'index.json')
-      if(fs.existsSync(precedentsPath)) {
-        const library = JSON.parse(
-          fs.readFileSync(precedentsPath, 'utf8'))
-
-        function detectClauseType(text) {
-          let lower = text.toLowerCase()
-          if(lower.includes('material adverse'))
-            return 'MAE'
-          if(lower.includes('indemnif') ||
-             lower.includes('shall not exceed'))
-            return 'indemnification'
-          if(lower.includes('termination fee'))
-            return 'termination_fee'
-          if(lower.includes('working capital'))
-            return 'purchase_price_adjustment'
-          if(lower.includes('non-compet') ||
-             lower.includes('restrictive'))
-            return 'non_compete'
-          return 'reps_warranties'
-        }
-
-        let clauseType = detectClauseType(clauseText)
-        let precedents = []
-
-        for(let deal of (library.deals || [])) {
-          if(deal.clauses && deal.clauses[clauseType]) {
-            precedents.push({
-              company: deal.entity_name || deal.company,
-              year: deal.year,
-              industry: deal.industry,
-              size_mm: deal.deal_size_mm,
-              text: deal.clauses[clauseType]
-                .substring(0, 600)
-            })
-          }
-        }
-
-        if(precedents.length > 0) {
-          precedentSection = '\n\nPRECEDENT LIBRARY - ' +
-            'Similar clauses from real negotiated transactions ' +
-            'in the $250M-$750M range:\n'
-          for(let p of precedents.slice(0, 3)) {
-            precedentSection += '\n' + p.company +
-              ' (' + p.industry + ', ' + p.year +
-              ', $' + p.size_mm + 'M deal):\n"' +
-              p.text + '"\n'
-          }
-        }
-      }
+      const library = precedents.loadLibrary(__dirname)
+      const ctx = precedents.buildAnalysisContext(library, clauseText)
+      precedentSection = '\n\n' + ctx.promptText
+      citedPrecedents = ctx.cited
+      libraryCount = ctx.libraryCount
     } catch(e) {
       console.error('Precedent fetch error:', e)
     }
@@ -713,8 +676,19 @@ current position vs market standard.
 If no history: why this clause matters for this position]
 
 **MARKET CONTEXT**
-[What is typical in comparable negotiations]
-When precedent clauses from real transactions are provided, reference them specifically by company name and year to ground your Market Context and Suggested Position in actual negotiated outcomes.
+Ground this section ONLY in the PRECEDENT LIBRARY FACTS supplied below. You MUST:
+- Begin the FIRST sentence by stating the sample size (e.g., "Across the N of M
+  precedents in the library that address this clause type, ...").
+- Cite only the precedents provided, referring to each by its bracketed label and
+  year. Never name or invent a deal that was not provided.
+- If fewer than 5 precedents address this clause type, do NOT call anything
+  "market", "standard", or "typical" — use "in the limited precedents available".
+- Never state a specific negotiated term (indemnity cap %, basket, survival
+  period, escrow %, fee size, etc.) that does not appear verbatim in the provided
+  excerpts.
+- If NO precedents are provided, say plainly that the library contains no
+  comparable clause, then give only general commentary that you explicitly label
+  as general observation (not market data).
 
 **SUGGESTED POSITION**
 [Lead with one sentence of rationale ending in a colon, then
@@ -781,7 +755,11 @@ Analyze from my ${sideLabel} perspective.${singleDraftNote}`
     const out = {
       analysis: analysisText,
       side: sideLabel,
-      versionsAnalyzed: clauseHistory ? clauseHistory.length : 1
+      versionsAnalyzed: clauseHistory ? clauseHistory.length : 1,
+      // Precedents actually cited (label/year/source_url/clause_type) + library size,
+      // for the "Precedents used" line in the Market tab. Display-only.
+      precedents: citedPrecedents,
+      libraryCount: libraryCount
     }
     if(authUser){
       await consumeAiUse(authUser) // atomic per-row
@@ -807,94 +785,60 @@ Analyze from my ${sideLabel} perspective.${singleDraftNote}`
 app.post('/api/search-precedents', (req, res) => {
   try {
     const { clauseText, industry } = req.body
-    const precedentsPath = path.join(
-      __dirname, 'precedents', 'index.json')
 
-    if(!fs.existsSync(precedentsPath)) {
+    let library
+    try {
+      library = precedents.loadLibrary(__dirname)
+    } catch(e) {
       return res.json({ precedents: [] })
     }
-
-    const library = JSON.parse(
-      fs.readFileSync(precedentsPath, 'utf8'))
-
     if(!library.deals || library.deals.length === 0) {
       return res.json({ precedents: [] })
     }
 
-    // Detect clause type from clicked text
-    function detectClauseType(text) {
-      let lower = (text || '').toLowerCase()
-      if(lower.includes('material adverse') ||
-         lower.includes('mae')) return 'MAE'
-      if(lower.includes('indemnif') ||
-         lower.includes('liability') ||
-         lower.includes('shall not exceed'))
-        return 'indemnification'
-      if(lower.includes('termination fee') ||
-         lower.includes('break-up'))
-        return 'termination_fee'
-      if(lower.includes('closing') &&
-         lower.includes('condition'))
-        return 'closing_conditions'
-      if(lower.includes('non-compet') ||
-         lower.includes('noncompet') ||
-         lower.includes('restrictive'))
-        return 'non_compete'
-      if(lower.includes('working capital') ||
-         lower.includes('purchase price adjust'))
-        return 'purchase_price_adjustment'
-      if(lower.includes('represent') ||
-         lower.includes('warrant'))
-        return 'reps_warranties'
-      return null
-    }
+    // Up to 2 ranked clause types from the shared taxonomy detector (schema v2).
+    const detected = precedents.detectClauseTypes(clauseText)
+    const primaryType = detected[0] || null
 
-    let clauseType = detectClauseType(clauseText)
-
-    // Find deals with matching clause type
     let matches = []
-    for(let deal of library.deals) {
+    for(const deal of library.deals) {
       if(!deal.clauses) continue
+      // Prefer a detected type; otherwise fall back to the deal's first clause so
+      // there is still some context to show.
+      let matchedType = detected.find(t => deal.clauses[t]) ||
+        Object.keys(deal.clauses)[0] || null
+      if(!matchedType) continue
+      const clauseObj = deal.clauses[matchedType]
+      // v2 stores { excerpt }; tolerate a bare string for safety.
+      const excerpt = clauseObj && typeof clauseObj === 'object'
+        ? (clauseObj.excerpt || '')
+        : String(clauseObj || '')
 
-      // If we detected a clause type, prefer matches
-      let clauseText_found = null
-      let matchedType = null
-      if(clauseType && deal.clauses[clauseType]) {
-        clauseText_found = deal.clauses[clauseType]
-        matchedType = clauseType
-      } else {
-        // Return first available clause as context
-        let firstKey = Object.keys(deal.clauses)[0]
-        if(firstKey) {
-          clauseText_found = deal.clauses[firstKey]
-          matchedType = firstKey
-        }
-      }
-
-      if(clauseText_found) {
-        // --- reconstructed from here (original message was truncated) ---
-        matches.push({
-          company: deal.company,
-          buyer: deal.buyer,
-          industry: deal.industry,
-          deal_size_mm: deal.deal_size_mm,
-          year: deal.year,
-          clause_type: matchedType,
-          exact_match: matchedType === clauseType,
-          clause_text: clauseText_found,
-          source_url: deal.source_url
-        })
-      }
+      matches.push({
+        label: deal.label,
+        company: deal.company,
+        buyer: deal.buyer,
+        industry: deal.industry,
+        deal_size_mm: deal.deal_size_mm,
+        deal_type: deal.deal_type,
+        year: deal.year,
+        reviewed: deal.reviewed === true,
+        clause_type: matchedType,
+        exact_match: matchedType === primaryType,
+        clause_text: excerpt,
+        source_url: deal.source_url
+      })
     }
 
-    // Exact clause-type matches first, then same-industry, then the rest
+    // Exact clause-type matches first, then reviewed, then same-industry, then rest.
     matches.sort((a, b) =>
       (b.exact_match - a.exact_match) ||
+      ((b.reviewed ? 1 : 0) - (a.reviewed ? 1 : 0)) ||
       ((industry && b.industry === industry ? 1 : 0) -
        (industry && a.industry === industry ? 1 : 0))
     )
 
-    res.json({ clauseType: clauseType, precedents: matches })
+    res.json({ clauseType: primaryType, clauseTypes: detected, precedents: matches })
 
   } catch(err) {
     console.error('Search precedents error:', err)
