@@ -1219,7 +1219,7 @@ async function analyzeClause(paragraphElement, preferredTabLabel = null){
     if(myRequestId !== aiRequestId) return
     if(data.error) throw new Error(data.error)
     displayAnalysis(data.analysis, clauseText, requestSide, preferredTabLabel,
-      data.precedents, data.libraryCount)
+      data.precedents, data.libraryCount, data.precedentPrimaryType)
     // Anonymous responses include freeLeft — show the remaining-free line under the tabs.
     if(typeof data.freeLeft === 'number') showFreeLeft(data.freeLeft)
     if(data.versionsAnalyzed > 1){
@@ -1288,16 +1288,24 @@ function cleanSuggestedLanguage(text){
 // preferredTabLabel: if set and present in the new tabs, that tab starts active.
 // Build the subtle "Precedents used" line shown after the Market text (and carried
 // into Print, since buildAnalysisPrint copies the Market pane's innerHTML). Lists
-// each cited deal by label + year linking to its public SEC source, plus the
-// library size. Returns '' when no precedents were cited.
-function buildPrecedentsUsedHtml(precedents, libraryCount){
+// each cited deal by label (and year, unless the label already states it) linking
+// to its public SEC source, plus the library size. Scoped to the primary clause
+// type so secondary-type matches don't appear; falls back to all injected deals
+// only if none match the primary type. Returns '' when no precedents were cited.
+function buildPrecedentsUsedHtml(precedents, libraryCount, primaryType){
   if(!Array.isArray(precedents) || !precedents.length) return ''
+  let scoped = primaryType
+    ? precedents.filter(p => p.clause_type === primaryType)
+    : []
+  if(!scoped.length) scoped = precedents
   const esc = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
-  let items = precedents.map(p => {
-    let text = esc(p.label || 'Precedent') +
-      (p.year ? ' (' + esc(p.year) + ')' : '')
+  let items = scoped.map(p => {
+    let label = p.label || 'Precedent'
+    let yr = p.year != null ? String(p.year) : ''
+    // Only append the year when the label doesn't already contain it.
+    let text = esc(label) + (yr && label.indexOf(yr) === -1 ? ' (' + esc(yr) + ')' : '')
     let url = p.source_url || ''
     if(/^https?:\/\//i.test(url)){
       return '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
@@ -1313,7 +1321,7 @@ function buildPrecedentsUsedHtml(precedents, libraryCount){
 }
 
 function displayAnalysis(analysisText, clauseText, sideUsed, preferredTabLabel = null,
-    precedentsUsed = null, libraryCount = null){
+    precedentsUsed = null, libraryCount = null, precedentPrimaryType = null){
   // Hide loading, show result
   document.getElementById('ai-loading-state').style.display
     = 'none'
@@ -1396,7 +1404,7 @@ function displayAnalysis(analysisText, clauseText, sideUsed, preferredTabLabel =
       // After the Market text, append the subtle "Precedents used" line so the
       // reader can see exactly which real deals grounded the analysis.
       if(header === 'MARKET CONTEXT'){
-        paneHtml += buildPrecedentsUsedHtml(precedentsUsed, libraryCount)
+        paneHtml += buildPrecedentsUsedHtml(precedentsUsed, libraryCount, precedentPrimaryType)
       }
     }
     tabs.push({ label: label, html: paneHtml })

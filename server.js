@@ -624,12 +624,14 @@ app.post('/api/analyze-clause', async (req, res) => {
     let precedentSection = ''
     let citedPrecedents = []
     let libraryCount = 0
+    let precedentPrimaryType = null
     try {
       const library = precedents.loadLibrary(__dirname)
       const ctx = precedents.buildAnalysisContext(library, clauseText)
       precedentSection = '\n\n' + ctx.promptText
       citedPrecedents = ctx.cited
       libraryCount = ctx.libraryCount
+      precedentPrimaryType = ctx.primary
     } catch(e) {
       console.error('Precedent fetch error:', e)
     }
@@ -759,7 +761,10 @@ Analyze from my ${sideLabel} perspective.${singleDraftNote}`
       // Precedents actually cited (label/year/source_url/clause_type) + library size,
       // for the "Precedents used" line in the Market tab. Display-only.
       precedents: citedPrecedents,
-      libraryCount: libraryCount
+      libraryCount: libraryCount,
+      // Primary detected clause type — lets the UI scope the line to the deals that
+      // actually ground the primary clause (not any secondary-type matches).
+      precedentPrimaryType: precedentPrimaryType
     }
     if(authUser){
       await consumeAiUse(authUser) // atomic per-row
