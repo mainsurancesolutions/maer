@@ -45,6 +45,15 @@ function globalEmailCapReached() {
   return emailSendTimes.length >= GLOBAL_EMAIL_CAP_PER_HOUR
 }
 
+// Running counters so the logs show accepted-vs-dropped at a glance (no personal
+// data). logDrop records a silent-drop reason with its running count.
+let acceptedCount = 0
+const dropCounts = {}
+function logDrop(reason) {
+  dropCounts[reason] = (dropCounts[reason] || 0) + 1
+  console.log('Contact dropped: ' + reason + ' (count ' + dropCounts[reason] + ')')
+}
+
 // ── Helpers ────────────────────────────────────────────────────────────────────
 function hostOf(urlStr) {
   try { return new URL(urlStr).host.toLowerCase() } catch(e) { return '' }
@@ -144,9 +153,10 @@ app.post('/contact', async (req, res) => {
       })
     }
 
-    // 3) Honeypot — if either hidden field is filled, it's a bot. Fake success.
-    if(req.body.website || req.body.company_website) {
-      console.log('Contact dropped: honeypot')
+    // 3) Honeypot — the hidden "website" field (no label, autocomplete off) is only
+    //    filled by bots. (The autofill-prone company_website field was removed.)
+    if(req.body.website) {
+      logDrop('honeypot')
       return fakeSuccess()
     }
 
@@ -155,14 +165,14 @@ app.post('/contact', async (req, res) => {
     // 4) Content / field validation — silent drop (fake success) on any failure.
     let bad = contentProblem(name, email, message, organization, interest)
     if(bad) {
-      console.log('Contact dropped: content rule (' + bad + ')')
+      logDrop('content:' + bad)
       return fakeSuccess()
     }
 
     // 5) Time trap — must be 3s–2h since the form token was minted.
     let timeCheck = checkFormToken(req.body.form_token)
     if(!timeCheck.ok) {
-      console.log('Contact dropped: time trap (' + timeCheck.reason + ')')
+      logDrop('time_trap:' + timeCheck.reason)
       return fakeSuccess()
     }
 
@@ -230,8 +240,9 @@ reCAPTCHA score: ${score}
       return genericFail(500)
     }
     emailSendTimes.push(Date.now())
-    console.log('Contact email accepted by Resend:',
-      result.data && result.data.id, '| score', score)
+    acceptedCount++
+    console.log('Contact accepted (sent ' + acceptedCount + '): score ' + score +
+      ' | id ' + (result.data && result.data.id))
     return fakeSuccess()
 
   } catch(err) {

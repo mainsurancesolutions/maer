@@ -995,17 +995,11 @@
       </div>
       <div class="contact-card">
         <form action="/contact" method="POST">
-          <!-- Honeypots: hidden from humans, catch bots that fill every field -->
+          <!-- Honeypot: hidden from humans, catches bots that fill every field.
+               No <label> and autocomplete=off so browsers don't autofill it. -->
           <input type="text" name="website"
             style="display:none" tabindex="-1"
             autocomplete="off"/>
-          <div aria-hidden="true"
-            style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden">
-            <label>Company website
-              <input type="text" name="company_website"
-                tabindex="-1" autocomplete="off"/>
-            </label>
-          </div>
           <!-- Signed timestamp minted on page load (time trap) -->
           <input type="hidden" name="form_token" id="form_token"/>
           <input type="hidden" name="g-recaptcha-response"
@@ -1183,6 +1177,22 @@
     .addEventListener('submit', function(e) {
       e.preventDefault()
       var form = this
+      // Client-side validation so real users get a visible inline error instead of
+      // a silent server drop. Mirrors the server rules (valid email, message >= 10).
+      var emailEl = document.getElementById('email')
+      var msgEl = document.getElementById('message')
+      var emailVal = ((emailEl && emailEl.value) || '').trim()
+      var msgVal = ((msgEl && msgEl.value) || '').trim()
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)){
+        showContactError('Please enter a valid email address.')
+        if(emailEl) emailEl.focus()
+        return
+      }
+      if(msgVal.length < 10){
+        showContactError('Please enter a message (at least 10 characters).')
+        if(msgEl) msgEl.focus()
+        return
+      }
       grecaptcha.ready(function() {
         grecaptcha.execute('6LdpwFYtAAAAAPW8qoB5dZ6u0yRKQuhyOFBn9-_W',
           {action: 'contact'})
