@@ -4,7 +4,7 @@
   "schema": "v2",
   "source": "SEC EDGAR public filings",
   "generated_note": "STAGING — reviewed:false, not promoted to index.json",
-  "record_count": 6,
+  "record_count": 12,
   "deals": [
     {
       "id": "maprv-remark-holdings-inc-ma-2024",
@@ -30,6 +30,30 @@
         },
         "indemnification": {
           "excerpt": "Indemnity. Stock Purchase Agreement. Buyer agrees to indemnify and hold harmless the Company and its officers, directors and agents, and each other person, if any, who controls the Company within the meaning of Section 15 of the Securities Act, against any and all loss, liability, claim, damage and expense whatsoever (including, but not limited to, any and all reasonable attorneys' fees, including attorneys' fees on appeal) and expenses reasonably incurred in investigating, preparing or defending against any false representation or warranty or breach of failure by Buyer to comply with any covenant or agreement made by Buyer herein or in any other document furnished by Buyer to any of the foregoing in connection with the transaction contemplated hereby.",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "maprv-bristow-group-inc-2019",
+      "label": "Private-target acquisition (SPA), 2019 (Bristow Group Inc)",
+      "contract_family": "ma",
+      "company": "Bristow Group Inc",
+      "buyer": null,
+      "year": 2019,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": "private_target_spa",
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/73887/000119312519034703/d670493dex101.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2019-02-12",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "reps_warranties": {
+          "excerpt": "Representations and Warranties. Each party represents and warrants to the other that: (a) such party has all requisite power and authority to enter into this Agreement and to take the actions contemplated by this Agreement; (b) the execution and delivery of this Agreement and the actions contemplated by this Agreement have been duly authorized by all necessary corporate or other action on the part of such party, including any necessary approval of each of such partys relevant boards; and (c) this Agreement has been duly and validly executed and delivered by such party and constitutes a legal, valid and binding obligation of such party enforceable against such party in accordance with its terms.",
           "terms": null
         }
       }
@@ -81,11 +105,11 @@
       "reviewed": false,
       "clauses": {
         "reps_warranties": {
-          "excerpt": "REPRESENTATIONS AND WARRANTIES OF SELLER 19. 3.1 Due Organization and Qualification of Seller 19 3.2 Authorization and Validity of Agreement 19 3.3 Non-Contravention 19 3.4 Capitalization; Subject Interests 20 3.5 Litigation 20 3.6 Finders; Brokers 20 3.7 Solvency; Bankruptcy 20",
+          "excerpt": "Representations and Warranties of Seller. Seller represents and warrants to Buyers that: 3.1 Due Organization and Qualification of Seller. Seller is duly organized, validly existing and in good standing under the Laws of its state of organization and has the requisite organizational power and authority to conduct its business as it is now being conducted, and to own, lease and operate its assets and properties. Seller is duly authorized, qualified or licensed to do business and is in good standing in every jurisdiction wherein the failure to be so qualified would, individually or in the aggregate, have a Seller Material Adverse Effect. 3.2 Authorization and Validity of Agreement. This Agreement and the consummation of the transactions contemplated hereby have been duly authorized by all requisite organizational action by Seller, and Seller has full organizational power and authority to execute and deliver this Agreement and the other documents to be delivered at the Closing and to perform its obligations hereunder and thereunder. This Agreement has been duly executed and delivered by Seller. This Agreement constitutes, or upon execution and delivery will constitute, a valid and leg",
           "terms": null
         },
         "indemnification": {
-          "excerpt": "SURVIVAL; INDEMNIFICATION 40. 7.1 Survival 40 7.2 Indemnification by Seller 40 7.3 Indemnification by Buyer 42 7.4 Other Indemnification Matters 43 7.5 No Consequential Damages 43",
+          "excerpt": "Termination of Indemnity Obligations. From and after the Closing Date, in consideration for the undertakings by Seller under Section 6.10, all obligations of Seller under Section 9.2 of that certain Membership Interest Purchase Agreement, dated February 28, 2018, shall terminate and be of no further force and effect.",
           "terms": {
             "basket_type": null,
             "basket_pct_of_price": null,
@@ -146,12 +170,61 @@
       "license": "SEC EDGAR public filing (public record)",
       "reviewed": false,
       "clauses": {
-        "reps_warranties": {
-          "excerpt": "Representations and Warranties Relating to the Seller. Seller represents and warrants to Buyer that the representations and warranties of Seller contained in this Section 3 shall be true, correct and complete in all material respects as of the Effective Date and as of each applicable Milestone Closing, except for such representations and warranties that speak to an earlier date, which shall remain true and correct as of such earlier date and except for changes resulting from any event approved by a Majority Vote of the Management Committee or the Members of Seller (as provided pursuant to the Operating Agreement), subject to and except as set forth in the Seller Disclosure Schedule delivered to Buyer on the date hereof and on the date of each Milestone Closing. Nothing in the Seller Disclosure Schedule shall be deemed adequate to disclose an exception to a representation or warranty made herein unless the Seller Disclosure Schedule identifies the exception with reasonable particularity and describes the relevant facts in reasonable detail. Without limiting the generality of the foregoing, the mere listing (or inclusion of a copy) of a document or other item shall not be deemed adeq",
-          "terms": null
-        },
         "escrow_holdback": {
           "excerpt": "Cash Basis Release From Escrow. issued in the name of Buyer and held in escrow at Closing, from which the Closing Units shall be released to Buyer based on the percentage of the total Initial Funding that Seller receives in cash, after accounting for the Closing Cash Payment and Net Sales Proceeds up to the Protected Amount; such that, for example, an amount of Closing Units equal to the Closing Cash Payment divided by the Initial Funding, times 15,000 shall be available for release at Closing.",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "maprv-corebridge-financial-i-2025",
+      "label": "Private-target acquisition (SPA), 2025 (Corebridge Financial, Inc.  (CRBD, CRBG))",
+      "contract_family": "ma",
+      "company": "Corebridge Financial, Inc.  (CRBD, CRBG)",
+      "buyer": null,
+      "year": 2025,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": "private_target_spa",
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1889539/000188953925000053/q22025exhibit101.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2025-08-05",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "reps_warranties": {
+          "excerpt": "REPRESENTATIONS AND WARRANTIES REGARDING THE REINSURER. to Section 9.09 , the Reinsurer hereby represents and warrants to (i) the Texas Ceding Company as follows as of the date hereof and as of the Texas Closing Date (except for such representations and warranties which address matters only as of a specific date, which representations and warranties shall be deemed made as of such specific date) and (ii) the New York Ceding Company as follows as of the date hereof and as of the New York Closing Date (except for such representations and warranties which address matters only as of a specific date, which representations and warranties shall be deemed made as of such specific date):",
+          "terms": null
+        },
+        "indemnification": {
+          "excerpt": "Treatment of Indemnity Payment. The Parties shall treat any Indemnity Payment as an adjustment to the purchase price with respect to the applicable asset for U.S. federal income tax purposes in a manner that is consistent with Section 2.06 , except as otherwise required by applicable Law.",
+          "terms": {
+            "basket_type": null,
+            "basket_pct_of_price": null,
+            "basket_amount_usd": null,
+            "cap_pct_of_price": null,
+            "cap_amount_usd": null,
+            "survival_months": 18,
+            "escrow_pct_of_price": null,
+            "escrow_amount_usd": null,
+            "fraud_carveout": null,
+            "sources": {
+              "survival_months": "(a) The representations and warranties of the Ceding Companies and the Reinsurer in this Agreement shall survive the Closings solely for purposes of this Article VIII and shall terminate and expire on the date that is eighteen (18) months after the applicable Closing Date; provided that (i) the Ceding Company Fundamental Representations and the Reinsurer Fundamental Representations shall survive until the date that is thirty (30) days after the expiration of the applicable statute of limitations and (ii) the Ceding Company Specified Representations, the representations under Section 3.17 and the Product Tax Representations shall survive until the date that is three (3) years after the applicable Closing Date."
+            }
+          }
+        },
+        "survival": {
+          "excerpt": "Survival of Representations, Warranties and Covenants. Companies and the Reinsurer in this Agreement shall survive the Closings solely for purposes of this Article VIII and shall terminate and expire on the date that is eighteen (18) months after the applicable Closing Date; provided that (i) the Ceding Company Fundamental Representations and the Reinsurer Fundamental Representations shall survive until the date that is thirty (30) days after the expiration of the applicable statute of limitations and (ii) the Ceding Company Specified Representations, the representations under Section 3.17 and the Product Tax Representations shall survive until the date that is three (3) years after the applicable Closing Date. All of the covenants and agreements made by the Ceding Companies or the Reinsurer in this Agreement which, by their terms, are to be performed or complied with in their entirety at or prior to the Texas Closing, and all claims and causes of action with respect thereto, shall terminate on the date that is twelve (12) months after the Texas Closing Date, and no claim for breach or failure to perform any such covenant shall be made after such time. All of the covenants and agre",
+          "terms": null
+        },
+        "closing_conditions": {
+          "excerpt": "Conditions to the Obligations of the Reinsurer and the Ceding Companie. s The obligations of the Parties to effect each Closing are subject to the satisfaction (or waiver by each Party) at or prior to the Texas Closing or the New York Closing, as applicable, of the following conditions: (a) No Injunction or Prohibition . No Governmental Authority of competent jurisdiction shall have enacted, enforced or entered any Law, or issued a Governmental Order, that is in effect on the applicable Closing Date and prohibits, restrains or enjoins the consummation of the transactions contemplated by this Agreement and the applicable Transaction Agreements. (b) Required Regulatory Approvals .",
+          "terms": null
+        },
+        "covenants_interim": {
+          "excerpt": "Conduct of Business Prior to the Closing. Companies shall (x) conduct the Business in the ordinary course of business consistent with past practice, (y) use commercially reasonable efforts to preserve intact the Business, preserve its business organization intact and maintain its existing relations and goodwill with customers, Tax Authorities and Governmental Authorities, and (z) notwithstanding clause (x) or clause (y), not, and shall cause their respective Affiliates not to (in each case, solely with respect to the Business): (a) reincorporate or re-domesticate either Ceding Company; (b) fail to pay or satisfy when due any material amount that after the Closing Date would constitute a liability of any of the Reinsured Contracts (other than any such Reinsured Liability that is being contested in good faith); (c) other than in the ordinary course and consistent with past practice and consistent with other similar business of the Ceding Companies or their respective Affiliates, materially change any of its actuarial, financial, underwriting, reserving, pricing, claims, risk retention, reinsurance, retrocession, investment, claims administration, hedging, risk management or accountin",
           "terms": null
         }
       }
@@ -205,6 +278,128 @@
           "terms": null
         }
       }
+    },
+    {
+      "id": "maprv-royalty-pharma-plc-rpr-2020",
+      "label": "Private-target acquisition (SPA), 2020 (Royalty Pharma plc  (RPRX))",
+      "contract_family": "ma",
+      "company": "Royalty Pharma plc  (RPRX)",
+      "buyer": null,
+      "year": 2020,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": "private_target_spa",
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1802768/000119312520286894/d66211dex101.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2020-11-05",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "reps_warranties": {
+          "excerpt": "Representations and Warranties of Seller. Seller hereby represents and warrants to Purchaser as of the date hereof as follows: Organization . Seller is a corporation duly organized, validly existing and in good standing under the laws of the State of Delaware and has all powers and authority, and all licenses, permits, franchises, authorizations, consents and approvals of all Governmental Authorities, required to own its property and conduct its business as now conducted and to exercise its rights and to perform its obligations under the Counterparty Agreement. Seller is duly qualified to transact business and is in good standing in every jurisdiction in which such qualification or good standing is required by Applicable Law (except where the failure to be so qualified or in good standing would not be a Material Adverse Change). Neither Purchaser nor any of its partners, members or controlling Persons is an Affiliate of Seller or any Subsidiary of the Seller. No Conflicts . (a) None of the execution and delivery by Seller of this Amendment No. 2 , the performance by Seller of the obligations contemplated hereby or the consummation of the transactions contemplated hereby will: (i) c",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "maprv-clearside-biomedical-i-2022",
+      "label": "Private-target acquisition (SPA), 2022 (Clearside Biomedical, Inc.  (CLSD))",
+      "contract_family": "ma",
+      "company": "Clearside Biomedical, Inc.  (CLSD)",
+      "buyer": null,
+      "year": 2022,
+      "industry": null,
+      "deal_size_mm": null,
+      "deal_type": "private_target_spa",
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1539029/000095017022023525/clsd-ex10_1.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2022-11-09",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "reps_warranties": {
+          "excerpt": "REPRESENTATIONS AND WARRANTIES OF THE SELLER. Except as set forth on the Disclosure Letter, the Seller hereby makes each of the following representations and warranties to the Purchaser, as of the date hereof, in each case, after giving effect to the Contribution, as follows:",
+          "terms": null
+        },
+        "indemnification": {
+          "excerpt": "Indemnification by the Seller. The Seller agrees to indemnify and hold harmless the Purchaser and its Affiliates (including the Purchaser Agent) and any or all of their respective partners, directors, trustees, officers, managers, employees, members, agents and controlling persons (each, a “ Purchaser Indemnified Party ”) harmless from and against, and will pay to each Purchaser Indemnified Party the amount of, any and all Losses awarded against or incurred or suffered by such Purchaser Indemnified Party, whether or not involving a Third Party Claim, arising out of (a) any breach of any representation or warranty made by the Seller or the Company in any of the Transaction Documents or in any certificate delivered by the Seller or the Company to the Purchaser or to the Purchaser Agent in writing pursuant to this Purchase and Sale Agreement, (b) any breach of or default under any covenant or agreement of the Seller or the Company in any of the Transaction Documents or License Agreements, (c) any Excluded Liabilities and Obligations or (d) any brokerage or finder’s fees or commissions or similar amounts incurred or owed by the Seller or the Company to any brokers, financial advisors o",
+          "terms": null
+        },
+        "survival": {
+          "excerpt": "Survival. pursuant to this Purchase and Sale Agreement shall survive [***]. The rights hereunder to indemnification, payment of Losses or other remedies based on any such representation, warranty or covenant shall not be affected by any investigation conducted with respect to, or any knowledge acquired (or capable of being acquired) at any time (whether before or after the execution and delivery of this Purchase and Sale Agreement or the Closing) in respect of the accuracy or inaccuracy of or compliance with, any such representation, warranty or covenant.",
+          "terms": null
+        },
+        "escrow_holdback": {
+          "excerpt": "Escrow Accoun t. equal to [***](the “ Escrow Amount ”) in an escrow account with U.S. Bank National Association (or such other agent agreed to by Purchaser and Seller), which funds shall be held in accordance with the terms and conditions set forth in an escrow agreement, substantially in the form of the Escrow Agreement, as modified by the principles set forth on Schedule 6.13(2). In the event the condition set forth on Schedule 6.13(2) is satisfied, the Escrow Amount shall be released back to Seller and Seller shall have no further obligation to escrow any funds pursuant to this Section 6.13.",
+          "terms": null
+        }
+      }
+    },
+    {
+      "id": "maprv-agios-pharmaceuticals--2024",
+      "label": "Private-target acquisition (APA), 2024 (AGIOS PHARMACEUTICALS, INC.  (AGIO))",
+      "contract_family": "ma",
+      "company": "AGIOS PHARMACEUTICALS, INC.  (AGIO)",
+      "buyer": null,
+      "year": 2024,
+      "industry": null,
+      "deal_size_mm": 905,
+      "deal_type": "private_target_apa",
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1439222/000143922224000121/exhibit101.htm",
+      "source_form": "EX-10.1",
+      "filing_date": "2024-08-01",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "indemnification": {
+          "excerpt": "Indemnification by the Seller. the Effective Date, the Seller agrees to indemnify and hold the Purchaser and its Affiliates and any and all of its respective officers, directors, employees, consultants, representatives and advisers (each, a \" Purchaser Indemnified Party \") harmless from and against, and will pay to each Purchaser Indemnified Party the amount of, any and all Losses (including attorneys' fees) awarded against or incurred or suffered by such Purchaser Indemnified Party whether or not involving a third party claim, demand, action or proceeding, in each case of the foregoing arising out of (i) any breach of any representation, warranty or verification made by the Seller in any of the Transaction Documents to which the Seller is party or certificates given by the Seller to the Purchaser in writing pursuant to this Agreement, (ii) any breach of any covenant or agreement by the Seller under (A) any Transaction Document to which the Seller is party or (B) the Counterparty Agreement, (iii) any Excluded Liabilities and Obligations, and (iv) any fees, expenses, costs, liabilities or other amounts incurred or owed by the Seller to any brokers, financial advisors or comparable o",
+          "terms": null
+        },
+        "survival": {
+          "excerpt": "Termination; Survival. Section 5.9, Article VII and Article VIII shall survive such termination. Unless and until this Purchase and Sale Agreement shall have terminated in accordance with the prior sentence, all representations, warranties and covenants made herein and in any other Transaction Document or any certificate delivered pursuant to this Purchase and Sale Agreement shall survive the execution and delivery of this Purchase and Sale Agreement, the Effective Date and the Closing Date; provided that, on and after the Closing Date, all representations and warranties shall be deemed made only as of the Closing Date (except to the extent that such representations and warranties relate solely to an earlier date, in which case such representations and warranties shall be deemed made as of such earlier date). The rights hereunder to indemnification, payment of Losses or other remedies based on such representations, warranties and covenants shall not be affected by any investigation conducted with respect to, or any knowledge acquired (or capable of being acquired) at any time (whether before or after the execution and delivery of this Purchase and Sale Agreement or the Effective Da",
+          "terms": null
+        },
+        "closing_conditions": {
+          "excerpt": "Purchaser Conditions to Closing. The Purchaser's obligation to purchase, acquire and accept all of the Seller's rights, title and interest in and to the Purchased Assets at the Closing and to pay the Purchase Price at the Closing is subject to the fulfillment as of the Closing Date of the following conditions (unless waived in writing by the Purchaser): a. FDA Approval shall have occurred on or prior to October 31, 2024; b. all representations and warranties of Seller contained herein and in the other Transaction Documents shall be true and correct in all material respects as of the Closing Date (except that such materiality qualifier shall not be applicable to any representations and warranties that already are qualified or modified by materiality in the text thereof), as though made on and as of such dates (except to the extent that such representations and warranties relate solely to an earlier date, in which case such representations and warranties shall be true and correct in all material respects (except that such materiality qualifier shall not be applicable to any representations and warranties that already are qualified or modified by materiality in the text thereof) as of",
+          "terms": null
+        }
+      },
+      "price_source": "purchase price of $905,000,000"
+    },
+    {
+      "id": "maprv-tuesday-morning-corp-d-2021",
+      "label": "Private-target acquisition (SPA), 2021 (TUESDAY MORNING CORP/DE  (TUEMQ))",
+      "contract_family": "ma",
+      "company": "TUESDAY MORNING CORP/DE  (TUEMQ)",
+      "buyer": null,
+      "year": 2021,
+      "industry": null,
+      "deal_size_mm": 70,
+      "deal_type": "private_target_spa",
+      "has_rwi": null,
+      "source_url": "https://www.sec.gov/Archives/edgar/data/878726/000110465921000296/tm2039293d3_ex2-1.htm",
+      "source_form": "EX-2.1",
+      "filing_date": "2021-01-04",
+      "source_type": "SEC EDGAR",
+      "license": "SEC EDGAR public filing (public record)",
+      "reviewed": false,
+      "clauses": {
+        "reps_warranties": {
+          "excerpt": "Representations and Warranties. Representations and Warranties . Seller represents and warrants to Purchaser as of the Effective Date and as of the Closing Date that: 9.1.1 Organization and Authority . Seller has been duly organized, is validly existing, and is in good standing in the state in which it was formed. Subject to entry of the Plan Confirmation Order and effectiveness of the Reorganization Plan, this Agreement has been, and all of the documents to be delivered by Seller at the Closing will be, authorized and executed and constitute, or will constitute, as appropriate, the valid and binding obligation of Seller, enforceable in accordance with their terms. 9.1.2 Conflicts and Pending Actions . To Seller's knowledge, there is no agreement to which Seller is a party or that is binding on Seller under which Seller will be in default as a result of entering into or consummating this Agreement. To Seller's knowledge, other than in connection with the Bankruptcy Proceeding there is no litigation, action or proceeding pending either (a) against Seller, which challenges or impairs Seller's ability to execute or perform its obligations under this Agreement, or (b) relating to the P",
+          "terms": null
+        },
+        "escrow_holdback": {
+          "excerpt": "BY ESCROW AGENT. Escrow Agent has executed this Agreement in order to confirm that Escrow Agent has received and shall hold the Earnest Money required to be deposited under this Agreement and the interest earned thereto, in escrow, and shall disburse the Earnest Money, and the interest earned thereon, pursuant to the provisions of this Agreement.",
+          "terms": null
+        }
+      },
+      "price_source": "Purchase Price : $70,250,000.00"
     }
   ]
 }

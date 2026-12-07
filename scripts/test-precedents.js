@@ -223,6 +223,22 @@ const ROFR_ONLY = '18. Right of First Refusal. The fixed rent during any such pe
 check('no rent excerpt when "rent" only appears in a contradicting section',
   engine.extractClauseBySection(ROFR_ONLY, 'commercial_lease', 'rent_escalation') === null)
 
+console.log('\nTable-of-contents skipping:')
+check('isLikelyToc flags a TOC fragment',
+  engine.isLikelyToc('3.1 Due Organization 19 3.2 Authorization 20 3.3 Non-Contravention 21 3.4 Capitalization 22 3.5 Financials 23'))
+check('isLikelyToc does not flag operative prose with a cross-reference',
+  !engine.isLikelyToc('The Seller represents and warrants pursuant to Section 3.1 of this Agreement that it has good title.'))
+const MA_TOC = [
+  'ARTICLE III. REPRESENTATIONS AND WARRANTIES OF SELLER 19 3.1 Due Organization 19 ' +
+  '3.2 Authorization 20 3.3 Non-Contravention 21 3.4 Capitalization 22 3.5 Financial Statements 23',
+  'ARTICLE III. Representations and Warranties of Seller. The Seller hereby represents and ' +
+  'warrants to the Buyer that the statements contained in this Article III are true and correct ' +
+  'as of the date hereof, subject to the exceptions set forth in the Disclosure Schedules.'
+].join('\n')
+const repsEx = engine.extractClauseBySection(MA_TOC, 'ma', 'reps_warranties')
+check('reps extraction skips the TOC and returns the operative section',
+  !!repsEx && /hereby represents and warrants/i.test(repsEx) && !engine.isLikelyToc(repsEx), repsEx)
+
 console.log('\nContract family inference (for demand logging):')
 check('infers commercial_lease',
   engine.inferContractFamily('The Landlord and Tenant agree the Base Rent and common area maintenance charges.') === 'commercial_lease')

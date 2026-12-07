@@ -26,7 +26,7 @@ const INDEX_PATH = path.join(__dirname, '..', 'precedents', 'index.json')
 const DATE_START = '2019-01-01'
 const DATE_END = '2026-12-31'
 const REQUEST_SPACING_MS = 250 // ~4 req/s, under the 5/s cap
-const MAX_CANDIDATES_PER_FAMILY = 60
+let MAX_CANDIDATES_PER_FAMILY = 60 // overridable with --max-candidates
 
 function markerCount(text, markers) {
   const l = text.toLowerCase()
@@ -172,8 +172,10 @@ const flatten = (s) => s.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim()
 // ── EDGAR full-text search ───────────────────────────────────────────────────
 async function searchCandidates(cfg) {
   const seen = new Set(), candidates = []
+  // Page each query deeply enough to reach the candidate cap (EFTS returns 10/page).
+  const maxFrom = Math.min(290, Math.ceil(MAX_CANDIDATES_PER_FAMILY / cfg.queries.length / 10) * 10 + 90)
   for (const q of cfg.queries) {
-    for (const from of [0, 10, 20, 30]) {
+    for (let from = 0; from <= maxFrom; from += 10) {
       if (candidates.length >= MAX_CANDIDATES_PER_FAMILY) break
       const url = 'https://efts.sec.gov/LATEST/search-index?q=' + encodeURIComponent(q) +
         '&forms=' + encodeURIComponent(cfg.forms) +
@@ -457,6 +459,10 @@ async function main() {
   const famArg = argv.includes('--family') ? argv[argv.indexOf('--family') + 1] : null
   const maxArg = argv.includes('--max') ? parseInt(argv[argv.indexOf('--max') + 1], 10) : null
   const templatesOnly = argv.includes('--templates')
+  if (argv.includes('--max-candidates')) {
+    const mc = parseInt(argv[argv.indexOf('--max-candidates') + 1], 10)
+    if (mc > 0) MAX_CANDIDATES_PER_FAMILY = mc
+  }
   const plan = famArg ? [[famArg, maxArg || 10]]
     : [['commercial_lease', 10], ['nda', 10], ['ma_private', 10]]
 
