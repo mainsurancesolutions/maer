@@ -151,6 +151,19 @@ Time: ${new Date().toISOString()}
   }
 })
 
+// Clean URLs for the standalone pages (the .html files are also served by the
+// static middleware above). Without these, the catch-all below would serve the
+// marketing homepage for extensionless paths.
+app.get('/help', (req, res) => {
+  res.sendFile(path.join(__dirname, 'help.html'))
+})
+app.get('/privacy', (req, res) => {
+  res.sendFile(path.join(__dirname, 'privacy.html'))
+})
+app.get('/tos', (req, res) => {
+  res.sendFile(path.join(__dirname, 'tos.html'))
+})
+
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'))
 })
