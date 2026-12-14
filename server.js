@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const {
   initAuth, mountAuth,
   getAuthUser, evaluateAiAccess, consumeAiUse,
-  listUsers, adminUpdateUser
+  listUsers, adminUpdateUser, getPool
 } = require('./auth');
 // Precedent library engine (schema v2): clause detection, selection, and honest
 // sample-size accounting. Shared with scripts/test-precedents.js.
@@ -185,12 +185,8 @@ function recordEvent(name){
   }
 }
 
-// Flush any pending counts on shutdown so the last <10s aren't lost.
-process.on('SIGTERM', () => {
-  if(statsWriteTimer){ clearTimeout(statsWriteTimer); statsWriteTimer = null }
-  writeStatsNow()
-  process.exit(0)
-})
+// (Graceful shutdown — including the final stats flush — is wired after app.listen,
+// where the http.Server instance exists. See gracefulShutdown() near the bottom.)
 
 // Serve index.html and all static assets from the project root
 app.use(express.static(__dirname));
@@ -939,9 +935,49 @@ app.post('/api/search-precedents', (req, res) => {
   }
 })
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log('ContractsCompare server running on port ' + PORT);
 });
+
+// ── Graceful shutdown ─────────────────────────────────────────────────────────
+// Railway sends SIGTERM to the old container on every redeploy. Handle it cleanly:
+// stop accepting new connections, flush pending stats to DATA_DIR, close the shared
+// Postgres pool, and exit 0 — so a normal rolling redeploy is never reported as a
+// crash. A 10s safety timer guarantees we still exit 0 even if cleanup stalls.
+let shuttingDown = false
+function gracefulShutdown(signal){
+  if(shuttingDown) return
+  shuttingDown = true
+  console.log('[shutdown] ' + signal + ' received — closing gracefully');
+
+  // Safety net: never hang the platform's shutdown window.
+  const forceTimer = setTimeout(() => {
+    console.error('[shutdown] cleanup exceeded 10s — forcing exit');
+    process.exit(0)
+  }, 10000)
+
+  // 1) Stop accepting new connections (in-flight ones finish, or are cut at timeout).
+  server.close(() => { /* all connections drained */ });
+
+  // 2) Flush stats, 3) close the Postgres pool, then exit 0. Done independently of
+  // connection draining so slow keep-alive sockets can't delay the flush/close.
+  ;(async () => {
+    try {
+      if(statsWriteTimer){ clearTimeout(statsWriteTimer); statsWriteTimer = null }
+      writeStatsNow()
+      const pool = getPool()
+      if(pool){ await pool.end() }
+    } catch(e) {
+      console.error('[shutdown] cleanup error:', e.message)
+    } finally {
+      clearTimeout(forceTimer)
+      console.log('[shutdown] clean exit');
+      process.exit(0)
+    }
+  })()
+}
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'))
+process.on('SIGINT', () => gracefulShutdown('SIGINT'))
 
 // Kick off the DB migration + pool in the background. If it fails, the app keeps
 // serving the free tool and auth endpoints return 503 (handled in auth.js). Once
