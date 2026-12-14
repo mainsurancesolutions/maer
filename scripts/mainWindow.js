@@ -1954,49 +1954,34 @@ function updateAccountUI(){
   const usesEl = document.getElementById('account-uses')
   if(emailEl) emailEl.innerText = u.email || ''
 
-  const sub = u.subscription_status || null
-  const isActive = sub === 'active' || sub === 'trialing'
-  const tierLabel = planLabel(u.plan_tier)
-  if(statusEl){
-    if(isActive){
-      statusEl.innerText = 'Plan: ' + (tierLabel ? tierLabel + ' ' : '') + '(active)'
-    } else if(sub === 'past_due'){
-      statusEl.innerText = 'Payment failed — please update your card'
-    } else if(sub === 'canceled' || sub === 'unpaid' || sub === 'incomplete_expired'){
-      statusEl.innerText = 'Subscription ended'
-    } else if(u.plan === 'expired' ||
-            (u.trial_ends_at && new Date(u.trial_ends_at).getTime() <= Date.now())){
-      statusEl.innerText = 'Trial: ended'
-    } else {
-      statusEl.innerText = 'Trial: ' + (u.days_left != null ? u.days_left : 0) + ' days left'
-    }
-  }
+  // Pure decision (shared with the unit tests) → DOM. Explicit display values so
+  // visibility never depends on clearing an inline style back to a CSS default.
+  // Fallback keeps the menu working (and errs toward showing Subscribe) if the
+  // helper module somehow failed to load.
+  const v = (window.AccountView && window.AccountView.computeAccountView)
+    ? window.AccountView.computeAccountView(u)
+    : { statusText: 'Trial: ' + (u.days_left != null ? u.days_left : 0) + ' days left',
+        showSubscribe: u.plan !== 'paid', showManage: !!u.has_stripe_customer,
+        showBilling: true, showUses: u.plan !== 'paid' }
+  if(statusEl) statusEl.innerText = v.statusText
   if(usesEl){
-    if(isActive){
-      usesEl.style.display = 'none'
-    } else {
+    if(v.showUses){
       usesEl.style.display = ''
       usesEl.innerText = 'Analyses used: ' + (u.ai_uses_total || 0) + ' of ' + (u.ai_cap || 100)
+    } else {
+      usesEl.style.display = 'none'
     }
   }
 
-  // Billing controls: Subscribe (when not active) and Manage billing (when there's
-  // a Stripe customer). past_due keeps only Manage billing so the card can be fixed.
+  // Billing controls: Subscribe (trial / expired / ended) and Manage billing (when
+  // there's a Stripe customer). past_due keeps only Manage billing so the card can
+  // be fixed; a paid account never sees Subscribe.
   const billingWrap = document.getElementById('account-billing')
   const subscribeWrap = document.getElementById('account-subscribe')
   const manageBtn = document.getElementById('account-manage-billing')
-  const showSubscribe = !isActive && sub !== 'past_due'
-  const showManage = !!u.has_stripe_customer
-  if(billingWrap) billingWrap.style.display = (showSubscribe || showManage) ? '' : 'none'
-  if(subscribeWrap) subscribeWrap.style.display = showSubscribe ? '' : 'none'
-  if(manageBtn) manageBtn.style.display = showManage ? '' : 'none'
-}
-
-function planLabel(tier){
-  if(tier === 'annual') return 'Annual'
-  if(tier === 'monthly') return 'Monthly'
-  if(tier === 'founding') return 'Founding'
-  return ''
+  if(billingWrap) billingWrap.style.display = v.showBilling ? 'flex' : 'none'
+  if(subscribeWrap) subscribeWrap.style.display = v.showSubscribe ? 'block' : 'none'
+  if(manageBtn) manageBtn.style.display = v.showManage ? 'block' : 'none'
 }
 
 // ── Billing actions (Stripe Checkout / Portal are redirects) ──────────────────
