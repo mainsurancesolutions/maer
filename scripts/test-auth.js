@@ -90,10 +90,17 @@ async function main(){
   if(dup.status === 200 && dup.json && dup.json.ok) ok('duplicate signup -> 200 generic')
   else bad('duplicate signup', 'status ' + dup.status)
 
-  // login before verify should fail (only verified users can log in).
+  // login before verify, CORRECT password → distinct 403 email_unverified (not 401).
   const preLogin = await call('POST', '/api/auth/login', { email, password })
-  if(preLogin.status === 401) ok('login before verify -> 401')
-  else bad('login before verify', 'status ' + preLogin.status)
+  if(preLogin.status === 403 && preLogin.json && preLogin.json.code === 'email_unverified')
+    ok('login before verify -> 403 email_unverified')
+  else bad('login before verify', 'status ' + preLogin.status + ' ' + JSON.stringify(preLogin.json))
+
+  // login before verify, WRONG password → generic 401 (no email_unverified leak).
+  const preWrong = await call('POST', '/api/auth/login', { email, password: 'wrong-but-long-enough' })
+  if(preWrong.status === 401 && !(preWrong.json && preWrong.json.code))
+    ok('wrong password before verify -> 401 generic')
+  else bad('wrong password before verify', 'status ' + preWrong.status)
 
   if(!verifyToken){ return summary() }
 
@@ -158,6 +165,98 @@ async function main(){
     else bad('login new password', 'status ' + newPwLogin.status)
   } else {
     console.log('  (no reset _token returned — skipping reset checks)')
+  }
+
+  // ── Email-verification recovery (new paths) ──
+  const stamp2 = Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
+  const email2 = 'cc_unv_' + stamp2 + '@example.com'
+  const pw2 = 'Unverified-User-Pw-1'
+  const pw2b = 'Unverified-User-Pw-2'
+
+  const su2 = await call('POST', '/api/auth/signup', { email: email2, password: pw2 })
+  if(su2.status === 200 && su2.json && su2.json.ok) ok('second signup (unverified) -> 200')
+  else bad('second signup', 'status ' + su2.status)
+
+  // Unverified login, correct password → 403 email_unverified.
+  const unv = await call('POST', '/api/auth/login', { email: email2, password: pw2 })
+  if(unv.status === 403 && unv.json && unv.json.code === 'email_unverified')
+    ok('unverified login -> 403 email_unverified')
+  else bad('unverified login', 'status ' + unv.status + ' ' + JSON.stringify(unv.json))
+
+  // Resend: identical generic 200 whether the account exists or not.
+  const rsUnknown = await call('POST', '/api/auth/resend-verification',
+    { email: 'cc_none_' + stamp2 + '@example.com' })
+  if(rsUnknown.status === 200 && rsUnknown.json && rsUnknown.json.ok)
+    ok('resend unknown -> 200 generic')
+  else bad('resend unknown', 'status ' + rsUnknown.status)
+
+  const rsReal = await call('POST', '/api/auth/resend-verification', { email: email2 })
+  if(rsReal.status === 200 && rsReal.json && rsReal.json.ok)
+    ok('resend unverified -> 200 generic')
+  else bad('resend unverified', 'status ' + rsReal.status)
+
+  // Per-IP resend cap is 3/hour. This block makes resend calls 3 (ok) then 4 (429).
+  const rs3 = await call('POST', '/api/auth/resend-verification',
+    { email: 'cc_none2_' + stamp2 + '@example.com' })
+  const rs4 = await call('POST', '/api/auth/resend-verification',
+    { email: 'cc_none3_' + stamp2 + '@example.com' })
+  if(rs3.status === 200 && rs4.status === 429) ok('resend rate limit -> 4th call is 429')
+  else bad('resend rate limit', 'rs3 ' + rs3.status + ' rs4 ' + rs4.status)
+
+  // Reset also verifies: forgot + reset on the still-unverified account, then login
+  // succeeds and the account has a fresh ~30-day trial.
+  const fg2 = await call('POST', '/api/auth/forgot', { email: email2 })
+  const resetTok2 = fg2.json && fg2.json._token
+  if(resetTok2){
+    const rst2 = await call('POST', '/api/auth/reset', { token: resetTok2, password: pw2b })
+    if(rst2.status === 200 && rst2.json && rst2.json.ok) ok('reset (unverified) -> 200')
+    else bad('reset unverified', 'status ' + rst2.status)
+
+    const login2 = await call('POST', '/api/auth/login', { email: email2, password: pw2b }, true)
+    if(login2.status === 200 && login2.json && login2.json.ok)
+      ok('login after reset (now verified) -> 200')
+    else bad('login after reset', 'status ' + login2.status)
+
+    const me2 = await call('GET', '/api/auth/me', undefined, true)
+    if(me2.status === 200 && me2.json && me2.json.plan === 'trial' &&
+       me2.json.days_left >= 29 && me2.json.days_left <= 30)
+      ok('reset started trial, days_left=' + me2.json.days_left)
+    else bad('me after reset', 'status ' + me2.status + ' ' + JSON.stringify(me2.json))
+  } else {
+    console.log('  (no reset _token for email2 — skipping reset-verifies checks)')
+  }
+
+  // Admin "Mark verified" — only when TEST_ADMIN_TOKEN (== server STATS_TOKEN) is
+  // provided to the harness. Creates a fresh unverified user, marks it verified via
+  // the admin form, then confirms it can log in.
+  const adminToken = process.env.TEST_ADMIN_TOKEN
+  if(adminToken){
+    const email3 = 'cc_adm_' + stamp2 + '@example.com'
+    const pw3 = 'Admin-Verified-Pw-12'
+    await call('POST', '/api/auth/signup', { email: email3, password: pw3 })
+    const page = await fetch(BASE + '/admin/users?token=' + encodeURIComponent(adminToken))
+    const htmlTxt = await page.text()
+    // email3 was created last → it is the first (newest) row; take the first form's
+    // user_id and the page csrf nonce.
+    const uidM = /name="user_id" value="([^"]+)"/.exec(htmlTxt)
+    const csrfM = /name="csrf" value="([^"]+)"/.exec(htmlTxt)
+    if(uidM && csrfM){
+      const body = new URLSearchParams({ token: adminToken, csrf: csrfM[1],
+        user_id: uidM[1], action: 'mark_verified' })
+      const act = await fetch(BASE + '/admin/users/action', {
+        method: 'POST', redirect: 'manual',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString() })
+      const login3 = await call('POST', '/api/auth/login', { email: email3, password: pw3 }, true)
+      if((act.status === 302 || act.status === 200) &&
+         login3.status === 200 && login3.json && login3.json.ok)
+        ok('admin mark_verified -> user can log in')
+      else bad('admin mark_verified', 'act ' + act.status + ' login ' + login3.status)
+    } else {
+      bad('admin mark_verified', 'could not parse user_id/csrf from /admin/users')
+    }
+  } else {
+    console.log('  (TEST_ADMIN_TOKEN not set — skipping admin mark_verified check)')
   }
 
   return summary()

@@ -123,7 +123,13 @@ const EVENT_NAMES = [
 const DEMAND_EVENTS = [
   'demand_ma', 'demand_commercial_lease', 'demand_nda', 'demand_unknown'
 ]
-const ALLOWED_EVENTS = new Set([...EVENT_NAMES, ...DEMAND_EVENTS])
+// Email verification & recovery counters. Recorded SERVER-SIDE ONLY (from auth.js);
+// never accepted from the public /api/event endpoint. Shown in their own section on
+// /admin/stats. Counts only — no emails, tokens, or addresses are ever recorded.
+const AUTH_EVENTS = [
+  'unverified_login', 'resend_verification', 'email_send_error'
+]
+const ALLOWED_EVENTS = new Set([...EVENT_NAMES, ...DEMAND_EVENTS, ...AUTH_EVENTS])
 
 // stats shape: { "YYYY-MM-DD": { "page_load": n, "compare_run": n, ... } }
 let stats = {}
@@ -209,6 +215,11 @@ app.get('/api/sample-files', (req, res) => {
 app.post('/api/event', express.json({ limit: '1kb' }), (req, res) => {
   try {
     const name = req.body && req.body.name
+    // Only the public, client-side event names may be posted here. Server-only
+    // counters (demand_*, email-recovery) can't be inflated from the browser.
+    if(!EVENT_NAMES.includes(name)){
+      return res.status(400).json({ error: 'Unknown event' })
+    }
     if(!recordEvent(name)){
       return res.status(400).json({ error: 'Unknown event' })
     }
@@ -298,6 +309,27 @@ app.get('/admin/stats', (req, res) => {
     '<tr class="totals"><th scope="row">Total</th><td>' + demandGrand + '</td></tr>' +
     '</tbody></table>'
 
+  // Email verification & recovery — totals over the same 30 days. Counts only.
+  const authLabels = { unverified_login: 'Unverified login attempts',
+    resend_verification: 'Verification emails resent',
+    email_send_error: 'Email send errors' }
+  const authTotals = {}
+  for(const ev of AUTH_EVENTS) authTotals[ev] = 0
+  for(const day of days){
+    const d = stats[day] || {}
+    for(const ev of AUTH_EVENTS) authTotals[ev] += (d[ev] || 0)
+  }
+  let authRows = ''
+  for(const ev of AUTH_EVENTS){
+    authRows += '<tr><th scope="row">' + authLabels[ev] + '</th><td>' + authTotals[ev] + '</td></tr>'
+  }
+  const authHtml = '<h2 style="color:#c9a84c;font-size:16px;margin:28px 0 4px">' +
+    'Email verification &amp; recovery</h2>' +
+    '<p class="sub">Counts only (last 30 days). No emails, tokens, or addresses are ever recorded.</p>' +
+    '<table style="max-width:360px"><thead><tr><th scope="col">Signal</th>' +
+    '<th scope="col">Count</th></tr></thead><tbody>' + authRows +
+    '</tbody></table>'
+
   const jsonHref = '/admin/stats?token=' +
     encodeURIComponent(provided) + '&format=json'
 
@@ -329,7 +361,7 @@ app.get('/admin/stats', (req, res) => {
     '<table><thead><tr><th scope="col">Date</th>' + headCells +
     '</tr></thead><tbody>' + rows +
     '<tr class="totals"><th scope="row">Total</th>' + totalCells + '</tr>' +
-    '</tbody></table>' + demandHtml + '</body></html>'
+    '</tbody></table>' + demandHtml + authHtml + '</body></html>'
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8')
   return res.send(html)
@@ -426,7 +458,8 @@ app.get('/admin/users', async (req, res) => {
       '<td>' + trialEnds + '</td>' +
       '<td>' + (u.ai_uses_total || 0) + '</td>' +
       '<td>' + created + '</td>' +
-      '<td class="l">' + mkForm('mark_paid', 'Mark paid') + ' ' +
+      '<td class="l">' + mkForm('mark_verified', 'Mark verified') + ' ' +
+        mkForm('mark_paid', 'Mark paid') + ' ' +
         mkForm('extend_trial', 'Extend 30d') + ' ' +
         mkForm('expire_now', 'Expire now') + '</td>' +
       '</tr>'

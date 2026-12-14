@@ -2048,6 +2048,31 @@ async function refreshAuth(){
   if(w && w.style.display !== 'none') updateAiWelcome()
 }
 
+// Resend a verification email. Always shows a generic confirmation (the server
+// never reveals whether the account exists); a 429 shows the rate-limit message.
+async function resendVerification(email, msgId){
+  email = (email || '').trim()
+  if(!email){ return setAuthMsg(msgId, 'Enter your email above first.') }
+  setAuthMsg(msgId, 'Sending…')
+  try {
+    const res = await fetch('/api/auth/resend-verification', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ email })
+    })
+    const data = await res.json().catch(() => ({}))
+    if(res.status === 429){
+      setAuthMsg(msgId, data.error || 'Too many attempts. Please wait a minute and try again.')
+    } else {
+      setAuthMsg(msgId, data.message ||
+        'If that account exists and is unverified, a new verification link has been sent.')
+    }
+  } catch(e) {
+    setAuthMsg(msgId, 'Network error. Please try again.')
+  }
+}
+
 // ── Auth modal ──
 function openAuthModal(tab){
   const m = document.getElementById('auth-modal')
@@ -2159,6 +2184,16 @@ function setAuthMsg(id, msg){
   const aiLoginLink = document.getElementById('ai-login-link')
   if(aiLoginLink) aiLoginLink.addEventListener('click', () => openAuthModal('login'))
 
+  // Resend-verification buttons (post-signup "check your email" + unverified login).
+  const liResend = document.getElementById('li-resend')
+  if(liResend) liResend.addEventListener('click', () => resendVerification(
+    window._pendingVerifyEmail || (document.getElementById('li-email').value || ''),
+    'li-resend-msg'))
+  const suResend = document.getElementById('su-resend')
+  if(suResend) suResend.addEventListener('click', () => resendVerification(
+    window._pendingVerifyEmail || (document.getElementById('su-email').value || ''),
+    'su-resend-msg'))
+
   // ── Sign up ──
   const signupForm = document.getElementById('auth-signup')
   if(signupForm){
@@ -2188,7 +2223,12 @@ function setAuthMsg(id, msg){
         const data = await res.json().catch(() => ({}))
         if(res.ok && data.ok){
           signupForm.reset()
-          setAuthMsg('su-msg', 'Check your email to verify your account.')
+          window._pendingVerifyEmail = email // remembered for the Resend button
+          setAuthMsg('su-msg', 'Check your email to verify your account. ' +
+            'If you don’t see it, check your spam folder.')
+          const w = document.getElementById('su-resend-wrap')
+          if(w) w.style.display = ''
+          setAuthMsg('su-resend-msg', '')
         } else {
           setAuthError('su-error', data.error || 'Could not sign up. Please try again.')
         }
@@ -2204,6 +2244,8 @@ function setAuthMsg(id, msg){
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault()
       setAuthError('li-error', '')
+      const liUnv = document.getElementById('li-unverified')
+      if(liUnv) liUnv.style.display = 'none'
       const email = (document.getElementById('li-email').value || '').trim()
       const password = document.getElementById('li-password').value || ''
       try {
@@ -2220,6 +2262,13 @@ function setAuthMsg(id, msg){
           await refreshAuth()
           showAiGate() // repaint welcome for the now logged-in user
           showToast('Logged in')
+        } else if(res.status === 403 && data.code === 'email_unverified'){
+          // Correct password but unverified: offer a one-click resend. Use an
+          // explicit 'block' (not '') — .auth-msg is display:none by default, so an
+          // empty inline value would fall back to hidden.
+          window._pendingVerifyEmail = email
+          setAuthMsg('li-resend-msg', '')
+          if(liUnv) liUnv.style.display = 'block'
         } else {
           setAuthError('li-error', data.error || 'Invalid email or password.')
         }

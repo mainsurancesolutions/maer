@@ -200,6 +200,20 @@ function loginFailDelay(key){
   if(!rec || Date.now() > rec.resetAt || rec.count <= 10) return 0
   return Math.min((rec.count - 10) * 500, 4000) // escalating, capped at 4s
 }
+// Per-account verification-resend cap (in memory): at most 3 resends per hour for a
+// single account, so the mailbox can't be flooded. Keyed by the same salted hash as
+// the login throttle; emails are never stored or logged. Returns true if allowed.
+let resendHits = new Map() // emailHash -> { count, resetAt }
+function allowResend(key){
+  const now = Date.now()
+  let rec = resendHits.get(key)
+  if(!rec || now > rec.resetAt) rec = { count: 0, resetAt: now + 3600000 }
+  if(rec.count >= 3){ resendHits.set(key, rec); return false }
+  rec.count += 1
+  resendHits.set(key, rec)
+  if(resendHits.size > 50000) resendHits.clear() // memory DoS backstop
+  return true
+}
 function cleanToken(v){
   return typeof v === 'string' ? v.trim().slice(0, MAX_TOKEN) : ''
 }
@@ -231,15 +245,17 @@ async function sendEmail(to, subject, html, text){
     })
     const j = await r.json().catch(() => ({}))
     if(!r.ok || (j && j.error)){
-      // Log only the error name/message — never the recipient or token.
-      const name = (j.error && j.error.name) || j.name || ('HTTP ' + r.status)
-      const msg = (j.error && j.error.message) || j.message || ''
-      console.error('[auth] email send error:', name, msg)
+      // Counted, non-sensitive: HTTP status ONLY — never the recipient, token, or
+      // the provider's message (which can echo the address).
+      console.error('[auth] email_send_error status=' + r.status)
+      recordEvent('email_send_error')
       return false
     }
     return true
   } catch(e) {
-    console.error('[auth] email send exception:', e.message)
+    // Network/exception before any HTTP status — record with status 0.
+    console.error('[auth] email_send_error status=0')
+    recordEvent('email_send_error')
     return false
   }
 }
@@ -428,7 +444,18 @@ async function loginHandler(req, res){
     }
     const okPw = await verifyPassword(password, user.password_hash)
     if(!okPw) return fail()
-    if(!user.email_verified_at) return fail() // only verified users can log in
+    if(!user.email_verified_at){
+      // Correct password but unverified: a distinct, actionable response (not the
+      // generic 401). Clear the throttle — a correct password is not a brute-force
+      // signal — and emit a counted, non-sensitive marker.
+      loginFails.delete(key)
+      console.log('[auth] unverified_login')
+      recordEvent('unverified_login')
+      return res.status(403).json({
+        ok: false, code: 'email_unverified',
+        error: 'Please verify your email. Check your inbox and spam folder.'
+      })
+    }
     loginFails.delete(key) // success clears the throttle (no lockout)
     await createSession(user.id, res) // rotate: issue a fresh session token
     recordEvent('login')
@@ -545,13 +572,63 @@ async function resetHandler(req, res){
       'RETURNING user_id',
       [th])
     if(!con.rows.length) return res.status(400).json({ ok: false, error: 'Invalid or expired link.' })
-    await pool.query('UPDATE users SET password_hash = $1 WHERE id = $2', [ph, row.user_id])
+    // Consuming a valid reset link also proves control of the mailbox, so verify the
+    // account if it wasn't already and start the trial clock if unset — the same rule
+    // the signup verify step uses. Existing email_verified_at / trial_ends_at are kept.
+    await pool.query(
+      'UPDATE users SET password_hash = $1, ' +
+      'email_verified_at = COALESCE(email_verified_at, now()), ' +
+      'trial_ends_at = CASE WHEN trial_ends_at IS NULL ' +
+      '  THEN now() + make_interval(days => $3) ELSE trial_ends_at END ' +
+      'WHERE id = $2',
+      [ph, row.user_id, CFG.trialDays])
     // Invalidate every existing session for this user.
     await pool.query('DELETE FROM sessions WHERE user_id = $1', [row.user_id])
     return res.json({ ok: true })
   } catch(e) {
     console.error('[auth] reset error:', e.message)
     return res.status(500).json({ ok: false, error: 'Something went wrong. Please try again.' })
+  }
+}
+
+async function resendVerificationHandler(req, res){
+  const email = cleanEmail(req.body && req.body.email)
+  // Always the same generic 200 — never reveals whether the account exists or
+  // whether it is already verified.
+  const generic = () => ({
+    ok: true,
+    message: 'If that account exists and is unverified, a new verification link has been sent.'
+  })
+  try {
+    if(!validEmail(email)) return res.json(generic())
+    const out = generic()
+    // Per-account cap (3/hour): over the cap we silently skip sending, same 200.
+    if(!allowResend(failKey(email))) return res.json(out)
+    const r = await pool.query(
+      'SELECT id, email_verified_at FROM users WHERE email = $1', [email])
+    const user = r.rows[0]
+    if(user && !user.email_verified_at){
+      // Invalidate any outstanding verification tokens, then mint a fresh single-use
+      // one (store only its hash; 24h expiry).
+      await pool.query(
+        "UPDATE email_tokens SET used_at = now() " +
+        "WHERE user_id = $1 AND purpose = 'verify' AND used_at IS NULL", [user.id])
+      const token = randomToken()
+      await pool.query(
+        'INSERT INTO email_tokens(token_hash, user_id, purpose, expires_at) ' +
+        'VALUES($1,$2,$3,$4)',
+        [sha256hex(token), user.id, 'verify',
+         new Date(Date.now() + VERIFY_HOURS * 3600000)])
+      // Fire-and-forget so response time doesn't depend on mail latency.
+      sendVerifyEmail(email, token).catch(() => {})
+      console.log('[auth] resend_verification')
+      recordEvent('resend_verification')
+      if(TEST_MODE) out._token = token
+    }
+    return res.json(out)
+  } catch(e) {
+    console.error('[auth] resend error:', e.message)
+    return res.json(generic())
   }
 }
 
@@ -646,6 +723,15 @@ async function adminUpdateUser(action, userId){
     } else if(action === 'expire_now'){
       await pool.query('UPDATE users SET plan = $1, trial_ends_at = now() WHERE id = $2',
         ['expired', userId])
+    } else if(action === 'mark_verified'){
+      // Manually verify an account (and start the trial clock if unset), for users
+      // who never received or clicked their verification email.
+      await pool.query(
+        'UPDATE users SET email_verified_at = COALESCE(email_verified_at, now()), ' +
+        'trial_ends_at = CASE WHEN trial_ends_at IS NULL ' +
+        '  THEN now() + make_interval(days => $2) ELSE trial_ends_at END ' +
+        'WHERE id = $1',
+        [userId, CFG.trialDays])
     } else {
       return false
     }
@@ -716,16 +802,24 @@ function mountAuth(app, opts){
   const rateLimit = require('express-rate-limit')
   const router = express.Router()
 
-  // Separate rate limits for auth: 10 req/min/IP overall, 5 signups/hour/IP.
+  // Separate rate limits for auth: 10 req/min/IP overall, 5 signups/hour/IP, and
+  // 3 verification-resends/hour/IP. The overall and signup caps are lifted in
+  // AUTH_TEST_MODE (impossible in production) so the integration suite can run many
+  // calls; the resend cap stays low so its 429 can be exercised by the tests.
   const authLimiter = rateLimit({
-    windowMs: 60 * 1000, max: 10,
+    windowMs: 60 * 1000, max: TEST_MODE ? 100000 : 10,
     standardHeaders: true, legacyHeaders: false,
-    message: { ok: false, error: 'Too many requests. Please slow down.' }
+    message: { ok: false, error: 'Too many attempts. Please wait a minute and try again.' }
   })
   const signupLimiter = rateLimit({
-    windowMs: 60 * 60 * 1000, max: 5,
+    windowMs: 60 * 60 * 1000, max: TEST_MODE ? 100000 : 5,
     standardHeaders: true, legacyHeaders: false,
     message: { ok: false, error: 'Too many signups from this network. Please try again later.' }
+  })
+  const resendLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000, max: 3,
+    standardHeaders: true, legacyHeaders: false,
+    message: { ok: false, error: 'Too many attempts. Please wait a minute and try again.' }
   })
   app.use('/api/auth', authLimiter)
 
@@ -762,6 +856,7 @@ function mountAuth(app, opts){
   router.get('/me', meHandler)
   router.post('/forgot', forgotHandler)
   router.post('/reset', resetHandler)
+  router.post('/resend-verification', resendLimiter, resendVerificationHandler)
 
   app.use('/api/auth', router)
 }
@@ -773,5 +868,7 @@ module.exports = {
   // Shared with billing.js (same DB + Resend setup; no second pool/migration).
   getPool: () => pool,
   isDbReady: () => dbReady,
-  sendEmail, emailShell
+  sendEmail, emailShell,
+  // Exposed for offline unit tests (pure, in-memory; no DB).
+  allowResend
 }

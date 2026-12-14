@@ -300,6 +300,10 @@
         </label>
         <div class="auth-error" id="su-error"></div>
         <div class="auth-msg" id="su-msg"></div>
+        <div id="su-resend-wrap" style="display:none">
+          <button type="button" class="auth-switch-link" id="su-resend">Resend verification email</button>
+          <div class="auth-msg" id="su-resend-msg"></div>
+        </div>
         <button type="submit" class="auth-submit">Start my 30-day free trial</button>
         <p class="auth-switch">Already have an account?
           <button type="button" class="auth-switch-link"
@@ -317,6 +321,11 @@
             autocomplete="current-password" required>
         </label>
         <div class="auth-error" id="li-error"></div>
+        <div id="li-unverified" class="auth-msg" style="display:none">
+          Please verify your email. Check your inbox and spam folder.
+          <button type="button" class="auth-switch-link" id="li-resend">Resend verification email</button>
+          <div class="auth-msg" id="li-resend-msg"></div>
+        </div>
         <button type="submit" class="auth-submit">Log in</button>
         <p class="auth-switch">New here?
           <button type="button" class="auth-switch-link"
