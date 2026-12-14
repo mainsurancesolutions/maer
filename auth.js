@@ -501,7 +501,10 @@ async function meHandler(req, res){
       plan_tier: user.plan_tier || null,
       current_period_end: user.current_period_end || null,
       is_founding: !!user.is_founding,
-      has_stripe_customer: !!user.stripe_customer_id
+      has_stripe_customer: !!user.stripe_customer_id,
+      // "Manage billing" is gated on an actual subscription, not merely a customer —
+      // a failed/abandoned checkout can create a customer with no subscription.
+      has_subscription: !!user.stripe_subscription_id
     })
   } catch(e) {
     console.error('[auth] me error:', e.message)

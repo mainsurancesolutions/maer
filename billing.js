@@ -54,6 +54,9 @@ function priceFor(tier) {
   if (tier === 'founding') return process.env.STRIPE_PRICE_FOUNDING
   return null
 }
+// A configured plan price must be a Stripe Price id ("price_..."), never a Product
+// id ("prod_...") or anything else — line_items[].price requires a Price id.
+function isValidPriceId(v) { return typeof v === 'string' && v.startsWith('price_') }
 function planTierFromPriceId(priceId) {
   if (!priceId) return null
   if (priceId === process.env.STRIPE_PRICE_ANNUAL) return 'annual'
@@ -150,8 +153,15 @@ function cfgError(res, missing) {
   })
 }
 function billingFail(res, e) {
-  // e.message from Stripe never contains the secret key.
-  console.error('[billing] request failed:', e && e.message)
+  // Log Stripe's non-secret diagnostics (type / code / HTTP status / message) so the
+  // real cause is visible in the logs. Stripe error fields never contain the secret
+  // key. The user-facing message stays friendly and generic.
+  const type = (e && e.type) || '-'
+  const code = (e && e.code) || '-'
+  const status = (e && e.statusCode) || '-'
+  const msg = (e && e.message) || String(e)
+  console.error('[billing] request failed: type=' + type + ' code=' + code +
+    ' status=' + status + ' msg=' + msg)
   return res.status(502).json({ error: 'billing_error', message: 'Billing request failed. Please try again.' })
 }
 
@@ -169,6 +179,17 @@ async function checkoutHandler(req, res) {
   }
   const priceId = priceFor(tier)
   if (!priceId) return cfgError(res, ['STRIPE_PRICE_' + tier.toUpperCase()])
+  // Validate the price id BEFORE creating a Stripe customer — a misconfigured value
+  // (e.g. a Product id) must fail fast and clean, never leaving an orphan customer
+  // that would later make "Manage billing" appear for a non-subscriber.
+  if (!isValidPriceId(priceId)) {
+    const hint = (typeof priceId === 'string' && priceId.startsWith('prod_'))
+      ? ' (looks like a Product id — set it to the Price id under that product)' : ''
+    console.error('[billing] misconfigured STRIPE_PRICE_' + tier.toUpperCase() +
+      ': value must be a Stripe Price id starting with "price_"' + hint)
+    return res.status(500).json({ error: 'billing_misconfigured',
+      message: 'This plan is temporarily unavailable. Please try again shortly or contact support.' })
+  }
 
   try {
     const stripe = getStripe()
@@ -373,6 +394,16 @@ function mountBilling(app) {
     const cfg = requiredConfig()
     if (!cfg.ok) console.warn('[billing] not fully configured — missing: ' + cfg.missing.join(', ') + ' (endpoints return 503)')
     else console.log('[billing] configured (test mode)')
+    // Flag any present-but-malformed price id up front (value is never logged).
+    for (const tier of PLAN_TIERS) {
+      const v = priceFor(tier)
+      if (v && !isValidPriceId(v)) {
+        console.error('[billing] STRIPE_PRICE_' + tier.toUpperCase() +
+          ' is not a Stripe Price id (must start with "price_")' +
+          (String(v).startsWith('prod_') ? ' — it is a Product id' : '') +
+          '; checkout for this plan will return billing_misconfigured until fixed')
+      }
+    }
   }
 }
 
@@ -381,6 +412,7 @@ module.exports = {
   // pure / testable
   planTierFromPriceId, mapStatusToPlan, subPeriodEnd, subPriceId,
   buildUserUpdateFromSubscription, requiredConfig, foundingAllowed, liveKeyPresent,
+  isValidPriceId,
   // webhook internals (exported for tests)
   verifyWebhookSignature: (raw, sig, secret) => getStripe().webhooks.constructEvent(raw, sig, secret),
   webhookHandler, handleEvent, syncSubscription

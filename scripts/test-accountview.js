@@ -24,9 +24,16 @@ check('trial: no manage', trial.showManage === false)
 check('trial: status shows days left', trial.statusText === 'Trial: 31 days left')
 check('trial: usage shown', trial.showUses === true)
 
+// 1b. Trial user with an ORPHAN Stripe customer (failed/abandoned checkout) but no
+//     subscription — Manage billing must NOT show; Subscribe still does.
+const trialOrphan = computeAccountView({ plan: 'trial', days_left: 30, trial_ends_at: future,
+  subscription_status: null, has_stripe_customer: true, has_subscription: false })
+check('trial+orphan customer: no manage', trialOrphan.showManage === false)
+check('trial+orphan customer: still subscribe', trialOrphan.showSubscribe === true)
+
 // 2. Subscribed (Stripe active) — Manage billing, never Subscribe.
 const paid = computeAccountView({ plan: 'paid', subscription_status: 'active',
-  plan_tier: 'annual', has_stripe_customer: true })
+  plan_tier: 'annual', has_stripe_customer: true, has_subscription: true })
 check('paid: no subscribe', paid.showSubscribe === false)
 check('paid: manage shown', paid.showManage === true)
 check('paid: status active w/ tier', paid.statusText === 'Plan: Annual (active)')
@@ -42,7 +49,7 @@ check('manual-paid: billing row hidden', manual.showBilling === false)
 
 // 4. Past due — only Manage billing (fix the card), no Subscribe.
 const pastDue = computeAccountView({ plan: 'paid', subscription_status: 'past_due',
-  has_stripe_customer: true })
+  has_stripe_customer: true, has_subscription: true })
 check('past_due: no subscribe', pastDue.showSubscribe === false)
 check('past_due: manage shown', pastDue.showManage === true)
 check('past_due: status fix card', pastDue.statusText === 'Payment failed — please update your card')
@@ -55,7 +62,7 @@ check('expired: status ended', expired.statusText === 'Trial: ended')
 
 // 6. Canceled subscription — Subscribe (resubscribe) and Manage both available.
 const canceled = computeAccountView({ plan: 'expired', subscription_status: 'canceled',
-  has_stripe_customer: true })
+  has_stripe_customer: true, has_subscription: true })
 check('canceled: showSubscribe', canceled.showSubscribe === true)
 check('canceled: manage shown', canceled.showManage === true)
 check('canceled: status ended', canceled.statusText === 'Subscription ended')

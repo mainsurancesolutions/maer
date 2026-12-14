@@ -44,9 +44,12 @@
 
     // Controls. Subscribe shows for anyone not currently paying (trial, expired,
     // ended, none) — except during past_due, where only Manage billing shows so the
-    // card can be fixed. Manage shows whenever there is a Stripe customer to manage.
+    // card can be fixed. Manage shows only once there is an actual subscription — NOT
+    // merely a Stripe customer, which a failed/abandoned checkout can create for a
+    // trial user. (has_subscription is preferred; fall back to the legacy flag.)
+    const hasSub = (u.has_subscription !== undefined) ? !!u.has_subscription : !!u.has_stripe_customer
     const showSubscribe = !isPaid && !pastDue
-    const showManage = !!u.has_stripe_customer
+    const showManage = hasSub
     const showBilling = showSubscribe || showManage
     const showUses = !isPaid // usage counter is a trial concept
 

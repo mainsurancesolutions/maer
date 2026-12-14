@@ -135,6 +135,14 @@ function signedReq(eventObj) {
   check('requiredConfig passes with test env', billing.requiredConfig().ok === true)
   check('liveKeyPresent false for test key', billing.liveKeyPresent() === false)
 
+  // ── 5. Price-id validation (guards the "No such price: prod_..." checkout bug) ─
+  console.log('\nPrice id validation:')
+  check('valid price id accepted', billing.isValidPriceId('price_1QabcXYZ') === true)
+  check('product id rejected', billing.isValidPriceId('prod_VmfMD7dAZotA45') === false)
+  check('empty string rejected', billing.isValidPriceId('') === false)
+  check('undefined rejected', billing.isValidPriceId(undefined) === false)
+  check('non-string rejected', billing.isValidPriceId(12345) === false)
+
   console.log('\n' + passed + ' passed, ' + failed + ' failed')
   process.exit(failed === 0 ? 0 : 1)
 })().catch(e => { console.error('FATAL:', e.message); process.exit(1) })
