@@ -188,6 +188,31 @@ function recordEvent(name){
 // (Graceful shutdown — including the final stats flush — is wired after app.listen,
 // where the http.Server instance exists. See gracefulShutdown() near the bottom.)
 
+// ── Cache-busting for the app shell ───────────────────────────────────────────
+// Static assets (CSS/JS) carry a ?v=<BUILD_ID> query so a redeploy always loads the
+// current files. BUILD_ID is stable within a deploy and changes on every new deploy
+// (Railway's commit SHA, else the process start time). index.html is templated with
+// it at startup and served with Cache-Control: no-cache, so the browser revalidates
+// the shell on every load and never clings to a stale version → stale assets.
+const BUILD_ID = (process.env.RAILWAY_GIT_COMMIT_SHA || '').slice(0, 12) || String(Date.now())
+let INDEX_HTML = null
+try {
+  INDEX_HTML = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8')
+    .replace(/__BUILD_ID__/g, BUILD_ID)
+} catch(e) {
+  console.error('[html] could not preload index.html:', e.message)
+}
+function sendIndex(req, res, next){
+  if(!INDEX_HTML) return next() // fall back to express.static if preload failed
+  res.setHeader('Cache-Control', 'no-cache')
+  res.setHeader('Content-Type', 'text/html; charset=utf-8')
+  return res.send(INDEX_HTML)
+}
+// Registered before express.static so the templated, no-cache shell wins for the
+// HTML entry points; static still serves it as a fallback.
+app.get('/', sendIndex)
+app.get('/index.html', sendIndex)
+
 // Serve index.html and all static assets from the project root
 app.use(express.static(__dirname));
 
