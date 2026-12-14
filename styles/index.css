@@ -1847,7 +1847,9 @@ p.ai-selected {
   color: var(--navy);
   font-weight: 600;
 }
-#account-menu .account-help:hover { color: var(--gold); }
+/* Hover/focus: gold-on-white fails contrast (~2:1), so use navy + underline. */
+#account-menu .account-help:hover { color: var(--navy-light); text-decoration: underline; }
+#account-menu .account-help:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 
 /* ── Top-bar "Log in" text-link (shown when logged out): 36px tall, 14px ── */
 #login-link {
@@ -2006,10 +2008,51 @@ p.ai-selected {
   }
 }
 
-/* ── Billing: Subscribe / Manage buttons (My Account menu + AI gate cards) ── */
+/* ── Billing: Subscribe / Manage controls (My Account menu) ─────────────────── */
+/* The dropdown is WHITE, so these override the dark top-bar .nav-btn colours (white
+   text on translucent white — invisible here). Annual = primary navy (same as Log
+   out); Monthly + Manage = secondary outlined navy. Contrast vs #fff verified on
+   every state: navy ≈ 18:1, navy-light ≈ 11:1, gray-dark note ≈ 5.9:1 (all ≥ AA). */
 #account-billing{ display:flex; flex-direction:column; gap:6px; }
-.acct-sub-btn, #account-manage-billing{ display:block; width:100%; text-align:center; }
-.acct-sub-btn{ font-size:12px; }
-.acct-price{ display:block; font-size:11px; opacity:0.8; font-weight:400; }
+#account-billing .acct-sub-btn,
+#account-billing #account-manage-billing{
+  display:block; width:100%; min-height:36px; margin:0 0 6px;
+  padding:7px 14px; text-align:center; font-size:13px; font-weight:600;
+}
+#account-billing #account-manage-billing{ margin-bottom:0; }
+/* Primary: Subscribe — Annual */
+#account-menu .acct-sub-btn[data-plan="annual"]{
+  background:var(--navy); color:var(--white); border:1px solid var(--navy);
+}
+#account-menu .acct-sub-btn[data-plan="annual"]:hover{
+  background:var(--navy-light); border-color:var(--navy-light); color:var(--white);
+}
+/* Secondary outlined navy: Subscribe — Monthly + Manage billing */
+#account-menu .acct-sub-btn[data-plan="monthly"],
+#account-menu #account-manage-billing{
+  background:var(--white); color:var(--navy); border:1px solid var(--navy);
+}
+#account-menu .acct-sub-btn[data-plan="monthly"]:hover,
+#account-menu #account-manage-billing:hover{
+  background:rgba(10,22,40,0.06); color:var(--navy); border-color:var(--navy);
+}
+/* Keyboard focus: navy ring with a white gap — clearly visible on BOTH the navy and
+   the white buttons against the white menu (≥ 3:1), unlike the dark-bar default. */
+#account-menu .acct-sub-btn:focus-visible,
+#account-menu #account-manage-billing:focus-visible,
+#account-menu #logout-btn:focus-visible{
+  outline:none; box-shadow:0 0 0 2px var(--white), 0 0 0 4px var(--navy);
+}
+/* Disabled: stay readable (muted fill, not low-opacity which washes out contrast) */
+#account-menu .acct-sub-btn:disabled,
+#account-menu #account-manage-billing:disabled{
+  background:var(--gray-light); color:var(--gray-dark);
+  border-color:var(--gray-light); cursor:not-allowed; opacity:1;
+}
+/* Price + tax note under the Subscribe buttons */
+.acct-price-note{
+  margin-top:2px; font-size:11px; line-height:1.45; color:var(--gray-dark);
+}
+/* AI-gate subscribe buttons live on their own (dark) cards — unchanged here. */
 .gate-subscribe{ display:block; width:100%; margin-top:8px; }
 .gate-subscribe-alt{ background:transparent; border:1px solid currentColor; }
